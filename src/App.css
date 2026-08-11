@@ -1,0 +1,40 @@
+.custom-navbar {
+  background-color: #651334;
+} 
+
+.custom-navbar .navbar-brand {
+  color: #ffffff !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-weight: 900 !important;
+  font-size: 16px !important;
+  padding: 20px 0;
+  letter-spacing: 0.2em;
+}
+
+.custom-navbar .nav-link {
+  color: #ffffff !important;
+  font-family: 'Archivo', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 10px !important;
+  padding: 20px 20px;
+  letter-spacing: 0.2em;
+}
+
+.custom-navbar .navbar-toggler-icon {
+  filter: brightness(0) invert(1) !important;
+}
+
+.custom-navbar .navbar-toggler {
+  border: none !important;
+}
+
+.custom-navbar .navbar-toggler:focus,
+.custom-navbar .navbar-toggler:active,
+.custom-navbar .navbar-toggler:focus-visible{
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.custom-navbar .navbar-nav{
+  text-align: left !important;
+}

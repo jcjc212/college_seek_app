@@ -1,0 +1,13 @@
+import { Outlet } from 'react-router-dom';
+import NavBarMain from '../components/navigationBarMain';
+
+function StudentLayout() {
+  return (
+    <div className="student-layout">
+      <NavBarMain />
+      <Outlet />
+    </div>
+  );
+}
+
+export default StudentLayout;

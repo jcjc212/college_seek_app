@@ -1,0 +1,17 @@
+:root{
+    --color-maroon-dark: #651334;
+    --color-maroon-mid: #CB99AC;
+    --color-maroon-light: #E6C7D3;
+    --color-maroon-lighter: #F6EAF2;
+
+    --color-black: #000000;
+    --color-white: #FFFFFF;
+
+    --bs-primary-bg-subtle: var(--color-maroon-light);
+    --bs-primary-border-subtle: var(--color-maroon-light);
+    
+}
+
+.table {
+  border-color: var(--color-maroon-light) !important;
+}

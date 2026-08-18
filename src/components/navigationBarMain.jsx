@@ -14,7 +14,7 @@ function NavBarMain() {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav" className="justify-content-end">
           <Nav>
-            <Nav.Link href="/Home">HOME</Nav.Link>
+            <Nav.Link href="/home">HOME</Nav.Link>
             <Nav.Link href="/programs">PROGRAMS</Nav.Link>
             <Nav.Link href="/universities">UNIVERSITIES</Nav.Link>
           </Nav>

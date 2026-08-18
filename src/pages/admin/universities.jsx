@@ -4,7 +4,7 @@ import SearchBar from '../../components/common/SearchBar';
 import UniversitiesTable from '../../components/admin/UniTable';
 import "../../admin.css";
 import TablePage from '../../components/admin/TablePage'
-function UniversitiesPage() {
+function AdminUniversitiesPage() {
   return (
     <div className="container mt-2 p-5">
       <h3 className="d-flex justify-content-start">Universities List</h3>
@@ -16,4 +16,4 @@ function UniversitiesPage() {
   );
 }
 
-export default UniversitiesPage;
+export default AdminUniversitiesPage;

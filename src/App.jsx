@@ -7,9 +7,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import StudentLayout from './layouts/StudentLayout';
 import AdminLayout from './layouts/AdminLayout';
 import LogIn from './pages/admin/LogIn';
-import SubmissionsPage from './pages/admin/submissions';
-import ProgramsPage from './pages/admin/programs';
-import UniversitiesPage from './pages/admin/universities';
+import AdminSubmissionsPage from './pages/admin/submissions';
+import AdminProgramsPage from './pages/admin/programs';
+import AdminUniversitiesPage from './pages/admin/universities';
 import LandingPage from './pages/student/landingPage';
 import ProgramsPage from './pages/student/programsPage';
 import UniversitiesPage from './pages/student/universitiesPage';
@@ -31,9 +31,9 @@ function App() {
           <Route path="/Admin" element={<AdminLayout />}>
             <Route path="/Admin/login" element={<LogIn />} />
             <Route index element={<Navigate to="submissions" replace />} />
-            <Route path="submissions" element={<SubmissionsPage />} />
-            <Route path="programs" element={<ProgramsPage />} />
-            <Route path="universities" element={<UniversitiesPage />} />
+            <Route path="submissions" element={<AdminSubmissionsPage />} />
+            <Route path="programs" element={<AdminProgramsPage />} />
+            <Route path="universities" element={<AdminUniversitiesPage />} />
             <Route path="logout" element={<Navigate to= "/LogIn" />} />
           </Route>
 

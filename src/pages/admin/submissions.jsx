@@ -5,8 +5,9 @@ import SubmissionsTable from '../../components/admin/SubmissionsTable';
 import PageTable from '../../components/admin/TablePage';
 import "../../admin.css";
 
-function SubmissionsPage() {
+function AdminSubmissionsPage() {
   return (
+
     <div className="container mt-2 p-5">
       <h3 className="d-flex justify-content-start">Submissions List</h3>
       <p className="mb-3 d-flex justify-content-start">List of all the submissions made by the students.</p>
@@ -17,4 +18,4 @@ function SubmissionsPage() {
   );
 }
 
-export default SubmissionsPage;
+export default AdminSubmissionsPage;

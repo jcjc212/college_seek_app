@@ -1,4 +1,5 @@
 :root{
+    --color-maroon-darker: #3d0c1f;
     --color-maroon-dark: #651334;
     --color-maroon-mid: #CB99AC;
     --color-maroon-light: #E6C7D3;
@@ -12,6 +13,8 @@
     --bs-primary-text-emphasis: var(--color-maroon-dark);
     --bs-primary-bg-subtle: var(--color-maroon-light);
     --bs-primary-border-subtle: var(--color-maroon-light);
+
+    --bs-secondary-bg-subtle: var(var(--color-maroon-dark));
     
 }
 
@@ -25,6 +28,22 @@
 }
 
 input::placeholder {
+  color: var(--color-maroon-mid);
+  opacity: 1;
+}
+
+.bg-card-gradient {
+  background: linear-gradient(90deg,
+    var(--color-maroon-dark) 30%,
+    var(--color-maroon-darker) 80%
+  );
+}
+
+.search-icon {
+  color: var(--color-maroon-mid);
+}
+
+.form-control::placeholder {
   color: var(--color-maroon-mid);
   opacity: 1;
 }

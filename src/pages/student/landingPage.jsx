@@ -2,7 +2,7 @@ import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container } from 'react-bootstrap'
 
-function landingPage(){
+function LandingPage(){
 return(
     <Container className = "p-5">
         <div className = "my-5 text-center">
@@ -107,4 +107,4 @@ return(
     );
 }
 
-export default landingPage;
+export default LandingPage;

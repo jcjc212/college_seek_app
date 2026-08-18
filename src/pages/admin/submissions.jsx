@@ -1,7 +1,8 @@
 import Table from "react-bootstrap/Table";
 import Button from 'react-bootstrap/Button';
-import SearchBar from '../../components/searchBar';
-import SubmissionsTable from '../../components/admin/submissionsTable';
+import SearchBar from '../../components/common/SearchBar';
+import SubmissionsTable from '../../components/admin/SubmissionsTable';
+import PageTable from '../../components/admin/TablePage';
 import "../../admin.css";
 
 function SubmissionsPage() {
@@ -11,6 +12,7 @@ function SubmissionsPage() {
       <p className="mb-3 d-flex justify-content-start">List of all the submissions made by the students.</p>
       <SearchBar />
       <SubmissionsTable />
+      <PageTable />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import Button from 'react-bootstrap/Button';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import StudentLayout from './layouts/StudentLayout';
@@ -10,6 +11,8 @@ import SubmissionsPage from './pages/admin/submissions';
 import ProgramsPage from './pages/admin/programs';
 import UniversitiesPage from './pages/admin/universities';
 import LandingPage from './pages/student/landingPage';
+import ProgramsPage from './pages/student/programsPage';
+import UniversitiesPage from './pages/student/universitiesPage';
 
 function App() {
   return (
@@ -18,8 +21,10 @@ function App() {
        <Routes>
           {/* Student section */}
           <Route path="/" element={<StudentLayout />}>
-            <Route index element={<Navigate to="Home" replace />} />
-            <Route path="Home" element={<LandingPage />} />
+            <Route index element={<Navigate to="home" replace />} />
+            <Route path="home" element={<LandingPage />} />
+            <Route path="programs" element={<ProgramsPage />} />
+            <Route path="universities" element={<UniversitiesPage />} />
           </Route>
 
           {/* Admin section */}

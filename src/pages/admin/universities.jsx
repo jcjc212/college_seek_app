@@ -1,8 +1,9 @@
 import Table from "react-bootstrap/Table";
 import Button from 'react-bootstrap/Button';
-import SearchBar from '../../components/searchBar';
-import UniversitiesTable from '../../components/admin/uniTable';
+import SearchBar from '../../components/common/SearchBar';
+import UniversitiesTable from '../../components/admin/UniTable';
 import "../../admin.css";
+import TablePage from '../../components/admin/TablePage'
 function UniversitiesPage() {
   return (
     <div className="container mt-2 p-5">
@@ -10,6 +11,7 @@ function UniversitiesPage() {
       <p className = "mb-3 d-flex justify-content-start">List of all the universities in the system.</p>
       <SearchBar/>
       <UniversitiesTable />
+      <TablePage />
     </div>
   );
 }

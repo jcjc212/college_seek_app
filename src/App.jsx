@@ -6,7 +6,7 @@ import Button from 'react-bootstrap/Button';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import StudentLayout from './layouts/StudentLayout';
 import AdminLayout from './layouts/AdminLayout';
-import LogIn from './pages/admin/LogIn';
+import LogIn from './pages/admin/test';
 import AdminSubmissionsPage from './pages/admin/submissions';
 import AdminProgramsPage from './pages/admin/programs';
 import AdminUniversitiesPage from './pages/admin/universities';
@@ -26,10 +26,10 @@ function App() {
             <Route path="programs" element={<ProgramsPage />} />
             <Route path="universities" element={<UniversitiesPage />} />
           </Route>
-
+          
           {/* Admin section */}
+          <Route path="/Admin/login" element={<LogIn />} />
           <Route path="/Admin" element={<AdminLayout />}>
-            <Route path="/Admin/login" element={<LogIn />} />
             <Route index element={<Navigate to="submissions" replace />} />
             <Route path="submissions" element={<AdminSubmissionsPage />} />
             <Route path="programs" element={<AdminProgramsPage />} />

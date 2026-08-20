@@ -1,18 +1,22 @@
-import Table from "react-bootstrap/Table";
-import Button from 'react-bootstrap/Button';
+import {Container} from "react-bootstrap";
 import SearchBar from '../../components/common/SearchBar';
 import UniversitiesTable from '../../components/admin/UniTable';
 import "../../admin.css";
 import TablePage from '../../components/admin/TablePage'
+
 function AdminUniversitiesPage() {
   return (
-    <div className="container mt-2 p-5">
+    <Container className="mt-2 p-5">
+      <div className = "mb-3 d-flex justify-content-between align-items-end">
+      <div>
       <h3 className="d-flex justify-content-start">Universities List</h3>
-      <p className = "mb-3 d-flex justify-content-start">List of all the universities in the system.</p>
+      <p className = "d-flex justify-content-start">List of all the universities in the system.</p>
+      </div>
       <SearchBar/>
+      </div>
       <UniversitiesTable />
       <TablePage />
-    </div>
+    </Container>
   );
 }
 

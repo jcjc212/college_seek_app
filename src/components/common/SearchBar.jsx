@@ -3,9 +3,12 @@ function SearchBar({ searchQuery, setSearchQuery }) {
     setSearchQuery(event.target.value);
   };
 
+  {/* Will be adding props para maedit yung placeholder depending san lalagay */}
   return (
-    <div className="search-bar">
+    <div className = "rounded border overflow-hidden bg-white py-1 px-2 d-flex gap-2">
+      <i className="bi bi-search search-icon"></i>
       <input
+        className = "bg-white border-0 text-dark"
         type="text"
         placeholder="Search..."
         value={searchQuery}

@@ -1,20 +1,23 @@
-import Table from "react-bootstrap/Table";
-import Button from 'react-bootstrap/Button';
+import {Container} from "react-bootstrap";
 import SearchBar from '../../components/common/SearchBar';
 import SubmissionsTable from '../../components/admin/SubmissionsTable';
-import PageTable from '../../components/admin/TablePage';
+import TablePage from '../../components/admin/TablePage';
 import "../../admin.css";
 
 function AdminSubmissionsPage() {
   return (
 
-    <div className="container mt-2 p-5">
+    <Container className="mt-2 p-5">
+      <div className = "mb-3 d-flex justify-content-between align-items-end">
+      <div>
       <h3 className="d-flex justify-content-start">Submissions List</h3>
-      <p className="mb-3 d-flex justify-content-start">List of all the submissions made by the students.</p>
+      <p className="d-flex justify-content-start">List of all the submissions made by the students.</p>
+      </div>
       <SearchBar />
+      </div>
       <SubmissionsTable />
-      <PageTable />
-    </div>
+      <TablePage />
+    </Container>
   );
 }
 

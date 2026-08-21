@@ -2,7 +2,7 @@ import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form} from 'react-bootstrap'
 
-function ProgramsPage(){
+function StudProgram(){
     return(
        <Container>
             <div className = "bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
@@ -42,4 +42,4 @@ function ProgramsPage(){
     );
 }
 
-export default ProgramsPage;
+export default StudProgram;

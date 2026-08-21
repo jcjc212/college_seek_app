@@ -11,8 +11,10 @@ import AdminSubmissionsPage from './pages/admin/submissions';
 import AdminProgramsPage from './pages/admin/programs';
 import AdminUniversitiesPage from './pages/admin/universities';
 import LandingPage from './pages/student/landingPage';
-import ProgramsPage from './pages/student/programsPage';
-import UniversitiesPage from './pages/student/universitiesPage';
+import StudProgram from './pages/student/programsPage';
+import StudUniv from './pages/student/universitiesPage';
+import AssessmentPage from './pages/student/AssessmentPage';
+import ResultPage from './pages/student/resultPage'
 
 function App() {
   return (
@@ -23,8 +25,10 @@ function App() {
           <Route path="/" element={<StudentLayout />}>
             <Route index element={<Navigate to="home" replace />} />
             <Route path="home" element={<LandingPage />} />
-            <Route path="programs" element={<ProgramsPage />} />
-            <Route path="universities" element={<UniversitiesPage />} />
+            <Route path="programs" element={<StudProgram />} />
+            <Route path="universities" element={<StudUniv />} />
+            <Route path="seek-my-college" element={<AssessmentPage />} />
+            <Route path="results" element={<ResultPage />} />
           </Route>
           
           {/* Admin section */}

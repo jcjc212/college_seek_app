@@ -1,6 +1,6 @@
 import Table from "react-bootstrap/Table";
 import Button from 'react-bootstrap/Button';
-import "../../admin.css";
+import "../../Admin.css";
 function ProgTable() {
   return (
       <div className="rounded overflow-hidden border border-primary-subtle">

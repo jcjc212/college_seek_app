@@ -3,7 +3,7 @@ import Button from 'react-bootstrap/Button';
 import "../../admin.css";
 function SubmissionsTable() {
   return (
-      <div className="rounded overflow-hidden border border-primary-subtle">
+      <div className="rounded overflow-hidden border border-primary-subtle mt-4">
         <Table className = "mb-0">
           <thead>
             <tr>

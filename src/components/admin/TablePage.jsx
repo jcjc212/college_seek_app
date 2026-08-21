@@ -1,7 +1,10 @@
 import Pagination from 'react-bootstrap/Pagination';
 
-function PageTable() {
+function TablePage() {
   return (
+    
+    <div className = " mt-3 d-flex justify-content-between">
+    <span>Showing 10 of 10 results</span>
     <Pagination>
       <Pagination.First />
       <Pagination.Prev />
@@ -12,7 +15,9 @@ function PageTable() {
       <Pagination.Next />
       <Pagination.Last />
     </Pagination>
+
+    </div>
   );
 }
 
-export default PageTable;
+export default TablePage;

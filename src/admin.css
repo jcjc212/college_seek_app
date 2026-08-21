@@ -8,6 +8,7 @@
     --color-white: #FFFFFF;
 
     --bs-primary-bg-subtle: var(--color-maroon-light);
+    --bs-primary: var(--color-maroon-dark);
     --bs-primary-border-subtle: var(--color-maroon-light);
     --bs-body-font-family: 'Archivo', sans-serif;
     
@@ -15,4 +16,15 @@
 
 .table {
   border-color: var(--color-maroon-light) !important;
+}
+
+.bg-primary,
+.btn-primary {
+  background-color: var(--color-maroon-dark) !important;
+}
+
+.admin-heading {
+  font-family: 'Archivo', sans-serif !important;
+  font-weight: 800 !important;
+  color: var(--color-maroon-dark) !important;
 }

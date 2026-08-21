@@ -18,6 +18,10 @@
     
 }
 
+body{
+  background-color: var(--color-maroon-lighter);
+}
+
 .btn-primary {
   --bs-btn-bg: var(--color-maroon-light);
   --bs-btn-border-color: var(--color-maroon-mid);
@@ -25,6 +29,21 @@
   --bs-btn-hover-bg: var(--color-maroon-dark);
   --bs-btn-hover-border-color: var(--color-maroon-dark);
   --bs-btn-hover-color: var(--color-white);
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+  --bs-btn-disabled-bg: var(--color-maroon-mid);
+  --bs-btn-disabled-border-color: var(--color-maroon-mid);
+  --bs-btn-disabled-color: var(--color-white);
+  --bs-btn-disabled-opacity: 0.65;
+}
+
+.btn-primary:active,
+.btn-primary.active {
+  --bs-btn-active-bg: var(--color-maroon-dark);
+  --bs-btn-active-border-color: var(--color-maroon-dark);
+  --bs-btn-active-color: var(--color-white);
 }
 
 input::placeholder {

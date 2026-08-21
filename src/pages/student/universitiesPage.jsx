@@ -2,7 +2,7 @@ import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form, Dropdown} from 'react-bootstrap'
 
-function UniversitiesPage(){
+function StudUniv(){
     return(
        <Container>
             <div className = "bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
@@ -56,8 +56,7 @@ function UniversitiesPage(){
                 </Row>
             </div>
        </Container>
-
     );
 }
 
-export default UniversitiesPage;
+export default StudUniv;

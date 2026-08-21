@@ -1,8 +1,15 @@
 import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container } from 'react-bootstrap'
+import { useNavigate } from 'react-router-dom';
 
 function LandingPage(){
+    const navigate = useNavigate();
+
+    const handleClick = () => {
+        navigate('/seek-my-college'); 
+    };
+
 return(
     <Container className = "p-5">
         <div className = "my-5 text-center">
@@ -41,7 +48,11 @@ return(
                         <br></br>
                             
                         <Row>
-                            <Button type ="button" variant = "primary" action = "privacyConsent.jsx" className = "fs-6 fw-bold p-2"> Take Assessment &#8594;</Button>
+                            <Button 
+                            type ="button" 
+                            variant = "primary" 
+                            onClick = {handleClick}
+                            className = "fs-6 fw-bold p-2"> Take Assessment &#8594;</Button>
                         </Row>
                     </div>
                 </Col>
@@ -71,7 +82,7 @@ return(
                                     </div>
                                 </Row>
                                 <Row>
-                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? <br/>Enter your Result ID to view your results again</p>
+                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? Enter your Result ID to view result  </p>
                                 </Row>
                             </Col>
                         </Row>

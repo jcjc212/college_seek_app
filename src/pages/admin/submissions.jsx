@@ -2,7 +2,7 @@ import {Container} from "react-bootstrap";
 import SearchBar from '../../components/common/SearchBar';
 import SubmissionsTable from '../../components/admin/SubmissionsTable';
 import TablePage from '../../components/admin/TablePage';
-import "../../admin.css";
+import "../../Admin.css";
 
 function AdminSubmissionsPage() {
   return (

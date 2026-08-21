@@ -1,5 +1,6 @@
 import Table from "react-bootstrap/Table";
 import Button from 'react-bootstrap/Button';
+import ViewProgram from './ProgramDetails';
 import "../../Admin.css";
 function ProgTable() {
   return (
@@ -7,26 +8,26 @@ function ProgTable() {
       <Table className = "mb-0">
         <thead>
           <tr>
-            <th className="bg-primary-subtle">Program Name</th>
-            <th className="bg-primary-subtle">No. of Universities</th>
-            <th className="bg-primary-subtle">Actions</th>
+            <th className="bg-primary-subtle admin-heading">Program Name</th>
+            <th className="bg-primary-subtle admin-heading">No. of Universities</th>
+            <th className="bg-primary-subtle admin-heading">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>BSBA Marketing</td>
             <td>5</td>
-            <td><Button variant = "outline-primary">View</Button></td>
+            <td>{<ViewProgram />}</td>
           </tr>
           <tr>
             <td>BS Accountancy</td>
             <td>5</td>
-            <td><Button variant = "outline-primary">View</Button></td>
+            <td>{<ViewProgram />}</td>
           </tr>
           <tr>
             <td>BS Computer Science</td>
             <td>5</td>
-            <td><Button variant = "outline-primary">View</Button></td>
+            <td>{<ViewProgram />}</td>
           </tr>
         </tbody>
       </Table>

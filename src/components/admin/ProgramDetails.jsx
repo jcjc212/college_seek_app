@@ -1,0 +1,34 @@
+import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
+import { useState } from 'react';
+
+function ViewProgram() {
+  const [show, setShow] = useState(false);
+   const handleShow = () => setShow(true);
+   const handleClose = () => setShow(false);
+    return (
+    <>
+        <Button variant ="outline-primary" onClick={handleShow}>
+            View
+        </Button>
+
+        <Modal centered show={show} onHide={handleClose}>
+            <Modal.Header closeButton>
+                <Modal.Title>Program Details</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                body bodi badi
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={handleClose}>
+                Close
+                </Button>
+            </Modal.Footer>
+        </Modal>
+    </>
+   
+  );
+}
+
+export default ViewProgram;
+

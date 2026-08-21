@@ -6,7 +6,7 @@ import Button from 'react-bootstrap/Button';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import StudentLayout from './layouts/StudentLayout';
 import AdminLayout from './layouts/AdminLayout';
-import LogIn from './pages/admin/test';
+import LogIn from './pages/admin/login';
 import AdminSubmissionsPage from './pages/admin/submissions';
 import AdminProgramsPage from './pages/admin/programs';
 import AdminUniversitiesPage from './pages/admin/universities';

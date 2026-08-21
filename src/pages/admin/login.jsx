@@ -8,11 +8,12 @@ function LogIn() {
       fluid
       className="d-flex justify-content-center align-items-center min-vh-100 bg-primary"
     >
+      
       <Card style={{ width: "400px" }}>
         <Card.Body>
         <div>
             <img src ={logo} alt ="SEEK-APP Logo" style={{width : "150px" }}/>
-            <h4 className = "admin-heading" >Admin Login</h4>
+            <h4 className = "admin-title" >Admin Login</h4>
         </div>
           <Form>
             <Form.Group className="mb-3" controlId="formBasicEmail">

@@ -1,5 +1,5 @@
 import {Container} from "react-bootstrap";
-import "../../admin.css";
+import "../../Admin.css";
 import SearchBar from '../../components/common/SearchBar';
 import ProgTable from '../../components/admin/ProgTable';
 import TablePage from '../../components/admin/TablePage';

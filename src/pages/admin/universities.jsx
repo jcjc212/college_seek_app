@@ -1,8 +1,10 @@
 import {Container} from "react-bootstrap";
 import SearchBar from '../../components/common/SearchBar';
 import UniversitiesTable from '../../components/admin/UniTable';
-import "../../admin.css";
-import TablePage from '../../components/admin/TablePage'
+import "../../Admin.css";
+import TablePage from '../../components/admin/TablePage';
+import AddUniversity from '../../components/admin/AddUniversity';
+import Filter from '../../components/common/Filter';
 
 function AdminUniversitiesPage() {
   return (
@@ -12,7 +14,11 @@ function AdminUniversitiesPage() {
       <h3 className="d-flex justify-content-start">Universities List</h3>
       <p className = "d-flex justify-content-start">List of all the universities in the system.</p>
       </div>
+      <div className = "d-flex gap-2">
+      <AddUniversity/>
+      <Filter />
       <SearchBar/>
+      </div>
       </div>
       <UniversitiesTable />
       <TablePage />

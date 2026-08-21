@@ -23,8 +23,27 @@
   background-color: var(--color-maroon-dark) !important;
 }
 
-.admin-heading {
+.btn-outline-primary{
+  color: var(--color-maroon-dark) !important;
+  border-color: var(--color-maroon-dark) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active,
+.btn-outline-primary.active {
+  background-color: var(--color-maroon-dark) !important;
+  border-color: var(--color-maroon-dark) !important;
+  color: #ffffff !important;
+}
+
+.admin-title {
   font-family: 'Archivo', sans-serif !important;
   font-weight: 800 !important;
   color: var(--color-maroon-dark) !important;
+}
+
+.admin-heading {
+    font-family: 'Archivo', sans-serif !important;
+    font-weight: 600 !important;
+    color: var(--color-maroon-dark) !important;
 }

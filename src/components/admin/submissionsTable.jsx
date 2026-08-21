@@ -1,6 +1,7 @@
 import Table from "react-bootstrap/Table";
 import Button from 'react-bootstrap/Button';
 import "../../admin.css";
+import SubmissionResults from './SubmissionResults'
 function SubmissionsTable() {
   return (
       <div className="rounded overflow-hidden border border-primary-subtle mt-4">
@@ -16,17 +17,17 @@ function SubmissionsTable() {
             <tr>
               <td>RS-0616-001</td>
               <td>2026 - 06 - 16</td>
-              <td><Button variant = "outline-primary">See Results</Button></td>
+              <td>{<SubmissionResults />}</td>
             </tr>
             <tr>
               <td>RS-0616-002</td>
               <td>2026 - 06 - 16</td>
-              <td><Button variant = "outline-primary">See Results</Button></td>
+              <td>{<SubmissionResults />}</td>
             </tr>
             <tr>
               <td>RS-0616-003</td>
               <td>2026 - 06 - 16</td>
-              <td><Button variant = "outline-primary">See Results</Button></td>
+              <td>{<SubmissionResults />}</td>
             </tr>
           </tbody>
         </Table>

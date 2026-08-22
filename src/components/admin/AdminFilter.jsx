@@ -1,6 +1,6 @@
 /* to be edited*/
 import { Dropdown } from 'react-bootstrap';
-function Filter() {
+function AdminFilter() {
   return (
     <Dropdown>
       <Dropdown.Toggle className ="text-white">
@@ -16,4 +16,4 @@ function Filter() {
   );
 }
 
-export default Filter;
+export default AdminFilter;

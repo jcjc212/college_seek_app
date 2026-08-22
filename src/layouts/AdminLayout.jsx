@@ -3,7 +3,7 @@ import NavBar from '../components/admin/NavigationBar';
 
 function AdminLayout() {
   return (
-    <div className="admin-layout">
+    <div className="admin-layout d-flex">
       <NavBar />
       <Outlet />
     </div>

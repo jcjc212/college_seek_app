@@ -8,7 +8,7 @@ function ViewUniversity() {
    const handleClose = () => setShow(false);
     return (
     <>
-        <Button variant ="outline-primary" onClick={handleShow}>
+        <Button variant ="outline-primary" onClick={handleShow} className = "table-btn rounded-pill py-0 px-2">
             View
         </Button>
 
@@ -20,7 +20,7 @@ function ViewUniversity() {
                 body bodi badi
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="secondary" onClick={handleClose}>
+                <Button variant="primary" onClick={handleClose}>
                 Close
                 </Button>
             </Modal.Footer>

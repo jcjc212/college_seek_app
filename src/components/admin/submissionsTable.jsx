@@ -2,15 +2,16 @@ import Table from "react-bootstrap/Table";
 import Button from 'react-bootstrap/Button';
 import "../../admin.css";
 import SubmissionResults from './SubmissionResults'
+
 function SubmissionsTable() {
   return (
       <div className="rounded overflow-hidden border border-primary-subtle mt-4">
         <Table className = "mb-0">
           <thead>
             <tr>
-              <th className="bg-primary-subtle">Result ID</th>
-              <th className="bg-primary-subtle">Date of Submission</th>
-              <th className="bg-primary-subtle">Actions</th>
+              <th className="bg-primary-subtle admin-heading">Result ID</th>
+              <th className="bg-primary-subtle admin-heading">Date of Submission</th>
+              <th className="bg-primary-subtle admin-heading">Actions</th>
             </tr>
           </thead>
           <tbody>

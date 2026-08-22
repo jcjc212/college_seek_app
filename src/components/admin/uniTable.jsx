@@ -8,10 +8,10 @@ function UniversitiesTable() {
       <Table className = "mb-0">
         <thead>
           <tr>
-            <th className="bg-primary-subtle">University Name</th>
-            <th className="bg-primary-subtle">Location</th>
-            <th className="bg-primary-subtle">Tuition Fee</th>
-            <th className="bg-primary-subtle">Actions</th>
+            <th className="bg-primary-subtle admin-heading">University Name</th>
+            <th className="bg-primary-subtle admin-heading">Location</th>
+            <th className="bg-primary-subtle admin-heading">Tuition Fee</th>
+            <th className="bg-primary-subtle admin-heading">Actions</th>
           </tr>
         </thead>
         <tbody>

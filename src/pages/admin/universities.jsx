@@ -4,7 +4,7 @@ import UniversitiesTable from '../../components/admin/UniTable';
 import "../../Admin.css";
 import TablePage from '../../components/admin/TablePage';
 import AddUniversity from '../../components/admin/AddUniversity';
-import Filter from '../../components/common/Filter';
+import AdminFilter from '../../components/admin/AdminFilter';
 
 function AdminUniversitiesPage() {
   return (
@@ -16,7 +16,7 @@ function AdminUniversitiesPage() {
       </div>
       <div className = "d-flex gap-2">
       <AddUniversity/>
-      <Filter />
+      <AdminFilter />
       <SearchBar/>
       </div>
       </div>

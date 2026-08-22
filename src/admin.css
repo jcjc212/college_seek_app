@@ -1,4 +1,4 @@
-:root{
+.admin-pages{
     --color-maroon-dark: #651334;
     --color-maroon-mid: #CB99AC;
     --color-maroon-light: #E6C7D3;
@@ -9,6 +9,7 @@
 
     --bs-primary-bg-subtle: var(--color-maroon-light);
     --bs-primary: var(--color-maroon-dark);
+    --bs-secondary: var(--color-maroon-light);
     --bs-primary-border-subtle: var(--color-maroon-light);
     --bs-body-font-family: 'Archivo', sans-serif;
     
@@ -21,6 +22,14 @@
 .bg-primary,
 .btn-primary {
   background-color: var(--color-maroon-dark) !important;
+  color: white !important;
+}
+
+.bg-secondary,
+.btn-secondary {
+  background-color: var(--color-maroon-light);
+  color: var(--color-maroon-dark);
+  border-color: var(--color-maroon-light);
 }
 
 .btn-outline-primary{
@@ -39,11 +48,28 @@
 .admin-title {
   font-family: 'Archivo', sans-serif !important;
   font-weight: 800 !important;
-  color: var(--color-maroon-dark) !important;
 }
 
 .admin-heading {
     font-family: 'Archivo', sans-serif !important;
     font-weight: 600 !important;
     color: var(--color-maroon-dark) !important;
+}
+
+.table-btn{
+  font-size : 15px !important;
+
+}
+
+td{
+  font-size: 15px !important;
+}
+
+.side-bar{
+  font-size : 15px !important;
+}
+
+.admin-pagination .page-link{
+  color: var(--color-maroon-dark) !important;
+  background-color: var(--color-maroon-light) !important;
 }

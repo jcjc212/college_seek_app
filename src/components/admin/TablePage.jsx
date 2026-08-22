@@ -1,12 +1,13 @@
 import Pagination from 'react-bootstrap/Pagination';
+import "../../admin.css";
 
 function TablePage() {
   return (
     
     <div className = " mt-3 d-flex justify-content-between">
     <span>Showing 10 of 10 results</span>
-    <Pagination>
-      <Pagination.First />
+    <Pagination className = "admin-pagination">
+      <Pagination.First  />
       <Pagination.Prev />
       <Pagination.Item active>{1}</Pagination.Item>
       <Pagination.Item>{2}</Pagination.Item>

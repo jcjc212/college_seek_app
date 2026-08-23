@@ -56,9 +56,19 @@
     color: var(--color-maroon-dark) !important;
 }
 
+.admin-subheading{
+  font-family: 'Archivo', sans-serif !important;
+  font-size: 15px !important;
+  color: gray !important;
+}
 .table-btn{
   font-size : 15px !important;
 
+}
+
+.divider {
+  border-color: var(--color-maroon-light) !important;
+  opacity: 1;
 }
 
 td{
@@ -71,5 +81,14 @@ td{
 
 .admin-pagination .page-link{
   color: var(--color-maroon-dark) !important;
-  background-color: var(--color-maroon-light) !important;
+  background-color: var(--color-maroon-lighter) !important;
+  border-color: var(--color-maroon-light) !important;
+}
+
+.admin-layout{
+  background-color: white !important;
+}
+
+.filter-menu{
+  width: 300px !important;
 }

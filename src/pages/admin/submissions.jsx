@@ -7,16 +7,17 @@ import "../../Admin.css";
 function AdminSubmissionsPage() {
   return (
 
-    <Container className="mt-2 p-5">
-      <div className = "mb-3 d-flex justify-content-between align-items-end">
-      <div>
-      <h3 className="d-flex justify-content-start">Submissions List</h3>
-      <p className="d-flex justify-content-start">List of all the submissions made by the students.</p>
+    <Container className="py-4 px-5 d-flex gap-4 flex-column">
+      <div className = "d-flex gap-1 flex-column">
+      <h5 className="d-flex justify-content-start admin-heading m-0">Submissions List</h5>
+      <p className="d-flex justify-content-start admin-subheading">List of all the submissions made by the students.</p>
       </div>
+      <hr className="w-100 my-0 divider" />
+      <div className = "d-flex flex-column gap-2">
       <SearchBar />
-      </div>
       <SubmissionsTable />
       <TablePage />
+      </div>
     </Container>
   );
 }

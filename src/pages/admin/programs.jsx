@@ -6,17 +6,17 @@ import TablePage from '../../components/admin/TablePage';
 
 function AdminProgramsPage() {
   return (
-    <Container className = "mt-2 p-5">
-      <div className = "mb-3 d-flex justify-content-between align-items-end">
-      <div>
-      <h3 className="mb-3 d-flex justify-content-start">Programs List</h3>
-      <p className = " d-flex justify-content-start">List of all the programs in the system.</p>
+    <Container className="py-4 px-5 d-flex gap-4 flex-column">
+      <div className = "d-flex gap-1 flex-column">
+      <h5 className="d-flex justify-content-start admin-heading m-0">Programs List</h5>
+      <p className="d-flex justify-content-start admin-subheading">List of all the programs in the system.</p>
       </div>
+      <hr className="w-100 my-0 divider" />
+      <div className = "d-flex flex-column gap-2">
       <SearchBar />
-       </div>
       <ProgTable />
       <TablePage />
-     
+      </div>
     </Container>
   );
 }

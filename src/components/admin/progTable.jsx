@@ -4,7 +4,7 @@ import ViewProgram from './ProgramDetails';
 import "../../Admin.css";
 function ProgTable() {
   return (
-      <div className="rounded overflow-hidden border border-primary-subtle">
+      <div className="rounded overflow-hidden border border-primary-subtle mt-4">
       <Table className = "mb-0">
         <thead>
           <tr>

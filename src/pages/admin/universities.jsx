@@ -4,22 +4,24 @@ import UniversitiesTable from '../../components/admin/UniTable';
 import "../../Admin.css";
 import TablePage from '../../components/admin/TablePage';
 import AddUniversity from '../../components/admin/AddUniversity';
-import AdminFilter from '../../components/admin/AdminFilter';
+import UniversityFilter from '../../components/common/UniversityFilter';
 
 function AdminUniversitiesPage() {
   return (
-    <Container className="mt-2 p-5">
-      <div className = "mb-3 d-flex justify-content-between align-items-end">
-      <div>
-      <h3 className="d-flex justify-content-start">Universities List</h3>
-      <p className = "d-flex justify-content-start">List of all the universities in the system.</p>
+    <Container className="py-4 px-5 d-flex gap-4 flex-column">
+      <div className = "d-flex justify-content-between">
+      <div className = "d-flex gap-1 flex-column">
+      <h5 className="d-flex justify-content-start admin-heading m-0">Universities List</h5>
+      <p className = "d-flex justify-content-start admin-subheading">List of all the universities in the system.</p>
       </div>
-      <div className = "d-flex gap-2">
       <AddUniversity/>
-      <AdminFilter />
-      <SearchBar/>
       </div>
+      <hr className="w-100 my-0 divider" />
+      <div className = "d-flex justify-content-between">
+      <SearchBar />
+      <UniversityFilter />
       </div>
+      
       <UniversitiesTable />
       <TablePage />
     </Container>

@@ -24,32 +24,46 @@ function NavBar() {
       </Container>
     </Navbar> */
 
-    <Container className = "bg-primary w-auto min-vh-100 side-bar p-0">
-    <div className = "d-flex flex-column align-items-start gap-3 h-100">
-      <div className= "d-flex flex-column gap-0 w-100">
-      <h5 className = "text-start p-3 admin-title text-white">SEEK-APP | Admin</h5>
-      <hr className="w-100 my-0 border-white opacity-100" />
-      </div>
-      <Nav className = "d-flex flex-column justify-content-between align-items-start w-100 p-0 h-100">
-      <div>
-        <Nav.Link href="/Admin/submissions" className = "text-white text-start d-flex gap-2 w-100">
-        <i class="bi bi-file-text"></i>
-        Submissions
-        </Nav.Link>
-        <Nav.Link href="/Admin/programs" className = "text-white text-start d-flex gap-2 w-100">
-        <i class="bi bi-book"></i>
-        Programs
-        </Nav.Link>
-        <Nav.Link href="/Admin/universities" className = "text-white text-start d-flex gap-2 w-100">
-        <i class="bi bi-bank"></i>
-        Universities
-        </Nav.Link>
+    <Container className="bg-primary w-auto min-vh-100 side-bar p-0">
+      <div className="d-flex flex-column align-items-start gap-3 h-100">
+        <div className="d-flex flex-column gap-0 w-100">
+          <h5 className="text-start p-3 admin-title text-white">
+            SEEK-APP | Admin
+          </h5>
         </div>
-        <Nav.Link href="/Admin/logIn" className = "text-white text-start w-100 mb-3 d-flex gap-2">
-        <i class="bi bi-box-arrow-left"></i>
-        Log out</Nav.Link>
-      </Nav>
-    </div>
+        <Nav className="d-flex flex-column justify-content-between align-items-start w-100 p-0 h-100">
+          <div>
+            <Nav.Link
+              href="/Admin/submissions"
+              className="text-white text-start d-flex gap-2 w-100"
+            >
+              <i class="bi bi-file-text"></i>
+              Submissions
+            </Nav.Link>
+            <Nav.Link
+              href="/Admin/programs"
+              className="text-white text-start d-flex gap-2 w-100"
+            >
+              <i class="bi bi-book"></i>
+              Programs
+            </Nav.Link>
+            <Nav.Link
+              href="/Admin/universities"
+              className="text-white text-start d-flex gap-2 w-100"
+            >
+              <i class="bi bi-bank"></i>
+              Universities
+            </Nav.Link>
+          </div>
+          <Nav.Link
+            href="/Admin/logIn"
+            className="text-white text-start w-100 mb-3 d-flex gap-2"
+          >
+            <i class="bi bi-box-arrow-left"></i>
+            Log out
+          </Nav.Link>
+        </Nav>
+      </div>
     </Container>
   );
 }

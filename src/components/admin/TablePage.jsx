@@ -5,8 +5,8 @@ function TablePage() {
   return (
     
     <div className = " mt-3 d-flex justify-content-between">
-    <span>Showing 10 of 10 results</span>
-    <Pagination className = "admin-pagination">
+    <span className = "admin-subheading">Showing 10 of 10 results</span>
+    <Pagination className = "admin-pagination" size="sm">
       <Pagination.First  />
       <Pagination.Prev />
       <Pagination.Item active>{1}</Pagination.Item>

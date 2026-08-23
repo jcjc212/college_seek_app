@@ -8,7 +8,7 @@ function AddUniversity() {
    const handleClose = () => setShow(false);
     return (
     <>
-        <Button variant ="primary" onClick={handleShow} className = "text-white d-inline-flex align-items-center gap-2">
+        <Button variant ="primary" size="sm" onClick={handleShow} className = "text-white d-inline-flex align-items-center gap-2">
             <i className="bi bi-plus-circle"></i>
             Add University
         </Button>

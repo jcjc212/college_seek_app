@@ -12,12 +12,34 @@ function SubmissionResults() {
             See Results
         </Button>
 
-        <Modal centered show={show} onHide={handleClose}>
+        <Modal centered show={show} onHide={handleClose} size ="md">
             <Modal.Header closeButton>
                 <Modal.Title>Submission Results</Modal.Title>
             </Modal.Header>
-            <Modal.Body>
-                body bodi badi
+            <Modal.Body className='d-flex flex-column gap-2'>
+                <h6 className = "admin-title">BSBA Marketing</h6>
+                <div className = "border border-primary-subtle p-2 rounded">
+                    <p className="admin-heading">Possible Careers</p>
+                <ul>
+                    <li>Accountant</li>
+                    <li>Actuary</li>
+                    <li>Business Consultant</li>
+                    <li>Business Manager</li>
+                    <li>Chief Executive Officer</li>
+                </ul>
+                </div>
+                <div className = "border border-primary-subtle p-2 rounded" >
+                    <p className = "admin-heading">Universities that offer</p>
+                <ul>
+                    <li>Polytechnic University of the Philippines</li>
+                    <li>University of Cabuyao</li>
+                    <li>University of Perpetual Help</li>
+                    <li>St. Vincent College of Cabuyao</li>
+                    <li>Trimex Colleges</li>
+                    <li>National University</li>
+                </ul>
+                </div>
+                
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="primary" onClick={handleClose}>

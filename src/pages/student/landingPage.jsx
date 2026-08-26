@@ -11,7 +11,7 @@ function LandingPage(){
     };
 
 return(
-    <Container className = "p-5">
+    <Container>
         <div className = "my-5 text-center">
             <h1 className = "fw-bold text-primary-emphasis display-3">Seek Your College</h1>
             <p className = "fst-italic text-primary-emphasis mt-3 fs-6">find the right program and university for you in Laguna</p>
@@ -50,7 +50,7 @@ return(
                         <Row>
                             <Button 
                             type ="button" 
-                            variant = "primary" 
+                            variant = "brand" 
                             onClick = {handleClick}
                             className = "fs-6 fw-bold p-2"> Take Assessment &#8594;</Button>
                         </Row>
@@ -97,7 +97,7 @@ return(
                                     className="p-2 rounded border border-primary-subtle bg-white color-black text-primary-emphasis"/>
                                 </Col>
                                 <Col>
-                                    <Button type="submit" variant="primary" className="fs-6 fw-bold p-2 w-100">
+                                    <Button type="submit" variant="brand" className="fs-6 fw-bold p-2 w-100">
                                         View Results &#8594;
                                     </Button>
                                 </Col>
@@ -110,7 +110,7 @@ return(
         </div>
         
         <div className = "mt-3 text-center">
-            <Button type="button" action = "#" className="btn-link text-decoration-underline p-4">
+            <Button type="button" action = "#" variant = "brand" className=" text-decoration-underline p-4">
                 WHAT IS SEEK-APP?
             </Button>
         </div>

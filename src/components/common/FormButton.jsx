@@ -5,7 +5,7 @@ export function NextButton({ onNext, disabled }) {
     return (
         <Button
             type="button"
-            variant="primary"
+            variant="brand"
             onClick={onNext}
             disabled={disabled}
             className="fs-6 fw-bold p-2">
@@ -18,10 +18,23 @@ export function BackButton({ onBack }) {
     return (
         <Button
             type="button"
-            variant="primary"
+            variant="brand"
             onClick={onBack}
             className="me-2">
             &#8592; Back
+        </Button>
+    );
+}
+
+export function ViewResult({ onNext, disabled }) {
+    return (
+        <Button
+            type="button"
+            variant="brand"
+            onClick={onNext}
+            disabled={disabled}
+            className="fs-6 fw-bold p-2">
+            View Result
         </Button>
     );
 }

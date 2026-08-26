@@ -1,6 +1,7 @@
 import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form, Dropdown} from 'react-bootstrap'
+import Filter from '../../components/common/Filter';
 
 function StudUniv(){
     return(
@@ -41,17 +42,7 @@ function StudUniv(){
                         </Form>
                     </Col>
                     <Col xs = {"auto"} >
-                        <Dropdown>
-                            <Dropdown.Toggle>
-                                <i className = "bi bi-filter p-2"></i>
-                                Filter
-                            </Dropdown.Toggle>
-                            <Dropdown.Menu>
-                                <Dropdown.Item href="#">Biñan</Dropdown.Item>
-                                <Dropdown.Item href="#">Sta.Rosa</Dropdown.Item>
-                                <Dropdown.Item href="#">Laguna</Dropdown.Item>
-                            </Dropdown.Menu>
-                        </Dropdown>
+                        <Filter></Filter>
                     </Col>
                 </Row>
             </div>

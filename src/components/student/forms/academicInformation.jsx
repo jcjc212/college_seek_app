@@ -1,13 +1,18 @@
 import React from 'react';
 import '../../../Student.css';
-import { Row, Col, Container, Form } from 'react-bootstrap'
+import { Container } from 'react-bootstrap'
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {NextButton, BackButton} from '../../common/FormButton';
+import { ViewResult, BackButton } from '../../common/FormButton';
+import StrandForm from '../strandForm';
+import AppliedSub from '../appliedSub';
+import CoreSub from '../coreSub';
+import SpecializedSub from '../specializedSub'
 
 
 function AcademicInformation({ onNext, onBack, isFirstStep, isLastStep }){
     const navigate = useNavigate();
+    const [selectedStrand, setSelectedStrand] = useState(null);
 
     const handleClick = () => {
         navigate('/results'); 
@@ -21,12 +26,30 @@ return(
             </div>
             
             <div className = "border border-primary-subtle p-3">
-                
+                <p>What strand did you take in Senior High School?</p>
+                <StrandForm selectedStrand={selectedStrand} setSelectedStrand={setSelectedStrand}></StrandForm>
             </div>
                   
+            <div className = "border border-primary-subtle p-3">
+                <p>What grades did you get in each subject?</p>
+            
+                <CoreSub
+                    selectedStrand={selectedStrand}
+                />
+
+                <AppliedSub
+                    selectedStrand={selectedStrand}
+                />
+
+                <SpecializedSub
+                    selectedStrand={selectedStrand}
+                />
+
+            </div>
+
             <div className = "d-flex justify-content-end m-2">
                 {!isFirstStep && <BackButton onBack={onBack} />}
-                <NextButton onNext={handleClick} />   
+                <ViewResult onNext={handleClick} />   
             </div>
         </div>
     </Container>

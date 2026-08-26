@@ -176,3 +176,78 @@ export const submissions = [
     recommendedProgramIds: [4]
   }
 ];
+
+
+export const strand = [
+    "Science, Technology, Engineering, and Mathematics (STEM)",
+    "Accountancy, Business, and Management (ABM)",
+    "Humanities and Social Sciences (HUMSS)",
+    "General Academic Strand (GAS)",
+    "Information and Communication Technology (ICT) Strand",
+    "Arts and Design Strand",
+    "Sports Strand",
+    "Agriculture, Fisheries, and Natural Resources (AFNR) Strand",
+    "Home Economics Strand",
+    "Industrial Arts Strand",
+];
+
+export const subjectByStrand = {
+  "Science, Technology, Engineering, and Mathematics (STEM)": {
+    coreSubjects: ["Mathematics", "Science", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Physics", "Chemistry", "Biology", "Calculus", "Statistics"],
+    specializedSubjects: ["Engineering Drawing", "Research", "Informatics", "Robotics"]
+    },
+
+  "Accountancy, Business, and Management (ABM)": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Accounting", "Business Management", "Economics", "Marketing"],
+    specializedSubjects: ["Entrepreneurship", "Business Ethics", "Financial Management"]
+  },
+
+  "Humanities and Social Sciences (HUMSS)": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Psychology", "Sociology", "Philosophy", "Political Science"],
+    specializedSubjects: ["Creative Writing", "Media and Information Literacy", "Arts and Culture"]
+  },
+
+  "General Academic Strand (GAS)":{
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Physical Education", "Health", "Values Education"],
+    specializedSubjects: ["General Average", "Specialized Subjects"]
+  },
+
+  "Information and Communication Technology (ICT) Strand": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Computer Science", "Information Technology", "Digital Media"],
+    specializedSubjects: ["General Average", "Specialized Subjects"]
+  },
+
+  "Arts and Design Strand":{
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Visual Arts", "Performing Arts", "Design", "Media Arts"],
+    specializedSubjects: ["General Average", "Specialized Subjects"]
+  },
+
+  "Sports Strand": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Physical Education", "Health", "Values Education"],
+    specializedSubjects: ["General Average", "Specialized Subjects"]
+  },
+  "Agriculture, Fisheries, and Natural Resources (AFNR) Strand": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Agriculture", "Fisheries", "Natural Resources Management"],
+    specializedSubjects: ["General Average", "Specialized Subjects"]
+  },
+
+  "Home Economics Strand": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: ["Home Economics", "Consumer Education", "Family and Consumer Science"],
+    specializedSubjects: ["General Average", "Specialized Subjects"]
+  },
+  
+  "Industrial Arts Strand":{
+      coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+      appliedSubjects: ["Home Economics", "Consumer Education", "Family and Consumer Science"],
+      specializedSubjects: ["General Average", "Specialized Subjects"]
+  }
+};

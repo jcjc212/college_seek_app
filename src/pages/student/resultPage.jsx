@@ -5,9 +5,11 @@ import { useNavigate } from 'react-router-dom';
 
 function ResultPage(){
     return (
-        <div>
-            <p>Result</p>
-        </div>
+        <Container>
+            <div>
+                <p>Result</p>
+            </div>
+        </Container>
     );
 }
 

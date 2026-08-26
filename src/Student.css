@@ -18,11 +18,12 @@
     
 }
 
-body{
+.student-layout {
   background-color: var(--color-maroon-lighter);
+  min-height: 100vh;
 }
 
-.btn-primary {
+.btn-brand {
   --bs-btn-bg: var(--color-maroon-light);
   --bs-btn-border-color: var(--color-maroon-mid);
   --bs-btn-color: var(--color-maroon-dark);
@@ -31,16 +32,16 @@ body{
   --bs-btn-hover-color: var(--color-white);
 }
 
-.btn-primary:disabled,
-.btn-primary.disabled {
+.btn-brand:disabled,
+.btn-brand.disabled {
   --bs-btn-disabled-bg: var(--color-maroon-mid);
   --bs-btn-disabled-border-color: var(--color-maroon-mid);
   --bs-btn-disabled-color: var(--color-white);
   --bs-btn-disabled-opacity: 0.65;
 }
 
-.btn-primary:active,
-.btn-primary.active {
+.btn-brand:active,
+.btn-brand.active {
   --bs-btn-active-bg: var(--color-maroon-dark);
   --bs-btn-active-border-color: var(--color-maroon-dark);
   --bs-btn-active-color: var(--color-white);

@@ -1,7 +1,8 @@
 
-//DRAFT PALANG ITECH, MAY AYUSIN PA
+// di ko pa nattry gamitin mwehe, ayusin ko nalang pag may mali
 
 // PROGRAMS
+
 export const programs = [
   {
     id: 1,
@@ -13,7 +14,7 @@ export const programs = [
       "Data Analyst",
       "Network Administrator"
     ],
-    universityIds: [1, 2, 3]
+    universityIds: [1, 2, 3, 4, 5]
   },
 
   {
@@ -24,27 +25,27 @@ export const programs = [
       "AI Engineer",
       "Cybersecurity Analyst",
       "Data Analyst",
-      "System Analyst"
+      "Systems Analyst"
     ],
-    universityIds: [1, 2]
+    universityIds: [1, 2, 6, 7]
   },
 
   {
     id: 3,
-    name: "BSBA Marketing",
+    name: "BS Business Administration - Marketing",
     careers: [
-      "Accountant",
-      "Actuary",
+      "Marketing Specialist",
       "Business Consultant",
       "Business Manager",
+      "Marketing Manager",
       "Chief Executive Officer"
     ],
-    universityIds: [2, 3]
+    universityIds: [2, 3, 8, 9]
   },
 
   {
     id: 4,
-    name: "BS Multimedia",
+    name: "BS Multimedia Arts",
     careers: [
       "Graphic Designer",
       "Photographer",
@@ -52,128 +53,514 @@ export const programs = [
       "UI/UX Designer",
       "Animator"
     ],
-    universityIds: [3]
+    universityIds: [3, 4, 10]
   },
 
   {
     id: 5,
     name: "BS Nursing",
     careers: [
-      "Nurse",
+      "Registered Nurse",
+      "Health Educator",
       "Health Coach",
       "Insurance Specialist",
-      "Health Educator",
       "Pharmaceutical Sales Representative"
     ],
-    universityIds: [3]
+    universityIds: [3, 5, 11]
+  },
+
+  {
+    id: 6,
+    name: "BS Accountancy",
+    careers: [
+      "Accountant",
+      "Auditor",
+      "Financial Analyst",
+      "Tax Consultant",
+      "Management Accountant"
+    ],
+    universityIds: [2, 6, 8, 12]
+  },
+
+  {
+    id: 7,
+    name: "BS Psychology",
+    careers: [
+      "Psychometrician",
+      "Human Resources Specialist",
+      "Guidance Counselor",
+      "Behavioral Researcher",
+      "Psychology Assistant"
+    ],
+    universityIds: [4, 7, 9, 13]
+  },
+
+  {
+    id: 8,
+    name: "BS Civil Engineering",
+    careers: [
+      "Civil Engineer",
+      "Structural Engineer",
+      "Construction Engineer",
+      "Project Engineer",
+      "Transportation Engineer"
+    ],
+    universityIds: [1, 5, 8, 14]
+  },
+
+  {
+    id: 9,
+    name: "BS Mechanical Engineering",
+    careers: [
+      "Mechanical Engineer",
+      "Manufacturing Engineer",
+      "Automotive Engineer",
+      "Maintenance Engineer",
+      "Design Engineer"
+    ],
+    universityIds: [5, 9, 12, 15]
+  },
+
+  {
+    id: 10,
+    name: "BS Electrical Engineering",
+    careers: [
+      "Electrical Engineer",
+      "Power Systems Engineer",
+      "Electronics Engineer",
+      "Control Engineer",
+      "Electrical Design Engineer"
+    ],
+    universityIds: [1, 6, 10, 14]
+  },
+
+  {
+    id: 11,
+    name: "BS Hospitality Management",
+    careers: [
+      "Hotel Manager",
+      "Event Coordinator",
+      "Restaurant Manager",
+      "Guest Relations Officer",
+      "Travel Coordinator"
+    ],
+    universityIds: [3, 7, 11, 13]
+  },
+
+  {
+    id: 12,
+    name: "BS Tourism Management",
+    careers: [
+      "Tourism Officer",
+      "Travel Consultant",
+      "Tour Coordinator",
+      "Flight Attendant",
+      "Tour Guide"
+    ],
+    universityIds: [4, 8, 11, 15]
+  },
+
+  {
+    id: 13,
+    name: "BS Education",
+    careers: [
+      "Elementary Teacher",
+      "Secondary Teacher",
+      "School Coordinator",
+      "Education Specialist",
+      "Academic Adviser"
+    ],
+    universityIds: [2, 6, 10, 13]
+  },
+
+  {
+    id: 14,
+    name: "BS Communication",
+    careers: [
+      "Public Relations Specialist",
+      "Content Writer",
+      "Media Specialist",
+      "Communications Officer",
+      "Broadcasting Specialist"
+    ],
+    universityIds: [7, 9, 12, 14]
+  },
+
+  {
+    id: 15,
+    name: "BS Data Science",
+    careers: [
+      "Data Scientist",
+      "Data Analyst",
+      "Machine Learning Engineer",
+      "Business Intelligence Analyst",
+      "Data Engineer"
+    ],
+    universityIds: [1, 6, 10, 15]
   }
 ];
 
+
 // UNIVERSITIES
-//might change the tuition fee to base tuition instead of min and max
 
 export const universities = [
   {
     id: 1,
     name: "Polytechnic University of the Philippines",
-    location: "Biñan",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Biñan",
     baseTuition: 0,
-
     admissionPeriod: "January - May",
-
     admissionRequirements: [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
       "Admission Application Form"
     ],
-
     scholarshipAvailable: true,
-
-    programIds: [1, 2]
+    programIds: [1, 2, 8, 10, 15]
   },
 
   {
     id: 2,
     name: "Malayan Colleges of Laguna",
-    location: "Cabuyao",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Cabuyao",
     baseTuition: 46113,
-    
-
     admissionPeriod: "May - August",
-
     admissionRequirements: [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
       "Admission Application Form"
     ],
-
     scholarshipAvailable: true,
-
-    programIds: [1, 2, 3]
+    programIds: [1, 2, 3, 6, 13]
   },
 
   {
     id: 3,
     name: "University of Cabuyao",
-    location: "Cabuyao",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Cabuyao",
     baseTuition: 0,
-
     admissionPeriod: "March - July",
-
     admissionRequirements: [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID"
     ],
-
     scholarshipAvailable: false,
-
-    programIds: [1, 3, 4]
+    programIds: [1, 3, 4, 5, 11]
   },
 
-    {
+  {
     id: 4,
-    name: "Polytechnic University of the Philippines",
-    location: "Santa Rosa",
+    name: "Polytechnic University of the Philippines - Santa Rosa",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Santa Rosa",
     baseTuition: 0,
-
     admissionPeriod: "March - July",
-
     admissionRequirements: [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID"
     ],
-
     scholarshipAvailable: false,
+    programIds: [1, 4, 7, 12]
+  },
 
-    programIds: [1, 3, 4]
+  {
+    id: 5,
+    name: "St. Vincent College of Cabuyao",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Calamba",
+    baseTuition: 35000,
+    admissionPeriod: "April - July",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID",
+      "Admission Application Form"
+    ],
+    scholarshipAvailable: true,
+    programIds: [1, 5, 8, 9]
+  },
+
+  {
+    id: 6,
+    name: "STI College",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Biñan",
+    baseTuition: 42000,
+    admissionPeriod: "May - August",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID"
+    ],
+    scholarshipAvailable: true,
+    programIds: [2, 6, 10, 13, 15]
+  },
+
+  {
+    id: 7,
+    name: "Our Lady of Fatima University",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Santa Rosa",
+    baseTuition: 38000,
+    admissionPeriod: "April - August",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID",
+      "Admission Application Form"
+    ],
+    scholarshipAvailable: true,
+    programIds: [2, 7, 11, 12, 14]
+  },
+
+  {
+    id: 8,
+    name: "Trimex Colleges",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Cabuyao",
+    baseTuition: 30000,
+    admissionPeriod: "May - August",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID"
+    ],
+    scholarshipAvailable: false,
+    programIds: [3, 6, 8, 12]
+  },
+
+  {
+    id: 9,
+    name: "De La Salle University",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Calamba",
+    baseTuition: 45000,
+    admissionPeriod: "June - August",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID",
+      "Admission Application Form"
+    ],
+    scholarshipAvailable: true,
+    programIds: [3, 7, 9, 14]
+  },
+
+  {
+    id: 10,
+    name: "University of the Philippines",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Biñan",
+    baseTuition: 28000,
+    admissionPeriod: "March - July",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID"
+    ],
+    scholarshipAvailable: true,
+    programIds: [4, 10, 13, 15]
+  },
+
+  {
+    id: 11,
+    name: "Audrey University",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Santa Rosa",
+    baseTuition: 32000,
+    admissionPeriod: "April - July",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID"
+    ],
+    scholarshipAvailable: false,
+    programIds: [5, 11, 12]
+  },
+
+  {
+    id: 12,
+    name: "Kyla University",
+    address: "ddress",
+    barangay: "Barangay",
+    city: "Calamba",
+    baseTuition: 50000,
+    admissionPeriod: "May - August",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID",
+      "Admission Application Form"
+    ],
+    scholarshipAvailable: true,
+    programIds: [6, 9, 14]
+  },
+
+  {
+    id: 13,
+    name: "Jeysi University",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Cabuyao",
+    baseTuition: 27000,
+    admissionPeriod: "March - June",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID"
+    ],
+    scholarshipAvailable: true,
+    programIds: [7, 11, 13]
+  },
+
+  {
+    id: 14,
+    name: "Chella University",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Santa Rosa",
+    baseTuition: 47000,
+    admissionPeriod: "April - August",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID",
+      "Admission Application Form"
+    ],
+    scholarshipAvailable: false,
+    programIds: [8, 10, 12, 14]
+  },
+
+  {
+    id: 15,
+    name: "Charmy University",
+    address: "Address",
+    barangay: "Barangay",
+    city: "Calamba",
+    baseTuition: 55000,
+    admissionPeriod: "May - September",
+    admissionRequirements: [
+      "Senior High School Report Card",
+      "PSA Birth Certificate",
+      "Valid ID",
+      "Admission Application Form"
+    ],
+    scholarshipAvailable: true,
+    programIds: [9, 12, 15]
   }
 ];
 
 
 // SUBMISSIONS
 
+
 export const submissions = [
   {
-    id: "RS-0616-001",
+    id: "RS-0820-001",
     dateSubmitted: "August 20, 2026",
-    recommendedProgramIds: [1, 2]
+    recommendedProgramIds: [1, 2, 3, 4, 5]
   },
 
   {
-    id: "RS-0616-002",
+    id: "RS-0819-002",
     dateSubmitted: "August 19, 2026",
-    recommendedProgramIds: [3]
+    recommendedProgramIds: [3, 10, 11, 2, 1]
   },
 
   {
-    id: "RS-0616-003",
+    id: "RS-0818-003",
     dateSubmitted: "August 18, 2026",
+    recommendedProgramIds: [4, 8, 12, 7, 9]
+  },
 
-    recommendedProgramIds: [4]
+  {
+    id: "RS-0817-004",
+    dateSubmitted: "August 17, 2026",
+    recommendedProgramIds: [5, 10, 15, 11, 3]
+  },
+
+  {
+    id: "RS-0816-005",
+    dateSubmitted: "August 16, 2026",
+    recommendedProgramIds: [6, 3, 4, 13, 15]
+  },
+
+  {
+    id: "RS-0815-006",
+    dateSubmitted: "August 15, 2026",
+    recommendedProgramIds: [7, 12, 13, 14, 15]
+  },
+
+  {
+    id: "RS-0814-007",
+    dateSubmitted: "August 14, 2026",
+    recommendedProgramIds: [8, 9, 2, 1, 4]
+  },
+
+  {
+    id: "RS-0813-008",
+    dateSubmitted: "August 13, 2026",
+    recommendedProgramIds: [10, 9, 3, 14, 12]
+  },
+
+  {
+    id: "RS-0812-009",
+    dateSubmitted: "August 12, 2026",
+    recommendedProgramIds: [11, 1, 4, 5, 9]
+  },
+
+  {
+    id: "RS-0811-010",
+    dateSubmitted: "August 11, 2026",
+    recommendedProgramIds: [12, 3, 7, 9, 10]
+  },
+
+  {
+    id: "RS-0810-011",
+    dateSubmitted: "August 10, 2026",
+    recommendedProgramIds: [13, 7, 1, 5, 13]
+  },
+
+  {
+    id: "RS-0809-012",
+    dateSubmitted: "August 9, 2026",
+    recommendedProgramIds: [14, 11, 6, 9, 10]
+  },
+
+  {
+    id: "RS-0808-013",
+    dateSubmitted: "August 8, 2026",
+    recommendedProgramIds: [15, 2, 5, 8, 9]
+  },
+
+  {
+    id: "RS-0807-014",
+    dateSubmitted: "August 7, 2026",
+    recommendedProgramIds: [1, 15, 3, 5, 4]
+  },
+
+  {
+    id: "RS-0806-015",
+    dateSubmitted: "August 6, 2026",
+    recommendedProgramIds: [5, 11, 1, 14, 9]
   }
 ];
 

@@ -1,34 +1,31 @@
-import Table from "react-bootstrap/Table";
-import Button from 'react-bootstrap/Button';
-import ViewProgram from './ProgramDetails';
+
+import { Table, Button } from "react-bootstrap";
+import { programs } from "../../mockData";
+import ViewProg from './ViewProg';
 import "../../Admin.css";
-function ProgTable() {
+function ProgTable({programs}) {
   return (
       <div className="rounded overflow-hidden border border-primary-subtle mt-4">
       <Table className = "mb-0">
         <thead>
           <tr>
-            <th className="bg-primary-subtle admin-heading">Program Name</th>
-            <th className="bg-primary-subtle admin-heading">No. of Universities</th>
-            <th className="bg-primary-subtle admin-heading">Actions</th>
+            <th className="bg-primary-subtle admin-heading text-start">Program Name</th>
+            <th className="bg-primary-subtle text-start admin-heading">Universities Offering</th>
+            <th className="bg-primary-subtle text-center admin-heading">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>BSBA Marketing</td>
-            <td>5</td>
-            <td>{<ViewProgram />}</td>
-          </tr>
-          <tr>
-            <td>BS Accountancy</td>
-            <td>5</td>
-            <td>{<ViewProgram />}</td>
-          </tr>
-          <tr>
-            <td>BS Computer Science</td>
-            <td>5</td>
-            <td>{<ViewProgram />}</td>
-          </tr>
+          {programs.map((program) => (
+            <tr key={program.id}>
+              <td className = "text-start ps-4">{program.name}</td>
+              <td className = "text-start">
+                {program.universityIds.length}
+              </td>
+              <td className = "text-center">
+                {<ViewProg />}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </Table>
     </div>

@@ -1,23 +1,23 @@
-import Button from 'react-bootstrap/Button';
-import Modal from 'react-bootstrap/Modal';
+
+import { Button, Modal } from "react-bootstrap";
 import { useState } from 'react';
 
-function SubmissionResults() {
+function ViewProg() {
   const [show, setShow] = useState(false);
    const handleShow = () => setShow(true);
    const handleClose = () => setShow(false);
     return (
     <>
         <Button variant ="outline-primary" onClick={handleShow} className = "table-btn rounded-pill py-0 px-2">
-            See Results
+            View
         </Button>
 
-        <Modal centered show={show} onHide={handleClose} size ="md">
+        <Modal centered scrollable show={show} onHide={handleClose} size ="md">
             <Modal.Header closeButton>
-                <Modal.Title>Submission Results</Modal.Title>
+                <Modal.Title className="fs-5 text-primary">Program Details</Modal.Title>
             </Modal.Header>
-            <Modal.Body className='d-flex flex-column gap-2'>
-                <h6 className = "admin-title">BSBA Marketing</h6>
+            <Modal.Body className='d-flex flex-column gap-2 px-5 py-3 fs-7'>
+                <h6 className = "fw-semibold">BSBA Marketing</h6>
                 <div className = "border border-primary-subtle p-2 rounded">
                     <p className="admin-heading">Possible Careers</p>
                 <ul>
@@ -52,5 +52,5 @@ function SubmissionResults() {
   );
 }
 
-export default SubmissionResults;
+export default ViewProg;
 

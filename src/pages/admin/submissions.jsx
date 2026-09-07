@@ -1,10 +1,18 @@
 import {Container} from "react-bootstrap";
 import SearchBar from '../../components/common/SearchBar';
-import SubmissionsTable from '../../components/admin/SubmissionsTable';
+import SubTable from '../../components/admin/SubTable';
 import TablePage from '../../components/admin/TablePage';
 import "../../Admin.css";
+import { useState } from 'react';
+import { submissions } from "../../mockData";
 
 function AdminSubmissionsPage() {
+
+  const [search, setSearch] = useState("");
+
+  const filteredSubmissions = submissions.filter((submission) =>
+    submission.id.toLowerCase().includes(search.toLowerCase())
+  );
   return (
 
     <Container className="py-4 px-5 d-flex gap-4 flex-column">
@@ -14,8 +22,11 @@ function AdminSubmissionsPage() {
       </div>
       <hr className="w-100 my-0 divider" />
       <div className = "d-flex flex-column gap-2">
-      <SearchBar />
-      <SubmissionsTable />
+      <SearchBar
+        search={search}
+        setSearch={setSearch}
+        placeholder = "Search Result ID..." />
+      <SubTable submissions={filteredSubmissions} />
       <TablePage />
       </div>
     </Container>

@@ -15,6 +15,10 @@
     
 }
 
+.fs-7{
+  font-size: 15px !important;
+}
+
 .table {
   border-color: var(--color-maroon-light) !important;
 }
@@ -23,6 +27,19 @@
 .btn-primary {
   background-color: var(--color-maroon-dark) !important;
   color: white !important;
+  border-color: var(--color-maroon-dark) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary.active {
+  background-color: var(--color-maroon-mid) !important;
+  border-color: var(--color-maroon-mid) !important;
+  color: white !important;
+}
+
+.text-primary{
+  color: var(--color-maroon-dark) !important;
 }
 
 .bg-secondary,
@@ -30,6 +47,14 @@
   background-color: var(--color-maroon-light);
   color: var(--color-maroon-dark);
   border-color: var(--color-maroon-light);
+}
+
+.btn-secondary:hover,
+.btn-secondary:active,
+.btn-secondary.active {
+  background-color: var(--color-maroon-mid) !important;
+  border-color: var(--color-maroon-mid) !important;
+  color: var(--color-maroon-dark) !important;
 }
 
 .btn-outline-primary{
@@ -77,6 +102,7 @@ td{
 
 .side-bar{
   font-size : 15px !important;
+  width: 220px !important;
 }
 
 .admin-pagination .page-link{
@@ -91,4 +117,8 @@ td{
 
 .filter-menu{
   width: 300px !important;
+}
+
+.ls-1{
+  letter-spacing: 1px;
 }

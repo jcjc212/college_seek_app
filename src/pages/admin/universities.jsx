@@ -1,12 +1,29 @@
 import {Container} from "react-bootstrap";
 import SearchBar from '../../components/common/SearchBar';
-import UniversitiesTable from '../../components/admin/UniTable';
+import UniTable from '../../components/admin/UniTable';
 import "../../Admin.css";
 import TablePage from '../../components/admin/TablePage';
-import AddUniversity from '../../components/admin/AddUniversity';
+import AddUni from '../../components/admin/AddUni';
 import UniversityFilter from '../../components/common/UniversityFilter';
+import { useState } from 'react';
+import { universities } from "../../mockData";
 
 function AdminUniversitiesPage() {
+  const [search, setSearch] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState([]);
+  const [minTuition, setMinTuition] = useState("");
+  const [maxTuition, setMaxTuition] = useState("")
+
+  const filteredUniversities = universities.filter((university) =>{
+    const matchesSearch= university.name.toLowerCase().includes(search.toLowerCase());
+    const matchesLocation = selectedLocation.length > 0 ? selectedLocation.includes(university.city) : true
+    const matchesTuition =
+     (minTuition !== "" ? university.minTuition >= Number(minTuition) : true) &&
+     (maxTuition !=="" ? university.maxTuition <= Number (maxTuition) : true);
+
+    return matchesSearch && matchesLocation && matchesTuition;
+
+});
   return (
     <Container className="py-4 px-5 d-flex gap-4 flex-column">
       <div className = "d-flex justify-content-between">
@@ -14,15 +31,25 @@ function AdminUniversitiesPage() {
       <h5 className="d-flex justify-content-start admin-heading m-0">Universities List</h5>
       <p className = "d-flex justify-content-start admin-subheading">List of all the universities in the system.</p>
       </div>
-      <AddUniversity/>
+      <AddUni/>
       </div>
       <hr className="w-100 my-0 divider" />
       <div className = "d-flex justify-content-between">
-      <SearchBar />
-      <UniversityFilter />
+      <SearchBar
+      search={search}
+      setSearch={setSearch}
+      placeholder = "Search University..." />
+      <UniversityFilter
+      selectedLocation={selectedLocation}
+      setSelectedLocation={setSelectedLocation}
+      minTuition = {minTuition}
+      setMinTuition = {setMinTuition} 
+      maxTuition = {maxTuition}
+      setMaxTuition = {setMaxTuition}/>
+      
       </div>
       
-      <UniversitiesTable />
+      <UniTable universities={filteredUniversities}  />
       <TablePage />
     </Container>
   );

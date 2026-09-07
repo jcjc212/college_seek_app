@@ -27,7 +27,7 @@ export const programs = [
       "Data Analyst",
       "Systems Analyst"
     ],
-    universityIds: [1, 2, 6, 7]
+    universityIds: [1, 2, 6, 7, 8]
   },
 
   {
@@ -40,7 +40,7 @@ export const programs = [
       "Marketing Manager",
       "Chief Executive Officer"
     ],
-    universityIds: [2, 3, 8, 9]
+    universityIds: [2, 3, 8, 9, 10]
   },
 
   {
@@ -53,7 +53,7 @@ export const programs = [
       "UI/UX Designer",
       "Animator"
     ],
-    universityIds: [3, 4, 10]
+    universityIds: [3, 4, 10, 11, 12]
   },
 
   {
@@ -66,7 +66,7 @@ export const programs = [
       "Insurance Specialist",
       "Pharmaceutical Sales Representative"
     ],
-    universityIds: [3, 5, 11]
+    universityIds: [3, 5, 11, 12, 13]
   },
 
   {
@@ -79,7 +79,7 @@ export const programs = [
       "Tax Consultant",
       "Management Accountant"
     ],
-    universityIds: [2, 6, 8, 12]
+    universityIds: [2, 6, 8, 12, 13]
   },
 
   {
@@ -92,7 +92,7 @@ export const programs = [
       "Behavioral Researcher",
       "Psychology Assistant"
     ],
-    universityIds: [4, 7, 9, 13]
+    universityIds: [4, 7, 9, 13, 14]
   },
 
   {
@@ -105,7 +105,7 @@ export const programs = [
       "Project Engineer",
       "Transportation Engineer"
     ],
-    universityIds: [1, 5, 8, 14]
+    universityIds: [1, 5, 8, 14, 13]
   },
 
   {
@@ -210,7 +210,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Biñan",
-    baseTuition: 0,
+    minTuition: 0,
+    maxTuition: 20000,
     admissionPeriod: "January - May",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -228,7 +229,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Cabuyao",
-    baseTuition: 46113,
+    minTuition: 30000,
+    maxTuition: 46113,
     admissionPeriod: "May - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -246,7 +248,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Cabuyao",
-    baseTuition: 0,
+    minTuition: 0,
+    maxTuition: 7000,
     admissionPeriod: "March - July",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -263,7 +266,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Santa Rosa",
-    baseTuition: 0,
+    minTuition: 0,
+    maxTuition:0,
     admissionPeriod: "March - July",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -280,7 +284,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Calamba",
-    baseTuition: 35000,
+    minTuition: 15000,
+    maxTuition: 35000,
     admissionPeriod: "April - July",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -298,7 +303,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Biñan",
-    baseTuition: 42000,
+    minTuition: 30000,
+    maxTuition: 42000,
     admissionPeriod: "May - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -315,7 +321,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Santa Rosa",
-    baseTuition: 38000,
+    minTuition: 30000,
+    maxTuition: 38000,
     admissionPeriod: "April - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -333,7 +340,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Cabuyao",
-    baseTuition: 30000,
+    minTuition: 30000,
+    maxTuition: 30000,
     admissionPeriod: "May - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -350,7 +358,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Calamba",
-    baseTuition: 45000,
+    minTuition: 30000,
+    maxTuition: 45000,
     admissionPeriod: "June - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -368,7 +377,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Biñan",
-    baseTuition: 28000,
+    minTuition: 28000,
+    maxTuition: 30000,
     admissionPeriod: "March - July",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -385,7 +395,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Santa Rosa",
-    baseTuition: 32000,
+    minTuition: 30000,
+    maxTuition: 32000,
     admissionPeriod: "April - July",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -402,7 +413,8 @@ export const universities = [
     address: "ddress",
     barangay: "Barangay",
     city: "Calamba",
-    baseTuition: 50000,
+    minTuition: 30000,
+    maxTuition: 50000,
     admissionPeriod: "May - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -420,7 +432,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Cabuyao",
-    baseTuition: 27000,
+    minTuition: 27000,
+    maxTuition: 30000,
     admissionPeriod: "March - June",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -437,7 +450,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Santa Rosa",
-    baseTuition: 47000,
+    minTuition: 30000,
+    maxTuition: 47000,
     admissionPeriod: "April - August",
     admissionRequirements: [
       "Senior High School Report Card",
@@ -455,7 +469,8 @@ export const universities = [
     address: "Address",
     barangay: "Barangay",
     city: "Calamba",
-    baseTuition: 55000,
+    minTuition: 30000,
+    maxTuition: 55000,
     admissionPeriod: "May - September",
     admissionRequirements: [
       "Senior High School Report Card",

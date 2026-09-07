@@ -1,42 +1,38 @@
-import Table from "react-bootstrap/Table";
-import Button from 'react-bootstrap/Button';
+
+import { Table, Button } from "react-bootstrap";
 import "../../admin.css";
-import ViewUniversity from './UniversityDetails'
-function UniversitiesTable() {
+import { universities } from "../../mockData";
+import ViewUni from './ViewUni'
+function UniTable({ universities }) {
   return (
       <div className="rounded overflow-hidden border border-primary-subtle">
       <Table className = "mb-0">
         <thead>
           <tr>
-            <th className="bg-primary-subtle admin-heading">University Name</th>
-            <th className="bg-primary-subtle admin-heading">Location</th>
-            <th className="bg-primary-subtle admin-heading">Tuition Fee</th>
-            <th className="bg-primary-subtle admin-heading">Actions</th>
+            <th className="bg-primary-subtle admin-heading text-start ps-4 ">University Name</th>
+            <th className="bg-primary-subtle admin-heading text-start">Location</th>
+            <th className="bg-primary-subtle admin-heading text-start">Tuition Fee</th>
+            <th className="bg-primary-subtle admin-heading text-center">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Polytechnic University of the Philippines</td>
-            <td>Santa Rosa, Laguna</td>
-            <td>PHP 150,000</td>
-            <td>{<ViewUniversity />}</td>
-          </tr>
-          <tr>
-            <td>University of Cabuyao</td>
-            <td>Cabuyao, Laguna</td>
-            <td>PHP 120,000</td>
-            <td>{<ViewUniversity />}</td>
-          </tr>
-          <tr>
-            <td>University of Perpetual Help</td>
-            <td>Calamba, Laguna</td>
-            <td>PHP 100,000</td>
-            <td>{<ViewUniversity />}</td>
-          </tr>
+          {universities.map((university) => (
+              <tr key={university.id}>
+                <td className = "text-start ps-4" style={{ width: "45%" }}>{university.name}</td>
+                <td className = "text-start">
+                  {university.barangay}, {university.city}
+                </td>
+                <td className = "text-start"> 
+                  {university.minTuition.toLocaleString()} - {university.maxTuition.toLocaleString()}
+                </td>
+
+                <td className = "text-center">{<ViewUni />}</td>
+              </tr>
+          ))}
         </tbody>
       </Table>
     </div>
   );
 }
 
-export default UniversitiesTable;
+export default UniTable;

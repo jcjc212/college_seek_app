@@ -111,6 +111,24 @@ td{
   border-color: var(--color-maroon-light) !important;
 }
 
+.admin-pagination .page-item.active .page-link{
+  color: var(--color-white) !important;
+  background-color: var(--color-maroon-dark) !important;
+  border-color: var(--color-maroon-dark) !important;
+}
+
+.admin-pagination .page-link:hover{
+  color: var(--color-white) !important;
+  background-color: var(--color-maroon-mid) !important;
+  border-color: var(--color-maroon-mid) !important;
+}
+
+.admin-pagination .page-item.disabled .page-link{
+  color: var(--color-maroon-mid) !important;
+  background-color: var(--color-maroon-lighter) !important;
+  border-color: var(--color-maroon-light) !important;
+}
+
 .admin-layout{
   background-color: white !important;
 }

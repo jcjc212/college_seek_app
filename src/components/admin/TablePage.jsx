@@ -1,22 +1,58 @@
-import Pagination from 'react-bootstrap/Pagination';
+import { Form, Pagination } from "react-bootstrap";
 import "../../admin.css";
+function TablePage({
+  entriesPerPage,
+  setEntriesPerPage,
+  setCurrentPage,
+  currentPage,
+  totalEntries,
+}) {
+  const pageNumbers = [];
 
-function TablePage() {
+  for (let i = 1; i <= Math.ceil(totalEntries / entriesPerPage); i++) {
+    pageNumbers.push(i);
+  }
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
   return (
-    
-    <div className = " mt-3 d-flex justify-content-between">
-    <span className = "admin-subheading">Showing 10 of 10 results</span>
-    <Pagination className = "admin-pagination" size="sm">
-      <Pagination.First  />
-      <Pagination.Prev />
-      <Pagination.Item active>{1}</Pagination.Item>
-      <Pagination.Item>{2}</Pagination.Item>
-      <Pagination.Item>{3}</Pagination.Item>
-      <Pagination.Item>{4}</Pagination.Item>
-      <Pagination.Next />
-      <Pagination.Last />
-    </Pagination>
+    <div className="mt-3 d-flex justify-content-between">
+      <div className="d-flex align-items-center gap-2">
+        <Form.Select
+          className="w-auto"
+          size="sm"
+          value={entriesPerPage}
+          onChange={(e) => {
+            setEntriesPerPage(Number(e.target.value));
+            setCurrentPage(1);
+          }}
+        >
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+        </Form.Select>
+        <span className="admin-subheading">entries per page</span>
+      </div>
 
+      <Pagination className="admin-pagination" size="sm">
+        <Pagination.First onClick={() => handlePageChange(1)} disabled={currentPage === 1} />
+        <Pagination.Prev onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} />
+        {pageNumbers.map((number) => (
+          <Pagination.Item
+            key={number}
+            active={number === currentPage}
+            onClick={() => handlePageChange(number)}
+          >
+            {number}
+          </Pagination.Item>
+        ))}
+        <Pagination.Next onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === pageNumbers[pageNumbers.length - 1]} />
+        <Pagination.Last
+          onClick={() => handlePageChange(pageNumbers[pageNumbers.length - 1])}
+          disabled={currentPage === pageNumbers[pageNumbers.length - 1]}
+        />
+      </Pagination>
     </div>
   );
 }

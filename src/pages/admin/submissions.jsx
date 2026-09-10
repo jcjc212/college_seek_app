@@ -9,10 +9,14 @@ import { submissions } from "../../mockData";
 function AdminSubmissionsPage() {
 
   const [search, setSearch] = useState("");
+  const [entriesPerPage, setEntriesPerPage] = useState(10);
 
   const filteredSubmissions = submissions.filter((submission) =>
     submission.id.toLowerCase().includes(search.toLowerCase())
   );
+
+    const displayedSubmissions =
+    filteredSubmissions.slice(0, entriesPerPage);
   return (
 
     <Container className="py-4 px-5 d-flex gap-4 flex-column">
@@ -26,8 +30,8 @@ function AdminSubmissionsPage() {
         search={search}
         setSearch={setSearch}
         placeholder = "Search Result ID..." />
-      <SubTable submissions={filteredSubmissions} />
-      <TablePage />
+      <SubTable submissions={displayedSubmissions} />
+      <TablePage entriesPerPage={entriesPerPage} setEntriesPerPage={setEntriesPerPage} />
       </div>
     </Container>
   );

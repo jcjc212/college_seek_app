@@ -1,7 +1,6 @@
 
 import { Table, Button } from "react-bootstrap";
 import "../../admin.css";
-import { universities } from "../../mockData";
 import ViewUni from './ViewUni'
 function UniTable({ universities }) {
   return (

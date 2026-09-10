@@ -8,9 +8,13 @@ import { programs } from "../../mockData";
 
 function AdminProgramsPage() {
   const [search, setSearch] = useState ("");
+  const [entriesPerPage, setEntriesPerPage] = useState(10);
 
   const filteredPrograms = programs.filter((program) =>
     program.name.toLowerCase().includes(search.toLowerCase()));
+
+  const displayedPrograms =
+    filteredPrograms.slice(0, entriesPerPage);
   return (
     <Container className="py-4 px-5 d-flex gap-4 flex-column">
       <div className = "d-flex gap-1 flex-column">
@@ -23,8 +27,8 @@ function AdminProgramsPage() {
         search = {search}
         setSearch = {setSearch}
         placeholder = "Search Programs..." />
-      <ProgTable programs = {filteredPrograms} />
-      <TablePage />
+      <ProgTable programs = {displayedPrograms} />
+      <TablePage entriesPerPage={entriesPerPage} setEntriesPerPage={setEntriesPerPage} />
       </div>
     </Container>
   );

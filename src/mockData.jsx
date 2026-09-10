@@ -206,7 +206,7 @@ export const programs = [
 export const universities = [
   {
     id: 1,
-    name: "Polytechnic University of the Philippines",
+    name: "Polytechnic University of the Philippines - Biñan",
     address: "Address",
     barangay: "Barangay",
     city: "Biñan",

@@ -14,7 +14,8 @@
     --bs-primary-bg-subtle: var(--color-maroon-light);
     --bs-primary-border-subtle: var(--color-maroon-light);
 
-    --bs-secondary-bg-subtle: var(var(--color-maroon-dark));
+    --bs-secondary-bg-subtle: var(--color-maroon-dark);
+    --bs-secondary-border-subtle: var(--color-maroon-mid);
     
 }
 
@@ -66,4 +67,19 @@ input::placeholder {
 .form-control::placeholder {
   color: var(--color-maroon-mid);
   opacity: 1;
+}
+
+.zoom-out-exit {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.zoom-out-exit:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(101, 19, 52, 0.15);
+}
+
+.scroll{
+  max-height: 925px;
+  overflow-y: auto;
 }

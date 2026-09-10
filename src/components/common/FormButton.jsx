@@ -38,3 +38,13 @@ export function ViewResult({ onNext, disabled }) {
         </Button>
     );
 }
+
+export function SendButton(){
+    return (
+        <Button
+            type = "button"
+            variant = "brand">
+            Send
+        </Button>
+    );
+}

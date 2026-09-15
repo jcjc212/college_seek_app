@@ -2,6 +2,7 @@ import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form, Dropdown} from 'react-bootstrap'
 import Filter from '../../components/common/Filter';
+import UniversitiesList from '../../components/student/universitiesList';
 
 function StudUniv(){
     return(
@@ -46,6 +47,8 @@ function StudUniv(){
                     </Col>
                 </Row>
             </div>
+
+            <UniversitiesList></UniversitiesList>
        </Container>
     );
 }

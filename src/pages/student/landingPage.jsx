@@ -10,6 +10,10 @@ function LandingPage(){
         navigate('/seek-my-college'); 
     };
 
+    const handleViewResults = () => {
+        navigate('/results');
+    }
+
 return(
     <Container>
         <div className = "my-5 text-center">
@@ -97,7 +101,11 @@ return(
                                     className="p-2 rounded border border-primary-subtle bg-white color-black text-primary-emphasis"/>
                                 </Col>
                                 <Col>
-                                    <Button type="submit" variant="brand" className="fs-6 fw-bold p-2 w-100">
+                                    <Button 
+                                        type="submit" 
+                                        variant="brand" 
+                                        className="fs-6 fw-bold p-2 w-100"
+                                        onClick={handleViewResults}>
                                         View Results &#8594;
                                     </Button>
                                 </Col>

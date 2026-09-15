@@ -1,6 +1,7 @@
 import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form} from 'react-bootstrap'
+import ProgramsList from '../../components/student/programsList';
 
 function StudProgram(){
     return(
@@ -38,6 +39,8 @@ function StudProgram(){
                     </InputGroup>
                 </Form>
             </div>
+
+            <ProgramsList/>
        </Container>
     );
 }

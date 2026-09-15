@@ -1,27 +1,16 @@
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {useState} from "react";
 import { Container, Nav, Navbar } from "react-bootstrap"; 
 import "../../Admin.css";
+import LogoutModal from "./LogoutModal";
 
 function NavBar() {
-  const location = useLocation();
+  const [showLogout, setShowLogout] = useState(false);
+  const navigate = useNavigate();
 
   return (
-    /*<Navbar expand="lg" className="custom-navbar py-0">
-      <Container>
-        <Navbar.Brand href="#home">SEEK-APP | Admin</Navbar.Brand>
-            <Navbar.Toggle aria-controls="basic-navbar-nav" />
-            <Navbar.Collapse id="basic-navbar-nav" className="justify-content-end">
-              <Nav>
-                <Nav.Link href = "/Admin/submissions">SUBMISSIONS</Nav.Link>
-                <Nav.Link href = "/Admin/programs">PROGRAMS</Nav.Link>
-                <Nav.Link href = "/Admin/universities">UNIVERSITIES</Nav.Link>
-                <Nav.Link href = "/Admin/logIn">LOGOUT</Nav.Link>
-              </Nav>
-            </Navbar.Collapse>
-      </Container>
-    </Navbar> */
-
+  
     <Container className="bg-primary min-vh-100 side-bar p-0">
       <div className="d-flex flex-column align-items-start gap-3 h-100">
         <div className="d-flex flex-column gap-0 pt-3 ps-3">
@@ -71,7 +60,9 @@ function NavBar() {
               Profile
             </Nav.Link>
           <Nav.Link
-            href="/Admin/logIn"
+            as="button"
+  type="button"
+            onClick={() => setShowLogout(true)}
             className="text-white text-start mb-3 d-flex gap-2"
           >
             <i class="bi bi-box-arrow-left"></i>
@@ -79,8 +70,19 @@ function NavBar() {
           </Nav.Link>
           </div>
         </Nav>
+        <LogoutModal
+      show={showLogout}
+      handleClose={() => setShowLogout(false)}
+      handleLogout={() => {
+        setShowLogout(false);
+        navigate("/Admin/logIn");
+      }}
+    />
       </div>
+  
     </Container>
+
+
   );
 }
 

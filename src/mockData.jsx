@@ -653,3 +653,14 @@ export const subjectByStrand = {
       specializedSubjects: ["General Average", "Specialized Subjects"]
   }
 };
+
+export const profileInformation = 
+[
+  {
+    fullName: "Justine Claire Gomez",
+    email: "jcgomezn12@gmail.com",
+    role: "Guidance Advocate",
+    password: "*********"
+
+  }
+];

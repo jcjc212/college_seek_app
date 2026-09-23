@@ -15,7 +15,7 @@ import StudProgram from './pages/student/programsPage';
 import StudUniv from './pages/student/universitiesPage';
 import AssessmentPage from './pages/student/AssessmentPage';
 import ResultPage from './pages/student/resultPage'
-
+import ProfilePage from './pages/admin/profile';
 function App() {
   return (
    <Router>
@@ -38,6 +38,7 @@ function App() {
             <Route path="submissions" element={<AdminSubmissionsPage />} />
             <Route path="programs" element={<AdminProgramsPage />} />
             <Route path="universities" element={<AdminUniversitiesPage />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route path="logout" element={<Navigate to= "/LogIn" />} />
           </Route>
 

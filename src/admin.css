@@ -140,3 +140,7 @@ td{
 .ls-1{
   letter-spacing: 1px;
 }
+
+.fit-content{
+  width: fit-content !important;
+}

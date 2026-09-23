@@ -54,14 +54,12 @@ function NavBar() {
           </div>
           <div className = "d-flex flex-column">
             <Nav.Link
-            href="#"
+            href="/Admin/profile"
             className="text-white text-start d-flex gap-2">
               <i class="bi bi-person-circle"></i>
               Profile
             </Nav.Link>
           <Nav.Link
-            as="button"
-  type="button"
             onClick={() => setShowLogout(true)}
             className="text-white text-start mb-3 d-flex gap-2"
           >

@@ -90,7 +90,9 @@
   font-size : 15px !important;
 
 }
-
+.table {
+  border-color: var(--color-maroon-light) !important;
+}
 .divider {
   border-color: var(--color-maroon-light) !important;
   opacity: 1;

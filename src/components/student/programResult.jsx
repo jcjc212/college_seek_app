@@ -9,7 +9,7 @@ function ProgramResult({ onSelectProgram }) {
     const recommendedPrograms = submission.recommendedProgramIds.map(id => programs.find(program => program.id === id));
 
     return(
-        <div className = "mt-2">
+        <div className = "mt-2 scroll">
             {recommendedPrograms.map((program) => (
                 <div 
                     key={program.id} 

@@ -2,6 +2,8 @@ import React from 'react';
 import '../../Student.css';
 import { Row, Col, Button, Container } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom';
+import WhatPage from '../../components/student/whatPage';
+import HowPage from '../../components/student/howPage';
 
 function LandingPage(){
     const navigate = useNavigate();
@@ -118,10 +120,14 @@ return(
         </div>
         
         <div className = "mt-3 text-center">
-            <Button type="button" action = "#" variant = "brand" className=" text-decoration-underline p-4">
+            <Button variant = "brand" className=" text-decoration-underline p-4">
                 WHAT IS SEEK-APP?
             </Button>
         </div>
+
+        
+        <WhatPage/>
+        <HowPage/>
     </Container>
     );
 }

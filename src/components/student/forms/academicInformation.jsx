@@ -3,7 +3,7 @@ import '../../../Student.css';
 import { Container } from 'react-bootstrap'
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ViewResult, BackButton } from '../../common/FormButton';
+import { ViewResult, BackButton } from '../../common/seekappButton';
 import StrandForm from '../strandForm';
 import AppliedSub from '../appliedSub';
 import CoreSub from '../coreSub';

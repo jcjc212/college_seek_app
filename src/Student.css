@@ -22,6 +22,7 @@
 .student-layout {
   background-color: var(--color-maroon-lighter);
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .btn-brand {
@@ -60,6 +61,13 @@ input::placeholder {
   );
 }
 
+.bg-body-gradient {
+  background: linear-gradient(180deg,
+    var(--color-maroon-light) 60%,
+    var(--color-maroon-darker) 90%
+  );
+}
+
 .search-icon {
   color: var(--color-maroon-mid);
 }
@@ -82,4 +90,12 @@ input::placeholder {
 .scroll{
   max-height: 925px;
   overflow-y: auto;
+}
+
+li {
+  margin-bottom: 0.5rem;
+}
+
+li:last-child {
+   margin-bottom: 0;
 }

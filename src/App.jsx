@@ -16,6 +16,7 @@ import StudUniv from './pages/student/universitiesPage';
 import AssessmentPage from './pages/student/AssessmentPage';
 import ResultPage from './pages/student/resultPage'
 import ProfilePage from './pages/admin/profile';
+import DashboardPage from './pages/admin/dashboard';
 function App() {
   return (
    <Router>
@@ -35,6 +36,7 @@ function App() {
           <Route path="/Admin/login" element={<LogIn />} />
           <Route path="/Admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="submissions" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
             <Route path="submissions" element={<AdminSubmissionsPage />} />
             <Route path="programs" element={<AdminProgramsPage />} />
             <Route path="universities" element={<AdminUniversitiesPage />} />

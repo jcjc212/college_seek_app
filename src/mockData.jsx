@@ -14,7 +14,8 @@ export const programs = [
       "Data Analyst",
       "Network Administrator"
     ],
-    universityIds: [1, 2, 3, 4, 5]
+    universityIds: [1, 2, 3, 4, 5],
+    recommendationCount: 2
   },
 
   {
@@ -27,7 +28,8 @@ export const programs = [
       "Data Analyst",
       "Systems Analyst"
     ],
-    universityIds: [1, 2, 6, 7, 8]
+    universityIds: [1, 2, 6, 7, 8],
+    recommendationCount: 3
   },
 
   {
@@ -40,7 +42,8 @@ export const programs = [
       "Marketing Manager",
       "Chief Executive Officer"
     ],
-    universityIds: [2, 3, 8, 9, 10]
+    universityIds: [2, 3, 8, 9, 10],
+    recommendationCount: 1
   },
 
   {
@@ -53,7 +56,8 @@ export const programs = [
       "UI/UX Designer",
       "Animator"
     ],
-    universityIds: [3, 4, 10, 11, 12]
+    universityIds: [3, 4, 10, 11, 12],
+    recommendationCount: 4
   },
 
   {
@@ -66,7 +70,8 @@ export const programs = [
       "Insurance Specialist",
       "Pharmaceutical Sales Representative"
     ],
-    universityIds: [3, 5, 11, 12, 13]
+    universityIds: [3, 5, 11, 12, 13],
+    recommendationCount: 2
   },
 
   {
@@ -79,7 +84,8 @@ export const programs = [
       "Tax Consultant",
       "Management Accountant"
     ],
-    universityIds: [2, 6, 8, 12, 13]
+    universityIds: [2, 6, 8, 12, 13],
+    recommendationCount: 3
   },
 
   {
@@ -92,7 +98,8 @@ export const programs = [
       "Behavioral Researcher",
       "Psychology Assistant"
     ],
-    universityIds: [4, 7, 9, 13, 14]
+    universityIds: [4, 7, 9, 13, 14],
+    recommendationCount: 1
   },
 
   {
@@ -105,7 +112,8 @@ export const programs = [
       "Project Engineer",
       "Transportation Engineer"
     ],
-    universityIds: [1, 5, 8, 14, 13]
+    universityIds: [1, 5, 8, 14, 13],
+    recommendationCount: 2
   },
 
   {
@@ -118,7 +126,8 @@ export const programs = [
       "Maintenance Engineer",
       "Design Engineer"
     ],
-    universityIds: [5, 9, 12, 15]
+    universityIds: [5, 9, 12, 15],
+    recommendationCount: 3
   },
 
   {
@@ -131,7 +140,8 @@ export const programs = [
       "Control Engineer",
       "Electrical Design Engineer"
     ],
-    universityIds: [1, 6, 10, 14]
+    universityIds: [1, 6, 10, 14],
+    recommendationCount: 1
   },
 
   {
@@ -144,7 +154,8 @@ export const programs = [
       "Guest Relations Officer",
       "Travel Coordinator"
     ],
-    universityIds: [3, 7, 11, 13]
+    universityIds: [3, 7, 11, 13],
+    recommendationCount: 2
   },
 
   {
@@ -157,7 +168,8 @@ export const programs = [
       "Flight Attendant",
       "Tour Guide"
     ],
-    universityIds: [4, 8, 11, 15]
+    universityIds: [4, 8, 11, 15],
+    recommendationCount: 3
   },
 
   {
@@ -170,7 +182,8 @@ export const programs = [
       "Education Specialist",
       "Academic Adviser"
     ],
-    universityIds: [2, 6, 10, 13]
+    universityIds: [2, 6, 10, 13],
+    recommendationCount: 1
   },
 
   {
@@ -183,7 +196,8 @@ export const programs = [
       "Communications Officer",
       "Broadcasting Specialist"
     ],
-    universityIds: [7, 9, 12, 14]
+    universityIds: [7, 9, 12, 14],
+    recommendationCount: 2
   },
 
   {
@@ -196,7 +210,8 @@ export const programs = [
       "Business Intelligence Analyst",
       "Data Engineer"
     ],
-    universityIds: [1, 6, 10, 15]
+    universityIds: [1, 6, 10, 15],
+    recommendationCount: 3
   }
 ];
 

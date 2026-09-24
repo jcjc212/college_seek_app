@@ -44,9 +44,9 @@
 
 .bg-secondary,
 .btn-secondary {
-  background-color: var(--color-maroon-light);
-  color: var(--color-maroon-dark);
-  border-color: var(--color-maroon-light);
+  background-color: var(--color-maroon-light) !important;
+  color: var(--color-maroon-dark) !important;
+  border-color: var(--color-maroon-light) !important;
 }
 
 .btn-secondary:hover,

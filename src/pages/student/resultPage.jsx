@@ -1,15 +1,21 @@
 import '../../Student.css';
-import { Row, Col, Button, Container, Form } from 'react-bootstrap'
+import { Row, Col, Container, Form } from 'react-bootstrap'
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import EmailAddress from '../../components/common/EmailAddress';
-import { SendButton } from '../../components/common/FormButton';
+import { SendButton } from '../../components/common/seekappButton';
 import ProgramResult from '../../components/student/programResult';
 import UniversityResult from '../../components/student/universityResult';
 import Filter from '../../components/common/Filter';
+import { RetakeButton } from '../../components/common/seekappButton';
 
 function ResultPage(){
+    const navigate = useNavigate();
+    const [selectedProgram, setSelectedProgram] = useState(null);
 
-     const [selectedProgram, setSelectedProgram] = useState(null);
+     const retakeAssessment = () => {
+        navigate('/seek-my-college');
+    }
      
     return (
         <Container>
@@ -51,11 +57,16 @@ function ResultPage(){
                         <h3>Universities</h3>
                         <Filter />
                     </div>
-                    <div className = "border border-2 m-2">
+                    <div className = "border m-2">
                         {selectedProgram && <UniversityResult program={selectedProgram} />}
                     </div>
                 </Col>
             </Row>
+
+            <div className = "d-flex flex-wrap justify-content-center align-items-center mt-3">
+                <h6><b>Disclaimer:</b> The information provided in this result is for informational purposes only and does not constitute a guarantee of admission or any other commitment by the universities.</h6>
+                <RetakeButton retakeAssessment={retakeAssessment} />
+            </div>
         </Container>
     );
 }

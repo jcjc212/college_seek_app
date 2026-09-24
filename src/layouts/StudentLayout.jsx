@@ -3,7 +3,7 @@ import NavBarMain from '../components/student/navigationBarMain';
 
 function StudentLayout() {
   return (
-    <div className="student-layout">
+    <div className="student-layout bg-body-gradient">
       <NavBarMain />
       <Outlet />
     </div>

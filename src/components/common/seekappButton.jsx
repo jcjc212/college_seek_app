@@ -48,3 +48,14 @@ export function SendButton(){
         </Button>
     );
 }
+
+export function RetakeButton({retakeAssessment}){
+    return (
+        <Button 
+        variant = "brand" 
+        className = "mb-5" 
+        onClick={retakeAssessment}>
+            Retake Assessment
+        </Button>
+    );
+}

@@ -38,3 +38,10 @@
 .custom-navbar .navbar-nav{
   text-align: left !important;
 }
+
+.custom-navbar img {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  margin: 0;
+}

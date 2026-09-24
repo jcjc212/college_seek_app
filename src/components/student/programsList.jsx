@@ -9,7 +9,7 @@ function ProgramsList (){
     const universitiesOfferingProgram = program.universityIds.map(id => universities.find(university => university.id === id));
     
     return (
-        <div>
+        <div className = "pt-3">
             {programs.map((program2, index) => (
                 <div key={index}className="mb-3 border border-secondary-subtle text-start p-5 rounded bg-white">
                     <Row>

@@ -33,8 +33,8 @@ function App() {
           </Route>
           
           {/* Admin section */}
-          <Route path="/Admin/login" element={<LogIn />} />
-          <Route path="/Admin" element={<AdminLayout />}>
+          <Route path="/admin/login" element={<LogIn />} />
+          <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="submissions" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="submissions" element={<AdminSubmissionsPage />} />

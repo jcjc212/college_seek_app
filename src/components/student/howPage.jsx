@@ -1,7 +1,4 @@
-import React from 'react';
-import '../../Student.css';
-import { Form, Col, Row, Button, Collapse } from 'react-bootstrap'
-import { useState } from 'react';
+import { Col, Row, Button,} from 'react-bootstrap'
 
 function HowPage() {
     return (

@@ -1,5 +1,3 @@
-import React from 'react';
-import '../../Student.css';
 import { Form } from 'react-bootstrap'
 
 

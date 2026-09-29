@@ -63,7 +63,7 @@ function ResultPage(){
                 </Col>
             </Row>
 
-            <div className = "d-flex flex-wrap justify-content-center align-items-center mt-3">
+            <div className = "d-flex flex-wrap justify-content-center align-items-center mt-3 text-white">
                 <h6><b>Disclaimer:</b> The information provided in this result is for informational purposes only and does not constitute a guarantee of admission or any other commitment by the universities.</h6>
                 <RetakeButton retakeAssessment={retakeAssessment} />
             </div>

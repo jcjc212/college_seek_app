@@ -3,7 +3,7 @@ import '../../../Student.css';
 import { Row, Col, Container, Form } from 'react-bootstrap'
 import { useState } from 'react';
 import AssessmentForm from '../AssessmentForm';
-import {NextButton, BackButton} from '../../common/FormButton';
+import {NextButton, BackButton} from '../../common/seekappButton';
 
 function RealisticForm({ onNext, onBack, isFirstStep, isLastStep }){
 return(

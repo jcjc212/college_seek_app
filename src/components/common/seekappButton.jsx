@@ -38,3 +38,24 @@ export function ViewResult({ onNext, disabled }) {
         </Button>
     );
 }
+
+export function SendButton(){
+    return (
+        <Button
+            type = "button"
+            variant = "brand">
+            Send
+        </Button>
+    );
+}
+
+export function RetakeButton({retakeAssessment}){
+    return (
+        <Button 
+        variant = "brand" 
+        className = "mb-5" 
+        onClick={retakeAssessment}>
+            Retake Assessment
+        </Button>
+    );
+}

@@ -2,7 +2,7 @@ import React from 'react';
 import '../../../Student.css';
 import { Row, Col, Container, Form } from 'react-bootstrap'
 import { useState } from 'react';
-import {NextButton, BackButton} from '../../common/FormButton';
+import { NextButton, BackButton } from '../../common/seekappButton';
 
 function AcademicInstruction({ onNext, onBack, isFirstStep, isLastStep }){
 return(

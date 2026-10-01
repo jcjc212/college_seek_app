@@ -1,7 +1,7 @@
-import React from 'react';
-import '../../Student.css';
-import { Row, Col, Button, Container } from 'react-bootstrap'
+import { Row, Col, Button, Container, Form} from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom';
+import WhatPage from '../../components/student/whatPage';
+import HowPage from '../../components/student/howPage';
 
 function LandingPage(){
     const navigate = useNavigate();
@@ -10,6 +10,10 @@ function LandingPage(){
         navigate('/seek-my-college'); 
     };
 
+    const handleViewResults = () => {
+        navigate('/results');
+    }
+
 return(
     <Container>
         <div className = "my-5 text-center">
@@ -17,14 +21,14 @@ return(
             <p className = "fst-italic text-primary-emphasis mt-3 fs-6">find the right program and university for you in Laguna</p>
         </div>
         <div>
-            <Row className = "d-flex justify-content-center align-items-stretch">
-                <Col className = "bg-white p-5 border border-primary-subtle m-3 rounded h-100">
+            <Row className = "d-flex justify-content-center align-items-stretch m-5 p-5">
+                <Col className = "bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded h-100">
                     <div>
                         <Row>
                             <Col xs ={"auto"}>
                                 <div>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
-                                        <rect x="4" y="4" width="110" height="132" rx="15" fill="var(--color-maroon-dark)" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 140 140">
+                                        <rect x="4" y="4" width="110" height="132" rx="15" fill="var(--color-brand-dark)" />
                                         <rect x="20" y="28" width="80" height="10" rx="6" fill="var(--color-white)" />
                                         <circle cx="30" cy="57" r="6" fill="var(--color-white)" />
                                         <rect x="42" y="52" width="58" height="10" rx="6" fill="var(--color-white)" />
@@ -52,25 +56,25 @@ return(
                             type ="button" 
                             variant = "brand" 
                             onClick = {handleClick}
-                            className = "fs-6 fw-bold p-2"> Take Assessment &#8594;</Button>
+                            className = "fs-6 fw-bold p-2 text-white"> Take Assessment &#8594;</Button>
                         </Row>
                     </div>
                 </Col>
                 
-                <Col className = "bg-white border border-primary-subtle rounded m-3 p-5">
+                <Col className = "bg-white bg-opacity-50 border border-primary-subtle rounded m-3 p-5">
                     <div>
                         <Row>
                             <Col xs={"auto"}>
                                 <div>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="15 0 140 140">
-                                        <path d="M28 8H80L112 40V116C112 122.6 106.6 128 100 128H28C21.4 128 16 122.6 16 116V20C16 13.4 21.4 8 28 8Z" fill="var(--color-maroon-dark)" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="15 0 140 140">
+                                        <path d="M28 8H80L112 40V116C112 122.6 106.6 128 100 128H28C21.4 128 16 122.6 16 116V20C16 13.4 21.4 8 28 8Z" fill="var(--color-brand-dark)" />
                                         <path d="M80 8L112 40H84C81.8 40 80 38.2 80 36V8Z" fill="var(--color-white)" fill-opacity="0.35" />
                                         <rect x="30" y="50" width="65" height="9" rx="4.5" fill="var(--color-white)" />
                                         <rect x="30" y="70" width="65" height="9" rx="4.5" fill="var(--color-white)" />
                                         <rect x="30" y="90" width="65" height="9" rx="4.5" fill="var(--color-white)" />
                                         <circle cx="95" cy="90" r="29" fill="none" stroke="var(--color-white)" stroke-width="9" />
-                                        <circle cx="95" cy="90" r="24" fill="var(--color-white)" stroke="var(--color-maroon-dark)" stroke-width="9" />
-                                        <line x1="112" y1="110" x2="120" y2="122" stroke="var(--color-maroon-dark)" stroke-width="10" stroke-linecap="round" />
+                                        <circle cx="95" cy="90" r="24" fill="var(--color-white)" stroke="var(--color-brand-dark)" stroke-width="9" />
+                                        <line x1="112" y1="110" x2="120" y2="122" stroke="var(--color-brand-dark)" stroke-width="10" stroke-linecap="round" />
                                     </svg>
                                 </div>
                             </Col>
@@ -92,12 +96,18 @@ return(
                         <form>
                             <Row className="g-2 flex-nowrap">
                                 <Col xs="auto">
-                                    <input type="text" size="14" 
+                                    <Form.Control
+                                    type="text" 
+                                    size="14" 
                                     placeholder="Enter Result ID" 
-                                    className="p-2 rounded border border-primary-subtle bg-white color-black text-primary-emphasis"/>
+                                    className="p-2 rounded border border-primary-subtle bg-white text-primary custom-placeholder"/>
                                 </Col>
                                 <Col>
-                                    <Button type="submit" variant="brand" className="fs-6 fw-bold p-2 w-100">
+                                    <Button 
+                                        type="submit" 
+                                        variant="brand" 
+                                        className="fs-6 fw-bold p-2 w-100 text-white "
+                                        onClick={handleViewResults}>
                                         View Results &#8594;
                                     </Button>
                                 </Col>
@@ -110,10 +120,14 @@ return(
         </div>
         
         <div className = "mt-3 text-center">
-            <Button type="button" action = "#" variant = "brand" className=" text-decoration-underline p-4">
+            <Button variant = "brand" className=" text-decoration-underline p-4 text-white">
                 WHAT IS SEEK-APP?
             </Button>
         </div>
+
+        
+        <WhatPage/>
+        <HowPage/>
     </Container>
     );
 }

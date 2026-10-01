@@ -1,7 +1,6 @@
 import { Table, Button } from "react-bootstrap";
 import "../../admin.css";
 import { ViewUni, EditUni, DeleteUni } from "./UniBtn";
-
 function UniTable({ universities }) {
   return (
     <div className="rounded overflow-hidden border border-primary-subtle">

@@ -1,5 +1,3 @@
-import React from 'react';
-import '../../Student.css';
 import { Form, Row, Col } from 'react-bootstrap'
 import { subjectByStrand } from '../../mockData.jsx'
 

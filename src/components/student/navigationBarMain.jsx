@@ -3,13 +3,17 @@ import { Link, useLocation } from 'react-router-dom';
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
+import Image from 'react-bootstrap/Image';
+import seekAppLogo from '../../assets/seek_app_logo.png';
 
 function NavBarMain() {
     const location = useLocation();
   return (
-    <Navbar expand="lg" className="custom-navbar py-0">
+    <Navbar expand="lg" className="custom-navbar py-0 border-bottom border-primary-subtle">
       <Container>
-        <Navbar.Brand href="#home">SEEK-APP</Navbar.Brand>
+        <Navbar.Brand href="#home"> 
+            SEEK-APP
+          </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav" className="justify-content-end">
           <Nav>

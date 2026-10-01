@@ -1,147 +1,163 @@
-.admin-pages{
-    --color-maroon-dark: #651334;
-    --color-maroon-mid: #CB99AC;
-    --color-maroon-light: #E6C7D3;
-    --color-maroon-lighter: #F6EAF2;
+.admin-pages {
+  --color-brand-lighter: #fdf6e3;
+  --color-brand-light: #a5fc94;
+  --color-brand-mid: #f8da45;
+  --color-brand-dark: #6d8517;
+  --color-brand-darker: #3f5b0b;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-maroon: #651334;
 
-    --color-black: #000000;
-    --color-white: #FFFFFF;
+  --bs-primary: var(--color-brand-mid);
+  --bs-primary-rgb: 209, 184, 52;
+  --bs-primary-text-emphasis: var(--color-brand-darker);
+  --bs-primary-bg-subtle: var(--color-brand-lighter);
+  --bs-primary-border-subtle: var(--color-darker);
 
-    --bs-primary-bg-subtle: var(--color-maroon-light);
-    --bs-primary: var(--color-maroon-dark);
-    --bs-secondary: var(--color-maroon-light);
-    --bs-primary-border-subtle: var(--color-maroon-light);
-    --bs-body-font-family: 'Archivo', sans-serif;
+  --bs-secondary: var(--color-brand-dark);
+  --bs-secondary-rgb: 109, 133, 23;
+  --bs-secondary-text-emphasis: var(--color-white);
+  --bs-secondary-bg-subtle: var(--color-brand-darker);
+  --bs-secondary-border-subtle: var(--color-brand-mid);
+
+  --bs-body-font-family: "Archivo", sans-serif;
 }
 
-.fs-7{
+.search-bar::placeholder {
+  color: #777 !important;
+  opacity: 1;
+}
+.fs-7 {
   font-size: 15px !important;
 }
 
 .table {
-  border-color: var(--color-maroon-light) !important;
+  border-color: var(--color-brand-dark) !important;
 }
 
 .bg-primary,
 .btn-primary {
-  background-color: var(--color-maroon-dark) !important;
+  background-color: var(--color-brand-darker) !important;
   color: white !important;
-  border-color: var(--color-maroon-dark) !important;
+  border-color: var(--color-brand-darker) !important;
 }
 
 .btn-primary:hover,
 .btn-primary:active,
 .btn-primary.active {
-  background-color: var(--color-maroon-mid) !important;
-  border-color: var(--color-maroon-mid) !important;
+  background-color: var(--color-brand-darker) !important;
+  border-color: var(--color-brand-darker) !important;
   color: white !important;
 }
 
-.text-primary{
-  color: var(--color-maroon-dark) !important;
+.text-primary {
+  color: var(--color-brand-darker) !important;
 }
 
 .bg-secondary,
 .btn-secondary {
-  background-color: var(--color-maroon-light) !important;
-  color: var(--color-maroon-dark) !important;
-  border-color: var(--color-maroon-light) !important;
+  background-color: var(--color-brand-dark) !important;
+  color: white !important;
+  border-color: var(--color-brand-dark) !important;
 }
 
 .btn-secondary:hover,
 .btn-secondary:active,
 .btn-secondary.active {
-  background-color: var(--color-maroon-mid) !important;
-  border-color: var(--color-maroon-mid) !important;
-  color: var(--color-maroon-dark) !important;
+  background-color: var(--color-brand-dark) !important;
+  border-color: var(--color-brand-dark) !important;
+  color: white !important;
 }
 
-.btn-outline-primary{
-  color: var(--color-maroon-dark) !important;
-  border-color: var(--color-maroon-dark) !important;
+.btn-outline-primary {
+  color: var(--color-brand-dark) !important;
+  border-color: var(--color-brand-dark) !important;
 }
 
 .btn-outline-primary:hover,
 .btn-outline-primary:active,
 .btn-outline-primary.active {
-  background-color: var(--color-maroon-dark) !important;
-  border-color: var(--color-maroon-dark) !important;
+  background-color: var(--color-brand-dark) !important;
+  border-color: var(--color-brand-dark) !important;
   color: #ffffff !important;
 }
 
 .admin-title {
-  font-family: 'Archivo', sans-serif !important;
+  font-family: "Archivo", sans-serif !important;
   font-weight: 800 !important;
 }
 
 .admin-heading {
-    font-family: 'Archivo', sans-serif !important;
-    font-weight: 600 !important;
-    color: var(--color-maroon-dark) !important;
+  font-family: "Archivo", sans-serif !important;
+  font-weight: 600 !important;
+  color: var(--color-maroon-dark) !important;
 }
 
-.admin-subheading{
-  font-family: 'Archivo', sans-serif !important;
+.admin-subheading {
+  font-family: "Archivo", sans-serif !important;
   font-size: 15px !important;
   color: gray !important;
 }
-.table-btn{
-  font-size : 15px !important;
-
+.table-btn {
+  font-size: 15px !important;
+  border-radius: 6px;
+  width: 26px;
+  height: 26x;
+  padding: 0;
 }
 .table {
-  border-color: var(--color-maroon-light) !important;
+  border-color: var(--color-brand-dark) !important;
 }
 .divider {
-  border-color: var(--color-maroon-light) !important;
+  border-color: var(--color-brand-dark) !important;
   opacity: 1;
 }
 
-td{
+td {
   font-size: 15px !important;
 }
 
-.side-bar{
-  font-size : 15px !important;
+.side-bar {
+  font-size: 15px !important;
   width: 220px !important;
 }
 
-.admin-pagination .page-link{
-  color: var(--color-maroon-dark) !important;
-  background-color: var(--color-maroon-lighter) !important;
-  border-color: var(--color-maroon-light) !important;
+.admin-pagination .page-link {
+  color: var(--color-brand-darker) !important;
+  background-color: var(--color-brand-lighter) !important;
+  border-color: var(--color-brand-darker) !important;
 }
 
-.admin-pagination .page-item.active .page-link{
+.admin-pagination .page-item.active .page-link {
   color: var(--color-white) !important;
-  background-color: var(--color-maroon-dark) !important;
-  border-color: var(--color-maroon-dark) !important;
+  background-color: var(--color-brand-darker) !important;
+  border-color: var(--color-brand-darker) !important;
 }
 
-.admin-pagination .page-link:hover{
+.admin-pagination .page-link:hover {
   color: var(--color-white) !important;
-  background-color: var(--color-maroon-mid) !important;
-  border-color: var(--color-maroon-mid) !important;
+  background-color: var(--color-brand-dark) !important;
+  border-color: var(--color-brand-dark) !important;
 }
 
-.admin-pagination .page-item.disabled .page-link{
-  color: var(--color-maroon-mid) !important;
-  background-color: var(--color-maroon-lighter) !important;
-  border-color: var(--color-maroon-light) !important;
+.admin-pagination .page-item.disabled .page-link {
+  color: var(--color-brand-dark) !important;
+  background-color: var(--color-brand-lighter) !important;
+  border-color: var(--color-brand-dark) !important;
 }
 
-.admin-layout{
+.admin-layout {
   background-color: white !important;
 }
 
-.filter-menu{
+.filter-menu {
   width: 300px !important;
 }
 
-.ls-1{
+.ls-1 {
   letter-spacing: 1px;
 }
 
-.fit-content{
+.fit-content {
   width: fit-content !important;
 }

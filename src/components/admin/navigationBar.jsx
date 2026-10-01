@@ -9,7 +9,7 @@ function NavBar() {
   const navigate = useNavigate();
 
   return (
-    <Container className="bg-primary min-vh-100 side-bar p-0">
+    <Container className="min-vh-100 side-bar p-0 bg-primary">
       <div className="d-flex flex-column align-items-start gap-3 h-100">
         <div className="d-flex flex-column gap-0 pt-3 ps-3">
           <h5 className="text-start fw-semibold ls-1text-white">SEEK-APP</h5>
@@ -17,7 +17,10 @@ function NavBar() {
         </div>
         <Nav className="d-flex flex-column justify-content-between align-items-start p-0 h-100 w-100">
           <div className="w-100">
-            <Nav.Link href="/Admin/dashboard" className="text-white text-start d-flex gap-2">
+            <Nav.Link
+              href="/Admin/dashboard"
+              className="text-white text-start d-flex gap-2"
+            >
               <i class="bi bi-house"></i>
               Dashboard
             </Nav.Link>

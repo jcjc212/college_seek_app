@@ -1,41 +1,46 @@
 import { Button, Form, Container, Card, FloatingLabel } from "react-bootstrap";
-import logo from "../../assets/logo.jpeg";
+import seek_app_logo from "../../assets/seek_app_logo.png";
 import "../../Admin.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 function LogIn() {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
 
   const handleLogIn = () => {
-    navigate("/admin/dashboard")
-  }
-  
-  
+    event.preventDefault();
+    navigate("/admin/dashboard");
+  };
+
   const handleForgotPassword = () => {
-        setEmailSent(true);
-    };
+    event.preventDefault();
+    setEmailSent(true);
+  };
 
   const handleBackToLogin = () => {
-        setForgotPassword(false);
-        setEmailSent(false);
-    };
+    setForgotPassword(false);
+    setEmailSent(false);
+  };
 
   return (
     <Container
       fluid
-      className="d-flex justify-content-center align-items-center min-vh-100 bg-primary"
+      className="d-flex justify-content-center align-items-center min-vh-100 bg-primary admin-pages"
     >
       {!forgotPassword && (
         <Card style={{ width: "400px" }}>
-          <Card.Body className = "text-start">
+          <Card.Body className="text-start">
             <div className="d-flex flex-column align-items-center mb-3">
-              <img src={logo} alt="SEEK-APP Logo" style={{ width: "150px" }} />
+              <img
+                src={seek_app_logo}
+                alt="SEEK-APP Logo"
+                style={{ width: "150px" }}
+              />
               <h4>Login</h4>
             </div>
 
-            <Form onSubmit = {handleLogIn}>
+            <Form onSubmit={handleLogIn}>
               <FloatingLabel
                 controlId="floatingInput"
                 label="Email Address"
@@ -49,7 +54,11 @@ function LogIn() {
                 label="Password"
                 className="mb-1"
               >
-                <Form.Control type="password" placeholder="Password" size="sm" />
+                <Form.Control
+                  type="password"
+                  placeholder="Password"
+                  size="sm"
+                />
               </FloatingLabel>
               <Button
                 variant="link"
@@ -69,10 +78,10 @@ function LogIn() {
             </Form>
           </Card.Body>
         </Card>
-      )}  
+      )}
       {forgotPassword && !emailSent && (
         <Card style={{ width: "400px" }}>
-          <Card.Body className = "text-start">
+          <Card.Body className="text-start">
             <Button
               variant="link"
               size="sm"
@@ -82,7 +91,11 @@ function LogIn() {
               Back to Login
             </Button>
             <div className="d-flex flex-column align-items-center mb-4">
-              <img src={logo} alt="SEEK-APP Logo" style={{ width: "150px" }} />
+              <img
+                src={seek_app_logo}
+                alt="SEEK-APP Logo"
+                style={{ width: "150px" }}
+              />
               <h4>Forgot Password?</h4>
             </div>
 
@@ -108,8 +121,8 @@ function LogIn() {
       )}
 
       {forgotPassword && emailSent && (
-                <Card style={{ width: "400px" }}>
-          <Card.Body className = "text-start">
+        <Card style={{ width: "400px" }}>
+          <Card.Body className="text-start">
             <Button
               variant="link"
               size="sm"
@@ -119,13 +132,19 @@ function LogIn() {
               Back to Login
             </Button>
             <div className="d-flex flex-column align-items-center mb-4">
-              <img src={logo} alt="SEEK-APP Logo" style={{ width: "150px" }} />
+              <img
+                src={seek_app_logo}
+                alt="SEEK-APP Logo"
+                style={{ width: "150px" }}
+              />
               <h4>Email Sent</h4>
             </div>
-            <p> An email has been sent with instructions to reset your password.</p>
+            <p>
+              {" "}
+              An email has been sent with instructions to reset your password.
+            </p>
           </Card.Body>
         </Card>
-
       )}
     </Container>
   );

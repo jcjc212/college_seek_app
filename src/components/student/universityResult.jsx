@@ -19,7 +19,7 @@ function UniversityResult({ program }){
                             <p className="fw-bold fs-5">{university.name}</p>
                         </Col>
                         <Col xs="auto">
-                            <Button variant = "brand">View Website</Button>
+                            <Button variant = "brand" className = "text-white">View Website</Button>
                         </Col>
                     </Row>
                 
@@ -31,8 +31,9 @@ function UniversityResult({ program }){
                         aria-controls={`admission-${university.id}`}
                         aria-expanded={openId === university.id}
                         className = "mt-2 w-100"
+                        variant = "transparent"
                     >
-                        View Admission {openId === university.id ? '▲' : '▼'}
+                        View Admission {openId === university.id}
                     </Button>
 
                     <Collapse  in={openId === university.id}>

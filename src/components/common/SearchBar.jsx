@@ -11,7 +11,7 @@ function SearchBar({ search, setSearch, placeholder }) {
     <div className="rounded border overflow-hidden bg-white py-1 px-2 d-flex gap-2 w-25 search-bar">
       <i className="bi bi-search search-icon"></i>
       <Form.Control
-        className="bg-white border-0 text-dark p-0"
+        className="bg-white border-0 text-dark p-0 custom-placeholder"
         type="text"
         value={search}
         onChange={handleInputChange}

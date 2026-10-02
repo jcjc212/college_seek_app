@@ -1,4 +1,3 @@
-import "../../Student.css";
 import { Row, Col, Container, Form } from "react-bootstrap";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -36,7 +35,7 @@ function ResultPage() {
           </div>
         </Col>
 
-        <Col className="bg-primary-subtle border border-secondary-subtle m-3 rounded h-100">
+        <Col className="bg-primary-subtle border border-primary-subtle m-3 rounded h-100">
           <div className="p-3 text-center">
             <p className="fw-bold fs-5 mb-1">Receive a copy of your results</p>
             <p className="text-muted small">

@@ -1,9 +1,23 @@
 import React from 'react';
+import { useState } from "react";
 import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form} from 'react-bootstrap'
 import ProgramsList from '../../components/student/programsList';
+import SearchBar from '../../components/common/SearchBar';
+import { programs } from '../../mockData.jsx'
+
 
 function StudProgram(){
+     const [search, setSearch] = useState("");
+        
+        const filteredProgram = programs.filter((program) => {
+            const matchesSearch = program.name
+            .toLowerCase()
+            .includes(search.toLowerCase()
+            ); 
+    
+            return matchesSearch;
+        });
     return(
        <Container>
             <div className = "bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
@@ -29,18 +43,14 @@ function StudProgram(){
                 </Row>
             </div>
 
-            <div className = "mt-3 w-25">
-                <Form>
-                    <InputGroup className = "rounded border overflow-hidden">
-                        <InputGroup.Text className = "border-0 bg-white">
-                            <i className="bi bi-search search-icon"></i>
-                        </InputGroup.Text>
-                        <Form.Control type = "search" placeholder = "Search Program" className="border-0 shadow-none" />
-                    </InputGroup>
-                </Form>
+            <div className = "mt-3 d-flex align-items-center gap-2">
+                 <SearchBar 
+                    search={search}
+                    setSearch={setSearch}
+                    placeholder="Search Program"/>
             </div>
 
-            <ProgramsList/>
+            <ProgramsList programs={filteredProgram}/>
        </Container>
     );
 }

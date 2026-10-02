@@ -9,14 +9,19 @@ import { programs } from "../../mockData";
 function AdminProgramsPage() {
   const [search, setSearch] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filteredPrograms = programs.filter((program) =>
     program.name.toLowerCase().includes(search.toLowerCase()),
   );
 
+  const startIndex = (currentPage - 1) * entriesPerPage;
+  const endIndex = startIndex + entriesPerPage;
+  const totalEntries = filteredPrograms.length;
+
   const displayedPrograms = filteredPrograms.slice(0, entriesPerPage);
   return (
-    <Container className="py-4 px-5 d-flex gap-4 flex-column admin-pages">
+    <Container className="py-4 px-5 d-flex gap-4 flex-column">
       <div className="d-flex gap-1 flex-column">
         <h5 className="d-flex justify-content-start admin-heading m-0">
           Program List
@@ -36,6 +41,9 @@ function AdminProgramsPage() {
         <TablePage
           entriesPerPage={entriesPerPage}
           setEntriesPerPage={setEntriesPerPage}
+          setCurrentPage={setCurrentPage}
+          currentPage={currentPage}
+          totalEntries={totalEntries}
         />
       </div>
     </Container>

@@ -1,6 +1,3 @@
-
-// di ko pa nattry gamitin mwehe, ayusin ko nalang pag may mali
-
 // PROGRAMS
 
 export const programs = [
@@ -12,10 +9,10 @@ export const programs = [
       "Software Developer",
       "Cybersecurity Analyst",
       "Data Analyst",
-      "Network Administrator"
+      "Network Administrator",
     ],
     universityIds: [1, 2, 3, 4, 5],
-    recommendationCount: 2
+    recommendationCount: 2,
   },
 
   {
@@ -26,10 +23,10 @@ export const programs = [
       "AI Engineer",
       "Cybersecurity Analyst",
       "Data Analyst",
-      "Systems Analyst"
+      "Systems Analyst",
     ],
     universityIds: [1, 2, 6, 7, 8],
-    recommendationCount: 3
+    recommendationCount: 3,
   },
 
   {
@@ -40,10 +37,10 @@ export const programs = [
       "Business Consultant",
       "Business Manager",
       "Marketing Manager",
-      "Chief Executive Officer"
+      "Chief Executive Officer",
     ],
     universityIds: [2, 3, 8, 9, 10],
-    recommendationCount: 1
+    recommendationCount: 1,
   },
 
   {
@@ -54,10 +51,10 @@ export const programs = [
       "Photographer",
       "Video Editor",
       "UI/UX Designer",
-      "Animator"
+      "Animator",
     ],
     universityIds: [3, 4, 10, 11, 12],
-    recommendationCount: 4
+    recommendationCount: 4,
   },
 
   {
@@ -68,10 +65,10 @@ export const programs = [
       "Health Educator",
       "Health Coach",
       "Insurance Specialist",
-      "Pharmaceutical Sales Representative"
+      "Pharmaceutical Sales Representative",
     ],
     universityIds: [3, 5, 11, 12, 13],
-    recommendationCount: 2
+    recommendationCount: 2,
   },
 
   {
@@ -82,10 +79,10 @@ export const programs = [
       "Auditor",
       "Financial Analyst",
       "Tax Consultant",
-      "Management Accountant"
+      "Management Accountant",
     ],
     universityIds: [2, 6, 8, 12, 13],
-    recommendationCount: 3
+    recommendationCount: 3,
   },
 
   {
@@ -96,10 +93,10 @@ export const programs = [
       "Human Resources Specialist",
       "Guidance Counselor",
       "Behavioral Researcher",
-      "Psychology Assistant"
+      "Psychology Assistant",
     ],
     universityIds: [4, 7, 9, 13, 14],
-    recommendationCount: 1
+    recommendationCount: 1,
   },
 
   {
@@ -110,10 +107,10 @@ export const programs = [
       "Structural Engineer",
       "Construction Engineer",
       "Project Engineer",
-      "Transportation Engineer"
+      "Transportation Engineer",
     ],
     universityIds: [1, 5, 8, 14, 13],
-    recommendationCount: 2
+    recommendationCount: 2,
   },
 
   {
@@ -124,10 +121,10 @@ export const programs = [
       "Manufacturing Engineer",
       "Automotive Engineer",
       "Maintenance Engineer",
-      "Design Engineer"
+      "Design Engineer",
     ],
     universityIds: [5, 9, 12, 15],
-    recommendationCount: 3
+    recommendationCount: 3,
   },
 
   {
@@ -138,10 +135,10 @@ export const programs = [
       "Power Systems Engineer",
       "Electronics Engineer",
       "Control Engineer",
-      "Electrical Design Engineer"
+      "Electrical Design Engineer",
     ],
     universityIds: [1, 6, 10, 14],
-    recommendationCount: 1
+    recommendationCount: 1,
   },
 
   {
@@ -152,10 +149,10 @@ export const programs = [
       "Event Coordinator",
       "Restaurant Manager",
       "Guest Relations Officer",
-      "Travel Coordinator"
+      "Travel Coordinator",
     ],
     universityIds: [3, 7, 11, 13],
-    recommendationCount: 2
+    recommendationCount: 2,
   },
 
   {
@@ -166,10 +163,10 @@ export const programs = [
       "Travel Consultant",
       "Tour Coordinator",
       "Flight Attendant",
-      "Tour Guide"
+      "Tour Guide",
     ],
     universityIds: [4, 8, 11, 15],
-    recommendationCount: 3
+    recommendationCount: 3,
   },
 
   {
@@ -180,10 +177,10 @@ export const programs = [
       "Secondary Teacher",
       "School Coordinator",
       "Education Specialist",
-      "Academic Adviser"
+      "Academic Adviser",
     ],
     universityIds: [2, 6, 10, 13],
-    recommendationCount: 1
+    recommendationCount: 1,
   },
 
   {
@@ -194,10 +191,10 @@ export const programs = [
       "Content Writer",
       "Media Specialist",
       "Communications Officer",
-      "Broadcasting Specialist"
+      "Broadcasting Specialist",
     ],
     universityIds: [7, 9, 12, 14],
-    recommendationCount: 2
+    recommendationCount: 2,
   },
 
   {
@@ -208,13 +205,12 @@ export const programs = [
       "Data Analyst",
       "Machine Learning Engineer",
       "Business Intelligence Analyst",
-      "Data Engineer"
+      "Data Engineer",
     ],
     universityIds: [1, 6, 10, 15],
-    recommendationCount: 3
-  }
+    recommendationCount: 3,
+  },
 ];
-
 
 // UNIVERSITIES
 
@@ -229,6 +225,7 @@ export const universities = [
     email: "mmrzolayvar@amaes.edu.ph;acpatino@amaes.edu.ph",
     phone: "(02) 475-2292",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2026",
@@ -236,10 +233,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
-    scholarshipAvailable: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    scholarshipAvailability: "Yes",
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 2,
@@ -251,6 +248,7 @@ export const universities = [
     email: null,
     phone: "(049) 863-7000",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 0,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2027",
@@ -258,10 +256,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 3,
@@ -273,6 +271,7 @@ export const universities = [
     email: "asiatechnological@yahoo.com",
     phone: "(049) 530-2717; (049) 302-0468",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 60000,
     admissionPeriod: "July 15, 2026 - September 20, 2028",
@@ -280,10 +279,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 4,
@@ -295,6 +294,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 10000,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2029",
@@ -302,10 +302,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 5,
@@ -317,6 +317,7 @@ export const universities = [
     email: "cdc.registrar@gmail.com",
     phone: "(049) 545-9921; (049) 502-5808; 0917-8604958",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 6000,
     maxTuition: 70000,
     admissionPeriod: "July 15, 2026 - September 20, 2030",
@@ -324,10 +325,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 6,
@@ -339,6 +340,7 @@ export const universities = [
     email: "cgc.official@citiglobalcollege.edu.ph",
     phone: "(049) 834-3654",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 2000,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2031",
@@ -346,10 +348,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 7,
@@ -361,6 +363,7 @@ export const universities = [
     email: "cgc.official@citiglobalcollege.edu.ph",
     phone: "(049) 534-0068",
     website: "https://www.citiglobalcollege.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 1300,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2032",
@@ -368,10 +371,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 8,
@@ -383,6 +386,7 @@ export const universities = [
     email: "cgc.official@citiglobalcollege.edu.ph",
     phone: "049-536-3173",
     website: "http://www.citiglobalcollege.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 14000,
     maxTuition: 90000,
     admissionPeriod: "July 15, 2026 - September 20, 2033",
@@ -390,10 +394,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 9,
@@ -405,6 +409,7 @@ export const universities = [
     email: "ccc_regs_office@yahoo.com",
     phone: "(049) 545-0160",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 0,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2034",
@@ -412,10 +417,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 10,
@@ -427,6 +432,7 @@ export const universities = [
     email: "registrar@letran-calamba.edu.ph",
     phone: "(049) 545-5453; (049) 545-4363; (049) 545-4751; (049) 545-1803",
     website: "https://www.letran-calamba.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 20,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2035",
@@ -434,10 +440,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 11,
@@ -449,6 +455,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 0,
     maxTuition: 5000,
     admissionPeriod: "July 15, 2026 - September 20, 2036",
@@ -456,10 +463,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 12,
@@ -471,6 +478,7 @@ export const universities = [
     email: null,
     phone: "(02) 478-0167; (02) 478-0180; (02) 478-0172",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 11000,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2037",
@@ -478,10 +486,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 13,
@@ -493,6 +501,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 4000,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2038",
@@ -500,10 +509,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 14,
@@ -515,6 +524,7 @@ export const universities = [
     email: "dc_sta_rosa@yahoo.com",
     phone: "(049) 534-4589; (049) 534-4591; (049) 534-4592",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 6000,
     admissionPeriod: "July 15, 2026 - September 20, 2039",
@@ -522,10 +532,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 15,
@@ -537,6 +547,7 @@ export const universities = [
     email: "dbcanlubang@one-bosco.org",
     phone: "(049) 549-2307; (049) 549-2780",
     website: "https://donboscocanlubang.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 3000,
     admissionPeriod: "July 15, 2026 - September 20, 2040",
@@ -544,10 +555,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 16,
@@ -559,6 +570,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 10000,
     admissionPeriod: "July 15, 2026 - September 20, 2041",
@@ -566,10 +578,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 17,
@@ -581,6 +593,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 22000,
     admissionPeriod: "July 15, 2026 - September 20, 2042",
@@ -588,10 +601,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 18,
@@ -603,6 +616,7 @@ export const universities = [
     email: "lccbinanolc@gmail.com",
     phone: "(049) 512-7120",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 50,
     maxTuition: 1000,
     admissionPeriod: "July 15, 2026 - September 20, 2043",
@@ -610,10 +624,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 19,
@@ -625,6 +639,7 @@ export const universities = [
     email: "lcbaregistrar@yahoo.com",
     phone: "(049) 545-0929; (049) 545-3309; (049) 545-4754",
     website: "https://www.lcba.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 4000,
     admissionPeriod: "July 15, 2026 - September 20, 2044",
@@ -632,10 +647,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 20,
@@ -647,6 +662,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 2500,
     maxTuition: 10000,
     admissionPeriod: "July 15, 2026 - September 20, 2045",
@@ -654,10 +670,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 21,
@@ -669,6 +685,7 @@ export const universities = [
     email: "lnc_registrar@yahoo.com",
     phone: "(02) 668-2756; (02) 869-0738",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 200,
     admissionPeriod: "July 15, 2026 - September 20, 2046",
@@ -676,10 +693,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 22,
@@ -691,6 +708,7 @@ export const universities = [
     email: null,
     phone: "(049) 502-2048",
     website: "https://www.lpulaguna.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 20000,
     admissionPeriod: "July 15, 2026 - September 20, 2047",
@@ -698,10 +716,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 23,
@@ -713,6 +731,7 @@ export const universities = [
     email: null,
     phone: "(049) 502-0975; (049) 502-0973",
     website: "https://www.lpulaguna.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 16000,
     admissionPeriod: "July 15, 2026 - September 20, 2048",
@@ -720,10 +739,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 24,
@@ -735,6 +754,7 @@ export const universities = [
     email: "info@magna-anima.com.ph",
     phone: "049-543-5578",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 50,
     maxTuition: 18000,
     admissionPeriod: "July 15, 2026 - September 20, 2049",
@@ -742,10 +762,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 25,
@@ -757,6 +777,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 10000,
     admissionPeriod: "July 15, 2026 - September 20, 2050",
@@ -764,10 +785,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 26,
@@ -779,6 +800,7 @@ export const universities = [
     email: "info@mcl.edu.ph",
     phone: "(049) 8324061; (02) 520-8975",
     website: "https://mcl.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 25000,
     admissionPeriod: "July 15, 2026 - September 20, 2051",
@@ -786,10 +808,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 27,
@@ -801,6 +823,7 @@ export const universities = [
     email: "mhccollege_24@yahoo.com",
     phone: "(049) 508-2683; (049) 549-7209",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 40000,
     admissionPeriod: "July 15, 2026 - September 20, 2052",
@@ -808,10 +831,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 28,
@@ -823,6 +846,7 @@ export const universities = [
     email: "maicollege@yahoo.com",
     phone: "(049) 531-1604",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 300,
     maxTuition: 15000,
     admissionPeriod: "July 15, 2026 - September 20, 2053",
@@ -830,10 +854,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 29,
@@ -845,6 +869,7 @@ export const universities = [
     email: "newsinaischool_tesda@yahoo.com",
     phone: "0916-7093948; (049) 508-7799; (02) 925-8046",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 12000,
     admissionPeriod: "July 15, 2026 - September 20, 2054",
@@ -852,10 +877,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 30,
@@ -867,6 +892,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 17000,
     admissionPeriod: "July 15, 2026 - September 20, 2055",
@@ -874,10 +900,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 31,
@@ -889,6 +915,7 @@ export const universities = [
     email: "ntma@ntma.edu.ph",
     phone: "(049) 508-8650 to 51; (049) 508-8653; (02) 584-4255",
     website: "https://ntma.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 30000,
     admissionPeriod: "July 15, 2026 - September 20, 2056",
@@ -896,10 +923,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 32,
@@ -911,6 +938,7 @@ export const universities = [
     email: "olaccabuyaophase2@yahoo.com.ph",
     phone: null,
     website: "http://ourladyofassumptioncollege.com/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 500,
     maxTuition: 10000,
     admissionPeriod: "July 15, 2026 - September 20, 2057",
@@ -918,10 +946,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 33,
@@ -933,6 +961,7 @@ export const universities = [
     email: "pnc_registrar2003@yahoo.com",
     phone: "(049) 502-5884; (049) 502-5883",
     website: "https://pnc.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 4000,
     admissionPeriod: "July 15, 2026 - September 20, 2058",
@@ -940,10 +969,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 34,
@@ -955,6 +984,7 @@ export const universities = [
     email: "binan@pup.edu.ph",
     phone: "(049) 513-5034 to 35; (049) 513-5038",
     website: "http://www.pup.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 19000,
     admissionPeriod: "July 15, 2026 - September 20, 2059",
@@ -962,10 +992,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 35,
@@ -977,6 +1007,7 @@ export const universities = [
     email: "starosa@pup.edu.ph",
     phone: "(049) 534-3590",
     website: "http://www.pup.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 15000,
     admissionPeriod: "July 15, 2026 - September 20, 2060",
@@ -984,10 +1015,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 36,
@@ -999,6 +1030,7 @@ export const universities = [
     email: "registrar@pwucalamba.edu.ph",
     phone: "(049) 508-1963; (02) 402-8209",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 10000,
     maxTuition: 70000,
     admissionPeriod: "July 15, 2026 - September 20, 2061",
@@ -1006,10 +1038,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 37,
@@ -1021,6 +1053,7 @@ export const universities = [
     email: "rizal_college.laguna@yahoo.com.ph",
     phone: "(049) 545-1180; (049) 545-0244",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 4000,
     admissionPeriod: "July 15, 2026 - September 20, 2062",
@@ -1028,10 +1061,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 38,
@@ -1043,6 +1076,7 @@ export const universities = [
     email: null,
     phone: "049 542 5139; 049 502 7546",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 16000,
     admissionPeriod: "July 15, 2026 - September 20, 2063",
@@ -1050,10 +1084,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 39,
@@ -1065,6 +1099,7 @@ export const universities = [
     email: "mec@smcl.edu.ph",
     phone: "(049) 511-9359; (02) 520-6749; (049) 511-9359",
     website: "https://smcl.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 45000,
     admissionPeriod: "July 15, 2026 - September 20, 2064",
@@ -1072,10 +1107,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 40,
@@ -1087,6 +1122,7 @@ export const universities = [
     email: "sjpc_211994.educ@yahoo.com.ph;saintsjohnandpaulcolleges@gmail.com",
     phone: "(049) 304-4046; (049) 834-6733; (049) 304-4055",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 30000,
     admissionPeriod: "July 15, 2026 - September 20, 2065",
@@ -1094,10 +1130,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 41,
@@ -1109,6 +1145,7 @@ export const universities = [
     email: "webmin@sscrcanlubang.com",
     phone: "(049) 549-0901; (049) 549-0902",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 3000,
     maxTuition: 12000,
     admissionPeriod: "July 15, 2026 - September 20, 2066",
@@ -1116,10 +1153,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 42,
@@ -1131,6 +1168,7 @@ export const universities = [
     email: null,
     phone: null,
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 5000,
     admissionPeriod: "July 15, 2026 - September 20, 2067",
@@ -1138,10 +1176,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 43,
@@ -1153,6 +1191,7 @@ export const universities = [
     email: null,
     phone: "(049) 561-6812; (049) 534-0446",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 6000,
     admissionPeriod: "July 15, 2026 - September 20, 2068",
@@ -1160,10 +1199,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 44,
@@ -1175,6 +1214,7 @@ export const universities = [
     email: "stignatiusstarosa@gmail.com",
     phone: "(049) 534-0446",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 12000,
     admissionPeriod: "July 15, 2026 - September 20, 2069",
@@ -1182,10 +1222,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 45,
@@ -1197,6 +1237,7 @@ export const universities = [
     email: "phil_sja_sjc@yahoo.com",
     phone: "(049) 545-1948; (049) 545-3521",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 700,
     maxTuition: 21000,
     admissionPeriod: "July 15, 2026 - September 20, 2070",
@@ -1204,10 +1245,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 46,
@@ -1219,6 +1260,7 @@ export const universities = [
     email: "magdalenians1992@gmail.com",
     phone: "(049) 576-1003; (049) 834-4488; 0917-6299659",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 50000,
     admissionPeriod: "July 15, 2026 - September 20, 2071",
@@ -1226,10 +1268,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 47,
@@ -1241,6 +1283,7 @@ export const universities = [
     email: "inquiry_svcc@yahoo.com",
     phone: "(049) 502-2353",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 13000,
     admissionPeriod: "July 15, 2026 - September 20, 2072",
@@ -1248,10 +1291,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 48,
@@ -1262,6 +1305,7 @@ export const universities = [
     province: "Laguna",
     email: "dep.schooladmin@calamba.sti.edu",
     phone: "(049) 502-8225",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     website: "https://www.sti.edu/",
     minTuition: 200,
     maxTuition: 14000,
@@ -1270,10 +1314,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 49,
@@ -1285,6 +1329,7 @@ export const universities = [
     email: "stisr@santarosa.sti.edu",
     phone: "(049) 837-2595; (02) 668-4784; (049) 837-2595",
     website: null,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 3000,
     admissionPeriod: "July 15, 2026 - September 20, 2074",
@@ -1292,10 +1337,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
+    programIds: [2, 5, 7, 9, 12, 13, 14],
   },
   {
     id: 50,
@@ -1309,15 +1354,16 @@ export const universities = [
     website: "http://trimexcolleges.edu.ph/",
     minTuition: 1200,
     maxTuition: 45000,
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     admissionPeriod: "July 15, 2026 - September 20, 2075",
     admissionRequirements: [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [6, 7, 9, 11, 13, 14, 15]
+    programIds: [6, 7, 9, 11, 13, 14, 15],
   },
   {
     id: 51,
@@ -1329,6 +1375,7 @@ export const universities = [
     email: "registrar.calamba@perpetualdalta.edu.ph",
     phone: "(049) 834-1159 local 104; (02) 520-8875; (049) 834-1159",
     website: "https://www.perpetualdalta.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 15000,
     maxTuition: 92000,
     admissionPeriod: "July 15, 2026 - September 20, 2076",
@@ -1336,10 +1383,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 2, 6, 7, 9, 10]
+    programIds: [1, 2, 6, 7, 9, 10],
   },
   {
     id: 52,
@@ -1349,8 +1396,10 @@ export const universities = [
     city: "Biñan",
     province: "Laguna",
     email: "uphl@digitalone.com",
-    phone: "(049) 554-5150 Local 3038; (02) 770-5310 Local 3038; (049) 511-9869",
+    phone:
+      "(049) 554-5150 Local 3038; (02) 770-5310 Local 3038; (049) 511-9869",
     website: "https://uphsl.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 73000,
     admissionPeriod: "July 15, 2026 - September 20, 2077",
@@ -1358,10 +1407,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [3, 4, 5, 8, 11, 12]
+    programIds: [3, 4, 5, 8, 11, 12],
   },
   {
     id: 53,
@@ -1373,6 +1422,7 @@ export const universities = [
     email: "registrar@uphsl.edu.ph",
     phone: "(049) 511-9778 loc 3023; (049) 511-8747",
     website: "https://uphsl.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 60000,
     admissionPeriod: "July 15, 2026 - September 20, 2078",
@@ -1380,10 +1430,10 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [1, 3, 6, 8, 10, 11]
+    programIds: [1, 3, 6, 8, 10, 11],
   },
   {
     id: 54,
@@ -1395,6 +1445,7 @@ export const universities = [
     email: "westbridge.educ@yahoo.com",
     phone: "(049) 544-1325",
     website: "https://www.westbridge.edu.ph/",
+    facebook: "https://www.facebook.com/AMAUniversityBinanCampus",
     minTuition: 200,
     maxTuition: 47000,
     admissionPeriod: "July 15, 2026 - September 20, 2079",
@@ -1402,191 +1453,237 @@ export const universities = [
       "Senior High School Report Card",
       "PSA Birth Certificate",
       "Valid ID",
-      "Admission Application Form"
+      "Admission Application Form",
     ],
     scholarshipAvailability: "Yes",
-    programIds: [2, 5, 7, 9, 12, 13, 14]
-  }
+    programIds: [2, 5, 7, 9, 12, 13, 14],
+  },
 ];
 
-
 // SUBMISSIONS
-
 
 export const submissions = [
   {
     id: "RS-0820-001",
     dateSubmitted: "August 20, 2026",
-    recommendedProgramIds: [1, 2, 3, 4, 5]
+    recommendedProgramIds: [1, 2, 3, 4, 5],
   },
 
   {
     id: "RS-0819-002",
     dateSubmitted: "August 19, 2026",
-    recommendedProgramIds: [3, 10, 11, 2, 1]
+    recommendedProgramIds: [3, 10, 11, 2, 1],
   },
 
   {
     id: "RS-0818-003",
     dateSubmitted: "August 18, 2026",
-    recommendedProgramIds: [4, 8, 12, 7, 9]
+    recommendedProgramIds: [4, 8, 12, 7, 9],
   },
 
   {
     id: "RS-0817-004",
     dateSubmitted: "August 17, 2026",
-    recommendedProgramIds: [5, 10, 15, 11, 3]
+    recommendedProgramIds: [5, 10, 15, 11, 3],
   },
 
   {
     id: "RS-0816-005",
     dateSubmitted: "August 16, 2026",
-    recommendedProgramIds: [6, 3, 4, 13, 15]
+    recommendedProgramIds: [6, 3, 4, 13, 15],
   },
 
   {
     id: "RS-0815-006",
     dateSubmitted: "August 15, 2026",
-    recommendedProgramIds: [7, 12, 13, 14, 15]
+    recommendedProgramIds: [7, 12, 13, 14, 15],
   },
 
   {
     id: "RS-0814-007",
     dateSubmitted: "August 14, 2026",
-    recommendedProgramIds: [8, 9, 2, 1, 4]
+    recommendedProgramIds: [8, 9, 2, 1, 4],
   },
 
   {
     id: "RS-0813-008",
     dateSubmitted: "August 13, 2026",
-    recommendedProgramIds: [10, 9, 3, 14, 12]
+    recommendedProgramIds: [10, 9, 3, 14, 12],
   },
 
   {
     id: "RS-0812-009",
     dateSubmitted: "August 12, 2026",
-    recommendedProgramIds: [11, 1, 4, 5, 9]
+    recommendedProgramIds: [11, 1, 4, 5, 9],
   },
 
   {
     id: "RS-0811-010",
     dateSubmitted: "August 11, 2026",
-    recommendedProgramIds: [12, 3, 7, 9, 10]
+    recommendedProgramIds: [12, 3, 7, 9, 10],
   },
 
   {
     id: "RS-0810-011",
     dateSubmitted: "August 10, 2026",
-    recommendedProgramIds: [13, 7, 1, 5, 13]
+    recommendedProgramIds: [13, 7, 1, 5, 13],
   },
 
   {
     id: "RS-0809-012",
     dateSubmitted: "August 9, 2026",
-    recommendedProgramIds: [14, 11, 6, 9, 10]
+    recommendedProgramIds: [14, 11, 6, 9, 10],
   },
 
   {
     id: "RS-0808-013",
     dateSubmitted: "August 8, 2026",
-    recommendedProgramIds: [15, 2, 5, 8, 9]
+    recommendedProgramIds: [15, 2, 5, 8, 9],
   },
 
   {
     id: "RS-0807-014",
     dateSubmitted: "August 7, 2026",
-    recommendedProgramIds: [1, 15, 3, 5, 4]
+    recommendedProgramIds: [1, 15, 3, 5, 4],
   },
 
   {
     id: "RS-0806-015",
     dateSubmitted: "August 6, 2026",
-    recommendedProgramIds: [5, 11, 1, 14, 9]
-  }
+    recommendedProgramIds: [5, 11, 1, 14, 9],
+  },
 ];
 
-
 export const strand = [
-    "Science, Technology, Engineering, and Mathematics (STEM)",
-    "Accountancy, Business, and Management (ABM)",
-    "Humanities and Social Sciences (HUMSS)",
-    "General Academic Strand (GAS)",
-    "Information and Communication Technology (ICT) Strand",
-    "Arts and Design Strand",
-    "Sports Strand",
-    "Agriculture, Fisheries, and Natural Resources (AFNR) Strand",
-    "Home Economics Strand",
-    "Industrial Arts Strand",
+  "Science, Technology, Engineering, and Mathematics (STEM)",
+  "Accountancy, Business, and Management (ABM)",
+  "Humanities and Social Sciences (HUMSS)",
+  "General Academic Strand (GAS)",
+  "Information and Communication Technology (ICT) Strand",
+  "Arts and Design Strand",
+  "Sports Strand",
+  "Agriculture, Fisheries, and Natural Resources (AFNR) Strand",
+  "Home Economics Strand",
+  "Industrial Arts Strand",
 ];
 
 export const subjectByStrand = {
   "Science, Technology, Engineering, and Mathematics (STEM)": {
-    coreSubjects: ["Mathematics", "Science", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Physics", "Chemistry", "Biology", "Calculus", "Statistics"],
-    specializedSubjects: ["Engineering Drawing", "Research", "Informatics", "Robotics"]
-    },
+    coreSubjects: [
+      "Mathematics",
+      "Science",
+      "English",
+      "Filipino",
+      "Social Studies",
+    ],
+    appliedSubjects: [
+      "Physics",
+      "Chemistry",
+      "Biology",
+      "Calculus",
+      "Statistics",
+    ],
+    specializedSubjects: [
+      "Engineering Drawing",
+      "Research",
+      "Informatics",
+      "Robotics",
+    ],
+  },
 
   "Accountancy, Business, and Management (ABM)": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Accounting", "Business Management", "Economics", "Marketing"],
-    specializedSubjects: ["Entrepreneurship", "Business Ethics", "Financial Management"]
+    appliedSubjects: [
+      "Accounting",
+      "Business Management",
+      "Economics",
+      "Marketing",
+    ],
+    specializedSubjects: [
+      "Entrepreneurship",
+      "Business Ethics",
+      "Financial Management",
+    ],
   },
 
   "Humanities and Social Sciences (HUMSS)": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Psychology", "Sociology", "Philosophy", "Political Science"],
-    specializedSubjects: ["Creative Writing", "Media and Information Literacy", "Arts and Culture"]
+    appliedSubjects: [
+      "Psychology",
+      "Sociology",
+      "Philosophy",
+      "Political Science",
+    ],
+    specializedSubjects: [
+      "Creative Writing",
+      "Media and Information Literacy",
+      "Arts and Culture",
+    ],
   },
 
-  "General Academic Strand (GAS)":{
+  "General Academic Strand (GAS)": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
     appliedSubjects: ["Physical Education", "Health", "Values Education"],
-    specializedSubjects: ["General Average", "Specialized Subjects"]
+    specializedSubjects: ["General Average", "Specialized Subjects"],
   },
 
   "Information and Communication Technology (ICT) Strand": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Computer Science", "Information Technology", "Digital Media"],
-    specializedSubjects: ["General Average", "Specialized Subjects"]
+    appliedSubjects: [
+      "Computer Science",
+      "Information Technology",
+      "Digital Media",
+    ],
+    specializedSubjects: ["General Average", "Specialized Subjects"],
   },
 
-  "Arts and Design Strand":{
+  "Arts and Design Strand": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
     appliedSubjects: ["Visual Arts", "Performing Arts", "Design", "Media Arts"],
-    specializedSubjects: ["General Average", "Specialized Subjects"]
+    specializedSubjects: ["General Average", "Specialized Subjects"],
   },
 
   "Sports Strand": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
     appliedSubjects: ["Physical Education", "Health", "Values Education"],
-    specializedSubjects: ["General Average", "Specialized Subjects"]
+    specializedSubjects: ["General Average", "Specialized Subjects"],
   },
   "Agriculture, Fisheries, and Natural Resources (AFNR) Strand": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Agriculture", "Fisheries", "Natural Resources Management"],
-    specializedSubjects: ["General Average", "Specialized Subjects"]
+    appliedSubjects: [
+      "Agriculture",
+      "Fisheries",
+      "Natural Resources Management",
+    ],
+    specializedSubjects: ["General Average", "Specialized Subjects"],
   },
 
   "Home Economics Strand": {
     coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Home Economics", "Consumer Education", "Family and Consumer Science"],
-    specializedSubjects: ["General Average", "Specialized Subjects"]
+    appliedSubjects: [
+      "Home Economics",
+      "Consumer Education",
+      "Family and Consumer Science",
+    ],
+    specializedSubjects: ["General Average", "Specialized Subjects"],
   },
-  
-  "Industrial Arts Strand":{
-      coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-      appliedSubjects: ["Home Economics", "Consumer Education", "Family and Consumer Science"],
-      specializedSubjects: ["General Average", "Specialized Subjects"]
-  }
+
+  "Industrial Arts Strand": {
+    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
+    appliedSubjects: [
+      "Home Economics",
+      "Consumer Education",
+      "Family and Consumer Science",
+    ],
+    specializedSubjects: ["General Average", "Specialized Subjects"],
+  },
 };
 
-export const profileInformation = 
-[
+export const profileInformation = [
   {
-    fullName: "Justine Claire Gomez",
-    email: "jcgomezn12@gmail.com",
+    fullName: "Roma Tolentino",
+    email: "roma123@gmail.com",
     role: "Guidance Advocate",
-    password: "*********"
-
-  }
+    password: "*********",
+  },
 ];

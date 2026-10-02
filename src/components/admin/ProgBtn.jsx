@@ -1,5 +1,6 @@
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
 import { useState } from "react";
+import { universities } from "../../mockData";
 
 function ViewProg() {
   const [show, setShow] = useState(false);
@@ -22,7 +23,10 @@ function ViewProg() {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="d-flex flex-column gap-2 px-5 py-3 fs-7">
-          <h6 className="fw-semibold">BSBA Marketing</h6>
+          <h6 className="fw-semibold">BS Information Technology</h6>
+          <div className="border border-primary-subtle p-2 rounded">
+            Times Recommended : 2
+          </div>
           <div className="border border-primary-subtle p-2 rounded">
             <p className="admin-heading">Possible Careers</p>
             <ul>
@@ -77,7 +81,7 @@ function EditProg() {
         show={show}
         onHide={handleClose}
         backdrop="static"
-        size="md"
+        size="lg"
       >
         <Modal.Header closeButton>
           <Modal.Title className="fs-5 text-primary">Edit Program</Modal.Title>
@@ -128,47 +132,13 @@ function EditProg() {
                 </Col>
 
                 <Col>
-                  <Form.Check
-                    type="checkbox"
-                    label="Polytechnic University of the Philippines"
-                    value="1"
-                    defaultChecked
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="University of Cabuyao"
-                    value="2"
-                    defaultChecked
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="University of Perpetual Help"
-                    value="3"
-                    defaultChecked
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="St. Vincent College of Cabuyao"
-                    value="4"
-                    defaultChecked
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="Trimex Colleges"
-                    value="5"
-                    defaultChecked
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="National University"
-                    value="6"
-                    defaultChecked
-                  />
+                  {universities.map((university) => (
+                    <Form.Check
+                      type="checkbox"
+                      label={university.name}
+                      value="1"
+                    ></Form.Check>
+                  ))}
                 </Col>
               </Row>
             </Form.Group>
@@ -176,7 +146,7 @@ function EditProg() {
         </Modal.Body>
 
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
+          <Button variant="outline-primary" onClick={handleClose}>
             Cancel
           </Button>
 

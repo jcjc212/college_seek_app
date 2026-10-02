@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
 import "../../Admin.css";
+import { programs } from "../../mockData";
 
 function AddUni() {
   const [show, setShow] = useState(false);
@@ -27,7 +28,9 @@ function AddUni() {
         size="lg"
       >
         <Modal.Header closeButton>
-          <Modal.Title className="fs-5 text-primary">Add University</Modal.Title>
+          <Modal.Title className="fs-5 text-primary">
+            Add University
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body className="px-5 py-3 fs-7">
           <Form.Group className="mb-3">
@@ -36,7 +39,11 @@ function AddUni() {
                 <Form.Label>University Name</Form.Label>
               </Col>
               <Col>
-                <Form.Control type="text" placeholder="Enter university name" size = "sm" />
+                <Form.Control
+                  type="text"
+                  placeholder="Enter university name"
+                  size="sm"
+                />
               </Col>
             </Row>
           </Form.Group>
@@ -47,7 +54,11 @@ function AddUni() {
                   <Form.Label>Address</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" placeholder="Enter address" size = "sm" />
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter address"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -58,7 +69,11 @@ function AddUni() {
                   <Form.Label>Baranggay</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" placeholder="Enter baranggay" size = "sm" />
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter baranggay"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -69,7 +84,11 @@ function AddUni() {
                   <Form.Label>City</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" placeholder="Enter city"size = "sm"  />
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter city"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -77,12 +96,43 @@ function AddUni() {
             <Form.Group className="mb-3">
               <Row>
                 <Col>
-                  <Form.Label>Base Tuition Fee</Form.Label>
+                  <Form.Label>Province</Form.Label>
                 </Col>
                 <Col>
                   <Form.Control
                     type="text"
-                    placeholder="Enter base tuition fee" size = "sm"
+                    placeholder="Enter province"
+                    size="sm"
+                  />
+                </Col>
+              </Row>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Row>
+                <Col>
+                  <Form.Label>Min. Tuition Fee</Form.Label>
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter min tuition fee"
+                    size="sm"
+                  />
+                </Col>
+              </Row>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Row>
+                <Col>
+                  <Form.Label>Max. Tuition Fee</Form.Label>
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter max tuition fee"
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -96,7 +146,68 @@ function AddUni() {
                 <Col>
                   <Form.Control
                     type="text"
-                    placeholder="Enter admission period" size = "sm"
+                    placeholder="Enter admission period"
+                    size="sm"
+                  />
+                </Col>
+              </Row>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Row>
+                <Col>
+                  <Form.Label>Website</Form.Label>
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter website link"
+                    size="sm"
+                  />
+                </Col>
+              </Row>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Row>
+                <Col>
+                  <Form.Label>Email</Form.Label>
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter email"
+                    size="sm"
+                  />
+                </Col>
+              </Row>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Row>
+                <Col>
+                  <Form.Label>Phone</Form.Label>
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter phone number"
+                    size="sm"
+                  />
+                </Col>
+              </Row>
+            </Form.Group>
+
+            <Form.Group className="mb-3">
+              <Row>
+                <Col>
+                  <Form.Label>Facebook</Form.Label>
+                </Col>
+                <Col>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter Facebook link"
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -110,7 +221,8 @@ function AddUni() {
                 <Col>
                   <Form.Control
                     type="text"
-                    placeholder="Enter admission requirements" size = "sm"
+                    placeholder="Enter admission requirements"
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -119,7 +231,7 @@ function AddUni() {
             <Form.Group className="mb-3">
               <Row>
                 <Col>
-                  <Form.Label>Scholarships Available</Form.Label>
+                  <Form.Label>Scholarship Availability</Form.Label>
                 </Col>
                 <Col>
                   {" "}
@@ -149,38 +261,20 @@ function AddUni() {
                 </Col>
 
                 <Col>
-                  <Form.Check
-                    type="checkbox"
-                    label="BS Information Technology"
-                    value="1"
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="BS Computer Science"
-                    value="2"
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="BS Business Administration - Marketing"
-                    value="3"
-                  />
-
-                  <Form.Check
-                    type="checkbox"
-                    label="BS Multimedia Arts"
-                    value="4"
-                  />
-
-                  <Form.Check type="checkbox" label="BS Nursing" value="5" />
+                  {programs.map((program) => (
+                    <Form.Check
+                      type="checkbox"
+                      label={program.name}
+                      value="1"
+                    />
+                  ))}
                 </Col>
               </Row>
             </Form.Group>
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
+          <Button variant="outline-primary" onClick={handleClose}>
             Cancel
           </Button>
 

@@ -48,7 +48,7 @@ function UniversityResult({ program }){
                                         ))}
                                     </ul>
                                 </li>
-                                <li>Scholarships: {university.scholarshipAvailable ? "Yes, Scholarships Available" : "No, any scholarships are not accredited"}</li>
+                                <li>Scholarships: {university.scholarshipAvailable ? "✓" : "X"}</li>
                             </ul>
                         </div>
                     </Collapse>

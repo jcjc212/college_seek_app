@@ -1,7 +1,7 @@
 import React from 'react';
 import { useState } from "react";
 import '../../Student.css';
-import { Row, Col, Button, Container, InputGroup, Form} from 'react-bootstrap'
+import { Row, Col, Container} from 'react-bootstrap'
 import ProgramsList from '../../components/student/programsList';
 import SearchBar from '../../components/common/SearchBar';
 import { programs } from '../../mockData.jsx'

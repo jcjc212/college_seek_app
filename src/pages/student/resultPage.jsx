@@ -59,7 +59,7 @@ function ResultPage() {
             <ProgramResult onSelectProgram={setSelectedProgram} />
           </div>
         </Col>
-        <Col>
+        <Col md = {7}>
           <div className="d-flex justify-content-between align-items-center mb-1">
             <h3>Universities</h3>
             <Filter />

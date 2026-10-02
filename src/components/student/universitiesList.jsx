@@ -1,18 +1,22 @@
 import React from 'react';
 import '../../Student.css';
 import { Form, Row, Col } from 'react-bootstrap'
-import { universities, programs } from '../../mockData.jsx'
+import { programs } from '../../mockData.jsx'
 
 
-function UniversitiesList (){
+function UniversitiesList ({universities}){
 
     const university  = universities[0];
-    const programOffered = university.programIds.map(id => programs.find(program => program.id === id));
 
     return (
         <div className = "mt-3">
-            {universities.map((university2, index) => ( 
-                <div key={index}  className="mb-3 border border-secondary-subtle bg-white rounded text-start p-5">
+            {universities.map((university2) => {
+                const programOffered = university2.programIds
+                .map(id => programs.find(program => program.id === id))
+                .filter(Boolean);
+
+            return (
+                <div key={university2.id}  className="mb-3 border border-primary-subtle bg-white rounded text-start p-4">
                     <Row>
                         <Col>  
                             <h3>{university2.name}</h3>
@@ -28,10 +32,10 @@ function UniversitiesList (){
                                     ))}
                                 </ul>
 
-                            <p><b>Scholarships: </b>{university2.scholarshipAvailable ?  "Yes, Scholarships Available" : "No, any scholarships are not accredited"}</p>
+                            <p><b>Scholarships: </b>{university2.scholarshipAvailable ?  "✓" : "X"}</p>
                         </Col>
 
-                        <Col className = "ms-5">
+                        <Col className = "ms-5 mt-4">
                             <p className = "fw-bold">Programs Offered:</p>
                             {programOffered.map((program, index) => (
                                 <div key={index} className = "mb-3 mt-2">
@@ -43,11 +47,14 @@ function UniversitiesList (){
                         </Col>
                     </Row>
                 </div>
-                )
-            )}
+                );
+            })}
 
+            {universities.length === 0 && (
+                <p className="text-center text-muted">No universities found.</p>
+            )}
         </div>
-    )
+    );
 }
 
 export default UniversitiesList;

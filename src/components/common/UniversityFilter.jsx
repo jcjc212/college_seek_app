@@ -1,7 +1,7 @@
 import { Dropdown, Form, Button } from "react-bootstrap";
 import { useState, useEffect } from 'react';
-function UniversityFilter({selectedLocation, setSelectedLocation, minTuition, setMinTuition, maxTuition, setMaxTuition}) {
-  
+function UniversityFilter({selectedLocation, setSelectedLocation, minTuition, setMinTuition, maxTuition, setMaxTuition }) {
+    
   const [tempLocation, setTempLocation] = useState(selectedLocation);
   const [tempMinTuition, setTempMinTuition] = useState(minTuition);
   const [tempMaxTuition, setTempMaxTuition] = useState(maxTuition);
@@ -10,7 +10,7 @@ function UniversityFilter({selectedLocation, setSelectedLocation, minTuition, se
     setTempLocation(selectedLocation);
     setTempMinTuition(minTuition);
     setTempMaxTuition(maxTuition);
-}, [selectedLocation,minTuition,maxTuition]);
+  }, [selectedLocation,minTuition,maxTuition]);
 
   const handleLocationChange = (event) => {
       if (event.target.checked){

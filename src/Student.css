@@ -8,17 +8,17 @@
   --color-white: #FFFFFF;
   --color-maroon: #651334;
 
-  --bs-primary: var(--color-brand-mid);
+  --bs-primary: var(--color-brand-lighter);
   --bs-primary-rgb: 209, 184, 52;
   --bs-primary-text-emphasis: var(--color-brand-darker);
   --bs-primary-bg-subtle: var(--color-brand-lighter);
-  --bs-primary-border-subtle: var(--color-darker);
+  --bs-primary-border-subtle: var(--color-brand-darker);
 
   --bs-secondary: var(--color-brand-dark);
   --bs-secondary-rgb: 109, 133, 23;
   --bs-secondary-text-emphasis: var(--color-white);
   --bs-secondary-bg-subtle: var(--color-brand-darker);
-  --bs-secondary-border-subtle: var(--color-brand-mid);
+  --bs-secondary-border-subtle: var(--color-brand-dark);
 
   --bs-body-font-family: 'Archivo', sans-serif;
 }
@@ -44,7 +44,7 @@
 
 .btn-brand:disabled,
 .btn-brand.disabled {
-  --bs-btn-disabled-bg: var(--color-brand-mid);
+  --bs-btn-disabled-bg: var(--color-brand-dark);
   --bs-btn-disabled-border-color: var(--color-brand-darker);
   --bs-btn-disabled-color: var(--color-white);
   --bs-btn-disabled-opacity: 0.65;
@@ -52,10 +52,32 @@
 
 .btn-brand:active,
 .btn-brand.active {
-  --bs-btn-active-bg: var(--color-brand-dark);
+  --bs-btn-active-bg: var(--color-brand-darker);
   --bs-btn-active-border-color: var(--color-brand-dark);
   --bs-btn-active-color: var(--color-white);
+  --bs-btn-active-text-color: var(--color-white);
 }
+
+.btn-transparent {
+  --bs-btn-border-color: var(--color-brand-darker);
+  --bs-btn-color: var(--color-brand-dark);
+  --bs-btn-hover-bg: var(--color-brand-darker);
+  --bs-btn-hover-border-color: var(--color-brand-dark);
+  --bs-btn-hover-color: var(--color-white);
+}
+
+.btn-transparent:disabled {
+  --bs-btn-disabled-bg: var(--color-brand-darker);
+  --bs-btn-disabled-border-color: var(--color-brand-darker);
+  --bs-btn-disabled-color: var(--color-white);
+  --bs-btn-disabled-opacity: 0.65;
+}
+
+.btn-transparent:active {
+  --bs-btn-active-border-color: var(--color-brand-darker);
+  --bs-btn-active-color: var(--color-white);
+}
+
 
 input::placeholder {
   color: var(--color-brand-mid);
@@ -71,7 +93,7 @@ input::placeholder {
 
 
 .search-icon {
-  color: var(--color-brand-mid);
+  color: var(--color-brand-dark);
 }
 
 .form-control::placeholder {
@@ -102,7 +124,7 @@ li:last-child {
    margin-bottom: 0;
 }
 
-.custom-placeholder::placeholder{
+.form-control.custom-placeholder::placeholder{
   color: var(--color-brand-darker);
   opacity: 1;
 }

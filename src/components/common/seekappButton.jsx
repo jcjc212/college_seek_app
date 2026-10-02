@@ -8,7 +8,7 @@ export function NextButton({ onNext, disabled }) {
             variant="brand"
             onClick={onNext}
             disabled={disabled}
-            className="fs-6 fw-bold p-2">
+            className="fs-6 fw-bold p-2 text-white">
             Next &#8594;
         </Button>
     );
@@ -18,7 +18,7 @@ export function BackButton({ onBack }) {
     return (
         <Button
             type="button"
-            variant="brand"
+            variant="transparent"
             onClick={onBack}
             className="me-2">
             &#8592; Back
@@ -33,7 +33,7 @@ export function ViewResult({ onNext, disabled }) {
             variant="brand"
             onClick={onNext}
             disabled={disabled}
-            className="fs-6 fw-bold p-2">
+            className="fs-6 fw-bold p-2 text-white">
             View Result
         </Button>
     );
@@ -43,7 +43,8 @@ export function SendButton(){
     return (
         <Button
             type = "button"
-            variant = "brand">
+            variant = "brand"
+            className = "text-white">
             Send
         </Button>
     );
@@ -53,7 +54,7 @@ export function RetakeButton({retakeAssessment}){
     return (
         <Button 
         variant = "brand" 
-        className = "mb-5" 
+        className = "mb-5 text-white" 
         onClick={retakeAssessment}>
             Retake Assessment
         </Button>

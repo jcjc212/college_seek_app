@@ -7,8 +7,8 @@ function EmailAddress() {
         <Form>
             <Form.Control
                 type = "email"
-                placeholder = "Email Adress"
-                className = "fs-6 fw-bold p-2 w-100 border border-secondary"
+                placeholder = "Email Address"
+                className = "fs-6 fw-bold p-2 w-100 border border-secondary text-primary custom-placeholder"
             />
         </Form>
     </div>

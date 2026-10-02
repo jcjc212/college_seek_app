@@ -3,8 +3,23 @@ import '../../Student.css';
 import { Row, Col, Button, Container, InputGroup, Form, Dropdown} from 'react-bootstrap'
 import Filter from '../../components/common/Filter';
 import UniversitiesList from '../../components/student/universitiesList';
+import { useState } from "react";
+import SearchBar from '../../components/common/SearchBar';
+import { universities } from '../../mockData.jsx'
 
 function StudUniv(){
+    const [search, setSearch] = useState("");
+    
+    const filteredUniversities = universities.filter((university) => {
+        const matchesSearch = university.name
+        .toLowerCase()
+        .includes(search.toLowerCase()
+        ); 
+
+        return matchesSearch;
+    });
+
+
     return(
        <Container>
             <div className = "bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
@@ -30,26 +45,17 @@ function StudUniv(){
                 </div>
             </div>
 
-            <div className = "mt-3">
-                <Row>
-                    <Col xs ={"auto"}>
-                        <Form>
-                            <InputGroup className = "rounded border overflow-hidden">
-                                <InputGroup.Text className = "border-0 bg-white">
-                                    <i className="bi bi-search search-icon"></i>
-                                </InputGroup.Text>
-                                <Form.Control type = "search" placeholder = "Search University" className="border-0 shadow-none" />
-                            </InputGroup>
-                        </Form>
-                    </Col>
-                    <Col xs = {"auto"} >
-                        <Filter></Filter>
-                    </Col>
-                </Row>
+            <div className = "mt-3 d-flex align-items-center gap-2">
+                <SearchBar 
+                    search={search}
+                    setSearch={setSearch}
+                    placeholder="Search University"/>
+                <Filter 
+                />
             </div>
 
-            <UniversitiesList></UniversitiesList>
-       </Container>
+            <UniversitiesList universities={filteredUniversities}/>
+        </Container>
     );
 }
 

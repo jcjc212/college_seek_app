@@ -16,12 +16,12 @@ function LandingPage(){
 
 return(
     <Container>
-        <div className = "my-5 text-center">
+        <div className = "mt-5 text-center">
             <h1 className = "fw-bold text-primary-emphasis display-3">Seek Your College</h1>
             <p className = "fst-italic text-primary-emphasis mt-3 fs-6">find the right program and university for you in Laguna</p>
         </div>
         <div>
-            <Row className = "d-flex justify-content-center align-items-stretch m-5 p-5">
+            <Row className = "d-flex justify-content-center align-items-stretch m-4 p-5">
                 <Col className = "bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded h-100">
                     <div>
                         <Row>
@@ -86,7 +86,7 @@ return(
                                     </div>
                                 </Row>
                                 <Row>
-                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? Enter your Result ID to view result  </p>
+                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? Enter your Result ID <br></br>to view result  </p>
                                 </Row>
                             </Col>
                         </Row>
@@ -95,7 +95,7 @@ return(
 
                         <form>
                             <Row className="g-2 flex-nowrap">
-                                <Col xs="auto">
+                                <Col xs="auto" md={10}>
                                     <Form.Control
                                     type="text" 
                                     size="14" 
@@ -106,20 +106,19 @@ return(
                                     <Button 
                                         type="submit" 
                                         variant="brand" 
-                                        className="fs-6 fw-bold p-2 w-100 text-white "
+                                        className="fs-6 fw-bold p-2 w-100 text-white"
                                         onClick={handleViewResults}>
-                                        View Results &#8594;
+                                        <i className="bi bi-search"></i>
                                     </Button>
                                 </Col>
                             </Row>
                         </form>
-
                     </div>
                 </Col>
             </Row>
         </div>
         
-        <div className = "mt-3 text-center">
+        <div className = "mt-1 text-center">
             <Button variant = "brand" className=" text-decoration-underline p-4 text-white">
                 WHAT IS SEEK-APP?
             </Button>

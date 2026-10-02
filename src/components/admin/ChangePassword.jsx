@@ -11,7 +11,6 @@ function ChangePassword({ changePassword, setChangePassword }) {
       alert("New password and confirm password do not match.");
       return;
     }
-    // Here you would typically handle the password change logic, e.g., call an API.
     alert("Password changed successfully!");
     setChangePassword(false);
   };

@@ -18,7 +18,7 @@ function ResultPage() {
 
   return (
     <Container>
-      <Row className="d-flex justify-content-center align-items-stretch p-3">
+      <Row className="d-flex justify-content-center align-items-stretch py-3 px-5">
         <Col className="bg-secondary-subtle text-white border border-primary-subtle m-3 rounded h-100 text-start">
           <div className="p-3">
             <p>Result ID : </p>
@@ -50,21 +50,21 @@ function ResultPage() {
         </Col>
       </Row>
 
-      <Row className="d-flex justify-content-center align-items-stretch p-3 text-start">
-        <Col>
+      <Row className="d-flex justify-content-center align-items-stretch p-5 text-start vh-100">
+        <Col className="h-100">
           <div className="mb-3">
             <h3>Programs</h3>
           </div>
-          <div>
+          <div className="h-100 overflow-scroll">
             <ProgramResult onSelectProgram={setSelectedProgram} />
           </div>
         </Col>
-        <Col md = {7}>
-          <div className="d-flex justify-content-between align-items-center mb-1">
+        <Col md={7} className="h-100">
+          <div className="d-flex justify-content-between align-items-center mb-3">
             <h3>Universities</h3>
             <Filter />
           </div>
-          <div className="border m-2">
+          <div className="border m-2 h-100 overflow-auto scroll">
             {selectedProgram && <UniversityResult program={selectedProgram} />}
           </div>
         </Col>

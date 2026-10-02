@@ -26,21 +26,21 @@ function SubResults() {
         <hr className="w-100 my-0 divider" />
       </Row>
 
-      <Row className="d-flex justify-content-center align-items-stretch p-3 text-start">
-        <Col>
+      <Row className="d-flex justify-content-center align-items-stretch p-5 text-start vh-100">
+        <Col className="h-100">
           <div className="mb-3">
             <h3>Programs</h3>
           </div>
-          <div>
+          <div className="h-100 overflow-auto scroll">
             <ProgramResult onSelectProgram={setSelectedProgram} />
           </div>
         </Col>
-        <Col>
-          <div className="d-flex justify-content-between align-items-center mb-1">
+        <Col md={7} className="h-100">
+          <div className="d-flex justify-content-between align-items-center mb-3">
             <h3>Universities</h3>
             <Filter />
           </div>
-          <div className="border m-2">
+          <div className="border m-2 h-100 overflow-auto scroll">
             {selectedProgram && <UniversityResult program={selectedProgram} />}
           </div>
         </Col>

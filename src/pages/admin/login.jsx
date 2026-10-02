@@ -46,7 +46,12 @@ function LogIn() {
                 label="Email Address"
                 className="mb-3"
               >
-                <Form.Control type="email" placeholder="Email" size="sm" />
+                <Form.Control
+                  type="email"
+                  placeholder="Email"
+                  size="sm"
+                  className="custom-placeholder"
+                />
               </FloatingLabel>
 
               <FloatingLabel
@@ -58,6 +63,7 @@ function LogIn() {
                   type="password"
                   placeholder="Password"
                   size="sm"
+                  className="custom-placeholder"
                 />
               </FloatingLabel>
               <Button
@@ -105,7 +111,12 @@ function LogIn() {
                 label="Email Address"
                 className="mb-3"
               >
-                <Form.Control type="email" placeholder="Email" size="sm" />
+                <Form.Control
+                  type="email"
+                  placeholder="Email"
+                  size="sm"
+                  className="custom-placeholder"
+                />
               </FloatingLabel>
 
               <Button

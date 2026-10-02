@@ -235,7 +235,7 @@ export const universities = [
       "Valid ID",
       "Admission Application Form",
     ],
-    scholarshipAvailable: "Yes",
+    scholarshipAvailability: "Yes",
     programIds: [1, 2, 6, 7, 9, 10],
   },
   {
@@ -1681,8 +1681,8 @@ export const subjectByStrand = {
 
 export const profileInformation = [
   {
-    fullName: "Justine Claire Gomez",
-    email: "jcgomezn12@gmail.com",
+    fullName: "Roma Tolentino",
+    email: "roma123@gmail.com",
     role: "Guidance Advocate",
     password: "*********",
   },

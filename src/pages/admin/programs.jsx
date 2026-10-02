@@ -24,7 +24,7 @@ function AdminProgramsPage() {
     <Container className="py-4 px-5 d-flex gap-4 flex-column">
       <div className="d-flex gap-1 flex-column">
         <h5 className="d-flex justify-content-start admin-heading m-0">
-          Programs List
+          Program List
         </h5>
         <p className="d-flex justify-content-start admin-subheading">
           List of all the programs in the system.

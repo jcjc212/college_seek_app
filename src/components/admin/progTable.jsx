@@ -14,6 +14,9 @@ function ProgTable({ programs }) {
             <th className="bg-primary-subtle text-start admin-heading">
               Universities Offering
             </th>
+            <th className="bg-primary-subtle text-start admin-heading">
+              Times Recommended
+            </th>
             <th className="bg-primary-subtle text-center admin-heading">
               Actions
             </th>
@@ -24,6 +27,7 @@ function ProgTable({ programs }) {
             <tr key={program.id}>
               <td className="text-start ps-4">{program.name}</td>
               <td className="text-start">{program.universityIds.length}</td>
+              <td className="text-start ps-4">{program.recommendationCount}</td>
               <td className="text-center">
                 {<ViewProg />} {<EditProg />}
               </td>

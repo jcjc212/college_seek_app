@@ -140,7 +140,11 @@ function EditUni() {
                   <Form.Label>Address</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" defaultValue="LCA Boulevard" />
+                  <Form.Control
+                    type="text"
+                    defaultValue="LCA Boulevard"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -150,7 +154,7 @@ function EditUni() {
                   <Form.Label>Baranggay</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" defaultValue="Tagapo" />
+                  <Form.Control type="text" defaultValue="Tagapo" size="sm" />
                 </Col>
               </Row>
             </Form.Group>
@@ -160,7 +164,11 @@ function EditUni() {
                   <Form.Label>City</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" defaultValue="Santa Rosa" />
+                  <Form.Control
+                    type="text"
+                    defaultValue="Santa Rosa"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -170,7 +178,7 @@ function EditUni() {
                   <Form.Label>Province</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" defaultValue="Laguna" />
+                  <Form.Control type="text" defaultValue="Laguna" size="sm" />
                 </Col>
               </Row>
             </Form.Group>
@@ -179,7 +187,11 @@ function EditUni() {
                 <Form.Label>Base Tuition</Form.Label>
               </Col>
               <Col>
-                <Form.Control type="text" defaultValue="FREE - 1,600" />
+                <Form.Control
+                  type="text"
+                  defaultValue="FREE - 1,600"
+                  size="sm"
+                />
               </Col>
             </Row>
             <Form.Group className="mb-3"></Form.Group>
@@ -193,6 +205,7 @@ function EditUni() {
                   <Form.Control
                     type="text"
                     defaultValue="January 5, 2026 - May 30, 2026"
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -207,6 +220,7 @@ function EditUni() {
                   <Form.Control
                     type="text"
                     defaultValue="https://www.pup.edu.ph/starosa/"
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -218,7 +232,11 @@ function EditUni() {
                   <Form.Label>Email</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" defaultValue="starosa@pup.edu.ph" />
+                  <Form.Control
+                    type="text"
+                    defaultValue="starosa@pup.edu.ph"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -229,7 +247,11 @@ function EditUni() {
                   <Form.Label>Phone</Form.Label>
                 </Col>
                 <Col>
-                  <Form.Control type="text" defaultValue="(049) 534-3590" />
+                  <Form.Control
+                    type="text"
+                    defaultValue="(049) 534-3590"
+                    size="sm"
+                  />
                 </Col>
               </Row>
             </Form.Group>
@@ -243,6 +265,7 @@ function EditUni() {
                   <Form.Control
                     type="text"
                     defaultValue="https://www.facebook.com/PUPsrcOfficial/"
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -259,6 +282,7 @@ function EditUni() {
                     defaultValue={
                       "Form 138\nGood Moral Certificate\nBirth Certificate"
                     }
+                    size="sm"
                   />
                 </Col>
               </Row>
@@ -277,6 +301,7 @@ function EditUni() {
                     label="Yes"
                     name="scholarship"
                     value="true"
+                    size="sm"
                   />
                   <Form.Check
                     inline
@@ -284,6 +309,7 @@ function EditUni() {
                     label="No"
                     name="scholarship"
                     value="false"
+                    size="sm"
                   />{" "}
                 </Col>
               </Row>
@@ -303,6 +329,7 @@ function EditUni() {
                       type="checkbox"
                       label={program.name}
                       value="1"
+                      size="sm"
                     />
                   ))}
                 </Col>

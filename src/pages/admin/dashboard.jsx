@@ -20,41 +20,67 @@ function DashboardPage() {
     ...programs.map((program) => program.recommendationCount),
   );
   return (
-    <Container className="py-4 px-5 d-flex gap-4 flex-column admin-pages">
-      <h5 className="d-flex justify-content-start admin-heading m-0">
-        Dashboard
-      </h5>
+    <Container className="py-4 px-5 d-flex gap-4 flex-column admin-pages bg-light">
+      <div className="d-flex flex-column gap-1">
+        <h5 className="d-flex justify-content-start admin-heading m-0">
+          Dashboard
+        </h5>
+        <p className="d-flex justify-content-start admin-subheading">
+          An overview of programs, universities, and student recommendation
+          activity
+        </p>
+      </div>
       <hr className="w-100 my-0 divider" />
       <Row>
         <Col>
-          <Card className="rounded-3" variant="primary" bg="primary">
-            <Card.Body className="d-flex flex-column gap-2">
-              <h6 className="text-light">Programs</h6>
-              <h4 className="text-light">{programs.length}</h4>
+          <Card
+            className="rounded-3 text-primary-emphasis p-3"
+            bg="primary-subtle"
+          >
+            <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
+              <i class="bi bi-clipboard-check fs-1"></i>
+              <div className="text-start">
+                <p className="fs-7">Results</p>
+                <h4 className="fw-bold m-0 text-black">{submissions.length}</h4>
+              </div>
             </Card.Body>
           </Card>
         </Col>
         <Col>
-          <Card className="rounded-3" variant="primary" bg="primary">
-            <Card.Body className="d-flex flex-column gap-2">
-              <h6 className="text-light">Universities</h6>
-              <h4 className="text-light">{universities.length}</h4>
+          <Card
+            className="rounded-3 text-primary-emphasis py-3"
+            bg="primary-subtle"
+          >
+            <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
+              <i class="bi bi-mortarboard fs-1"></i>
+              <div className="text-start">
+                <p className="fs-7">Programs</p>
+                <h4 className="fw-bold m-0 text-black">{programs.length}</h4>
+              </div>
             </Card.Body>
           </Card>
         </Col>
         <Col>
-          <Card className="rounded-3" variant="primary" bg="primary">
-            <Card.Body className="d-flex flex-column gap-2">
-              <h6 className="text-light">Total Submissions</h6>
-              <h4 className="text-light">{submissions.length}</h4>
+          <Card
+            className="rounded-3 text-primary-emphasis py-3"
+            bg="primary-subtle"
+          >
+            <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
+              <i class="bi bi-bank fs-1"></i>
+              <div className="text-start">
+                <p className="fs-7">Universities</p>
+                <h4 className="fw-bold m-0 text-black">
+                  {universities.length}
+                </h4>
+              </div>
             </Card.Body>
           </Card>
         </Col>
       </Row>
-      <Card>
-        <Card.Body className="d-flex flex-column gap-2">
+      <Card className="py-2 border border-secondary">
+        <Card.Body className="d-flex flex-column gap-4">
           <div>
-            <h5 className="text-start admin-heading">Program Submissions</h5>
+            <h5 className="text-start admin-heading">Recommendation Results</h5>
             <p className="text-start admin-subheading">
               The number of submissions for each program.
             </p>
@@ -66,12 +92,12 @@ function DashboardPage() {
               return (
                 <div key={program.id} className="d-flex flex-column gap-1">
                   <div className="d-flex justify-content-between">
-                    <span className="text-start">{program.name}</span>
-                    <span className="text-end">
-                      {program.recommendationCount} submissions
+                    <span className="text-start fs-7">{program.name}</span>
+                    <span className="text-end fs-7">
+                      {program.recommendationCount} records
                     </span>
                   </div>
-                  <ProgressBar now={percentage} variant="primary" />
+                  <ProgressBar now={percentage} variant="secondary" />
                 </div>
               );
             })}
@@ -93,7 +119,7 @@ function DashboardPage() {
             size="lg"
           >
             <Modal.Header closeButton>
-              <Modal.Title>All Programs</Modal.Title>
+              <Modal.Title className="fs-5">All Programs</Modal.Title>
             </Modal.Header>
             <Modal.Body>
               <div className="d-flex flex-column gap-2">
@@ -113,7 +139,7 @@ function DashboardPage() {
                             {program.recommendationCount} submissions
                           </span>
                         </div>
-                        <ProgressBar now={percentage} variant="primary" />
+                        <ProgressBar now={percentage} variant="secondary" />
                       </div>
                     );
                   })}

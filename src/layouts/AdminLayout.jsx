@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router-dom';
-import NavBar from '../components/admin/NavigationBar';
+import { Outlet } from "react-router-dom";
+import NavBar from "../components/admin/NavigationBar";
 
 function AdminLayout() {
   return (

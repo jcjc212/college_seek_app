@@ -29,7 +29,7 @@ function NavBar() {
               className="text-white text-start d-flex gap-2"
             >
               <i class="bi bi-clipboard-check"></i>
-              Submissions
+              Results
             </Nav.Link>
             <Nav.Link
               href="/Admin/programs"

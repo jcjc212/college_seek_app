@@ -26,18 +26,18 @@ function LogIn() {
   return (
     <Container
       fluid
-      className="d-flex justify-content-center align-items-center min-vh-100 bg-primary admin-pages"
+      className="d-flex justify-content-center align-items-center min-vh-100 bg-primary bg-gradient admin-pages"
     >
       {!forgotPassword && (
-        <Card style={{ width: "400px" }}>
+        <Card style={{ width: "400px" }} className="p-2">
           <Card.Body className="text-start">
-            <div className="d-flex flex-column align-items-center mb-3">
+            <div className="d-flex flex-column align-items-center mb-2 mt-2">
               <img
                 src={seek_app_logo}
                 alt="SEEK-APP Logo"
                 style={{ width: "150px" }}
               />
-              <h4>Login</h4>
+              <h5 className="fw-bold">Login</h5>
             </div>
 
             <Form onSubmit={handleLogIn}>
@@ -77,7 +77,7 @@ function LogIn() {
               <Button
                 variant="primary"
                 type="submit"
-                className="w-100 text-light"
+                className="w-100 text-light rounded-pill"
               >
                 Log in
               </Button>

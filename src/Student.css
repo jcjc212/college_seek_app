@@ -1,11 +1,11 @@
-:root{
+:root {
   --color-brand-lighter: #fdf6e3;
-  --color-brand-light: #a5fc94; ;
+  --color-brand-light: #a5fc94;
   --color-brand-mid: #f8da45;
   --color-brand-dark: #6d8517;
   --color-brand-darker: #3f5b0b;
   --color-black: #000000;
-  --color-white: #FFFFFF;
+  --color-white: #ffffff;
   --color-maroon: #651334;
 
   --bs-primary: var(--color-brand-lighter);
@@ -20,12 +20,11 @@
   --bs-secondary-bg-subtle: var(--color-brand-darker);
   --bs-secondary-border-subtle: var(--color-brand-dark);
 
-  --bs-body-font-family: 'Archivo', sans-serif;
+  --bs-body-font-family: "Archivo", sans-serif;
 }
-    
 
 .student-layout {
-  background-image: url('assets/bg-grass.jpeg');
+  background-image: url("assets/bg-grass.jpeg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -34,7 +33,7 @@
 }
 
 .btn-brand {
-  --bs-btn-bg: var(--color-brand-darker );
+  --bs-btn-bg: var(--color-brand-darker);
   --bs-btn-border-color: var(--color-brand-darker);
   --bs-btn-color: var(--color-brand-dark);
   --bs-btn-hover-bg: var(--color-brand-dark);
@@ -60,7 +59,7 @@
 
 .btn-transparent {
   --bs-btn-border-color: var(--color-brand-darker);
-  --bs-btn-color: var(--color-brand-dark);
+  --bs-btn-color: var(--color-brand-darker);
   --bs-btn-hover-bg: var(--color-brand-darker);
   --bs-btn-hover-border-color: var(--color-brand-dark);
   --bs-btn-hover-color: var(--color-white);
@@ -78,19 +77,18 @@
   --bs-btn-active-color: var(--color-white);
 }
 
-
 input::placeholder {
   color: var(--color-brand-mid);
   opacity: 1;
 }
 
 .bg-card-gradient {
-  background: linear-gradient(90deg,
+  background: linear-gradient(
+    90deg,
     var(--color-brand-dark) 30%,
     var(--color-brand-darker) 80%
   );
 }
-
 
 .search-icon {
   color: var(--color-brand-dark);
@@ -111,7 +109,7 @@ input::placeholder {
   box-shadow: 0 4px 12px rgba(101, 19, 52, 0.15);
 }
 
-.scroll{
+.scroll {
   max-height: 925px;
   overflow-y: auto;
 }
@@ -121,10 +119,18 @@ li {
 }
 
 li:last-child {
-   margin-bottom: 0;
+  margin-bottom: 0;
 }
 
-.form-control.custom-placeholder::placeholder{
+.form-control.custom-placeholder::placeholder {
   color: var(--color-brand-darker);
   opacity: 1;
+}
+
+.min-h-0 {
+  min-height: 0;
+}
+
+.h-90 {
+  height: 90%;
 }

@@ -4,15 +4,35 @@ import { Form, Col, Row, Button, Collapse } from "react-bootstrap";
 import { universities } from "../../mockData.jsx";
 import { useState } from "react";
 
-function UniversityResult({ program }) {
+function UniversityResult({
+  program,
+  selectedLocation,
+  minTuition,
+  maxTuition,
+}) {
   const [openId, setOpenId] = useState(null);
 
-  const universityList = program.universityIds.map((id) =>
-    universities.find((university) => university.id === id),
-  );
+  const universityList = program
+    ? program.universityIds
+        .map((id) => universities.find((university) => university.id === id))
+        .filter((university) => {
+          const matchesLocation =
+            selectedLocation.length > 0
+              ? selectedLocation.includes(university.city)
+              : true;
+          const matchesTuition =
+            (minTuition !== ""
+              ? university.minTuition >= Number(minTuition)
+              : true) &&
+            (maxTuition !== ""
+              ? university.maxTuition <= Number(maxTuition)
+              : true);
 
+          return matchesLocation && matchesTuition;
+        })
+    : [];
   return (
-    <div className="border border-secondary-subtle p-3 bg-white rounded">
+    <div className="border border-secondary-subtle p-3 bg-white rounded overflow-auto scroll h-100">
       {universityList.map((university, index) => (
         <div
           key={index}
@@ -22,19 +42,36 @@ function UniversityResult({ program }) {
             <Col>
               <p className="fw-bold fs-5">{university.name}</p>
             </Col>
-            <Col xs="auto">
-              <Button variant="brand" className="text-white">
+            <Col xs="auto" className="d-flex gap-1">
+              <Button
+                href={university.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outline-primary"
+                className="text-white rounded-pill fs-8 px-2 py-0 lh-1 d-flex align-items-center justify-content-center"
+              >
                 View Website
+              </Button>
+              <Button
+                className="fs-8 icon-btn rounded-circle d-flex align-items-center justify-content-center"
+                variant="secondary"
+                href={university.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="bi bi-facebook"></i>
               </Button>
             </Col>
           </Row>
 
-          <p>
+          <p className="fs-7">
             {university.address}, {university.barangay}, {university.city}
           </p>
-          <p>
-            Tuition Fee: {university.minTuition} - {university.maxTuition}
+          <p className="fs-7">
+            Tuition Fee: ₱{university.minTuition} - ₱{university.maxTuition}
           </p>
+          <p className="fs-7">Email: {university.email}</p>
+          <p className="fs-7">Phone: {university.phone}</p>
 
           <Button
             onClick={() =>
@@ -42,10 +79,10 @@ function UniversityResult({ program }) {
             }
             aria-controls={`admission-${university.id}`}
             aria-expanded={openId === university.id}
-            className="mt-2 w-100"
+            className="mt-2 w-100 fs-7"
             variant="transparent"
           >
-            View Admission {openId === university.id}
+            Admission Requirements {openId === university.id}
           </Button>
 
           <Collapse in={openId === university.id}>
@@ -65,7 +102,10 @@ function UniversityResult({ program }) {
                   </ul>
                 </li>
                 <li>
-                  Scholarships: {university.scholarshipAvailable ? "✓" : "X"}
+                  Scholarships:{" "}
+                  {university.scholarshipAvailable
+                    ? "Yes, the university offers scholarships"
+                    : "No, the univeristy doesn't offer any scholarships"}
                 </li>
               </ul>
             </div>

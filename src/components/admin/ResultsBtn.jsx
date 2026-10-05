@@ -8,7 +8,7 @@ function ResultsBtn() {
       as={Link}
       to={`/admin/results/${submissions.id}`}
       variant="outline-primary"
-      className="table-btn"
+      className="table-btn d-inline-flex align-items-center justify-content-center"
     >
       <i class="bi bi-eye-fill"></i>
     </Button>

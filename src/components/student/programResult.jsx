@@ -1,6 +1,7 @@
 import React from "react";
 import "../../Student.css";
 import { programs, submissions } from "../../mockData.jsx";
+import { Badge } from "react-bootstrap";
 
 function ProgramResult({ onSelectProgram }) {
   const submission = submissions[0];
@@ -20,14 +21,16 @@ function ProgramResult({ onSelectProgram }) {
           <div>
             <h5>{program.name}</h5>
           </div>
-          <div className="d-flex flex-wrap gap-1">
+          <span className="fs-8 text-secondary fw-bold">Possible Careers</span>
+          <div className="d-flex flex-wrap gap-1 mt-1">
             {program.careers.map((career) => (
-              <span
+              <Badge
                 key={career}
-                className="border border-primary-subtle rounded p-2 text-dark bg-primary-subtle"
+                className="rounded fw-normal text-primary rounded-pill"
+                bg="primary-subtle"
               >
                 {career}
-              </span>
+              </Badge>
             ))}
           </div>
         </div>

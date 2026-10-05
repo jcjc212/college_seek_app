@@ -5,19 +5,22 @@ import EmailAddress from "../../components/common/EmailAddress";
 import { SendButton } from "../../components/common/seekappButton";
 import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
-import Filter from "../../components/common/Filter";
+import UniversityFilter from "../../components/common/UniversityFilter";
 import { RetakeButton } from "../../components/common/seekappButton";
 
 function ResultPage() {
   const navigate = useNavigate();
   const [selectedProgram, setSelectedProgram] = useState(null);
+  const [selectedLocation, setSelectedLocation] = useState([]);
+  const [minTuition, setMinTuition] = useState("");
+  const [maxTuition, setMaxTuition] = useState("");
 
   const retakeAssessment = () => {
     navigate("/seek-my-college");
   };
 
   return (
-    <Container>
+    <Container className="vh-100">
       <Row className="d-flex justify-content-center align-items-stretch py-3 px-5">
         <Col className="bg-secondary-subtle text-white border border-primary-subtle m-3 rounded h-100 text-start">
           <div className="p-3">
@@ -50,22 +53,36 @@ function ResultPage() {
         </Col>
       </Row>
 
-      <Row className="d-flex justify-content-center align-items-stretch p-5 text-start vh-100">
+      <Row className="d-flex justify-content-center align-items-stretch p-5 text-start h-90">
         <Col className="h-100">
           <div className="mb-3">
             <h3>Programs</h3>
           </div>
-          <div className="h-100 overflow-scroll">
+          <div className="h-100 overflow-scroll px-1">
             <ProgramResult onSelectProgram={setSelectedProgram} />
           </div>
         </Col>
-        <Col md={7} className="h-100">
+        <Col md={8} className="h-100">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h3>Universities</h3>
-            <Filter />
+            <UniversityFilter
+              selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
+              minTuition={minTuition}
+              setMinTuition={setMinTuition}
+              maxTuition={maxTuition}
+              setMaxTuition={setMaxTuition}
+            />
           </div>
           <div className="border m-2 h-100 overflow-auto scroll">
-            {selectedProgram && <UniversityResult program={selectedProgram} />}
+            {selectedProgram && (
+              <UniversityResult
+                program={selectedProgram}
+                selectedLocation={selectedLocation}
+                minTuition={minTuition}
+                maxTuition={maxTuition}
+              />
+            )}
           </div>
         </Col>
       </Row>

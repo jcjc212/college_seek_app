@@ -15,7 +15,7 @@ function ProgTable({ programs }) {
               Universities Offering
             </th>
             <th className="bg-primary-subtle text-start admin-heading">
-              No. of Times Recommended
+              Times Recommended
             </th>
             <th className="bg-primary-subtle text-center admin-heading">
               Actions

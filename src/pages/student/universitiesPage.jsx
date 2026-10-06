@@ -1,14 +1,18 @@
 import React from 'react';
 import '../../Student.css';
-import { Row, Col, Button, Container, InputGroup, Form, Dropdown} from 'react-bootstrap'
-import Filter from '../../components/common/Filter';
+import { Row, Col, Container} from 'react-bootstrap'
+import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from '../../components/student/universitiesList';
-import { useState } from "react";
+import { useState, useRef } from "react";
 import SearchBar from '../../components/common/SearchBar';
 import { universities } from '../../mockData.jsx'
 
 function StudUniv(){
     const [search, setSearch] = useState("");
+    const [selectedLocation, setSelectedLocation] = useState([]);
+    const [minTuition, setMinTuition] = useState("");
+    const [maxTuition, setMaxTuition] = useState("");
+
     
     const filteredUniversities = universities.filter((university) => {
         const matchesSearch = university.name
@@ -19,9 +23,10 @@ function StudUniv(){
         return matchesSearch;
     });
 
+   
 
     return(
-       <Container>
+       <Container className = "vh-100">
             <div className = "bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
                 <div className = "d-flex justify-start">
                     <Row>
@@ -50,8 +55,13 @@ function StudUniv(){
                     search={search}
                     setSearch={setSearch}
                     placeholder="Search University"/>
-                <Filter 
-                />
+                <UniversityFilter
+                    selectedLocation={selectedLocation}
+                    setSelectedLocation={setSelectedLocation}
+                    minTuition={minTuition}
+                    setMinTuition={setMinTuition}
+                    maxTuition={maxTuition}
+                    setMaxTuition={setMaxTuition} />
             </div>
 
             <UniversitiesList universities={filteredUniversities}/>

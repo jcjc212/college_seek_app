@@ -19,7 +19,7 @@ function StudProgram(){
             return matchesSearch;
         });
     return(
-       <Container>
+       <Container className = "vh-100">
             <div className = "bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
                 <Row>
                     <Col xs={"auto"}>

@@ -58,7 +58,7 @@
 }
 
 .btn-transparent {
-  --bs-btn-border-color: var(--color-brand-darker);
+  --bs-btn-border-color: var(--color-brand-dark);
   --bs-btn-color: var(--color-brand-darker);
   --bs-btn-hover-bg: var(--color-brand-darker);
   --bs-btn-hover-border-color: var(--color-brand-dark);
@@ -77,6 +77,12 @@
   --bs-btn-active-color: var(--color-white);
 }
 
+.btn-icon-transparent {
+  --bs-btn-border-color: var(--color-brand-dark);
+  --bs-btn-color: var(--color-brand-darker);
+  --bs-btn-hover-border-color: var(--color-brand-darker);
+  --bs-btn-hover-color: var(--color-brand-darker);
+}
 input::placeholder {
   color: var(--color-brand-mid);
   opacity: 1;

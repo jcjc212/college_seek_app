@@ -44,22 +44,24 @@ function UniversityResult({
             </Col>
             <Col xs="auto" className="d-flex gap-1">
               <Button
-                href={university.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outline-primary"
-                className="text-white rounded-pill fs-8 px-2 py-0 lh-1 d-flex align-items-center justify-content-center"
-              >
-                View Website
-              </Button>
-              <Button
-                className="fs-8 icon-btn rounded-circle d-flex align-items-center justify-content-center"
-                variant="secondary"
+                className="fs-4 icon-btn border-0 d-inline-flex align-items-center justify-content-center"
+                variant="icon-transparent"
                 href={university.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <i class="bi bi-facebook"></i>
+              </Button>
+
+              <Button
+                href={university.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="primary"
+                size="sm"
+                className="text-white rounded-pill fs-8 px-2 py-0 lh-1 d-flex align-items-center justify-content-center"
+              >
+                View Website
               </Button>
             </Col>
           </Row>
@@ -70,8 +72,12 @@ function UniversityResult({
           <p className="fs-7">
             Tuition Fee: ₱{university.minTuition} - ₱{university.maxTuition}
           </p>
-          <p className="fs-7">Email: {university.email}</p>
-          <p className="fs-7">Phone: {university.phone}</p>
+          {university.email && (
+            <p className="fs-7">Email: {university.email}</p>
+          )}
+          {university.phone && (
+            <p className="fs-7">Phone: {university.phone}</p>
+          )}
 
           <Button
             onClick={() =>
@@ -82,7 +88,7 @@ function UniversityResult({
             className="mt-2 w-100 fs-7"
             variant="transparent"
           >
-            Admission Requirements {openId === university.id}
+            View Admission {openId === university.id}
           </Button>
 
           <Collapse in={openId === university.id}>

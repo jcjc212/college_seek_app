@@ -7,6 +7,7 @@ import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { RetakeButton } from "../../components/common/seekappButton";
+import RiasecResults from "../../components/common/RiasecResults";
 
 function ResultPage() {
   const navigate = useNavigate();
@@ -52,14 +53,17 @@ function ResultPage() {
           </div>
         </Col>
       </Row>
-
+      <RiasecResults />
       <Row className="d-flex justify-content-center align-items-stretch p-5 text-start h-90">
         <Col className="h-100">
           <div className="mb-3">
             <h3>Programs</h3>
           </div>
           <div className="h-100 overflow-scroll px-1">
-            <ProgramResult onSelectProgram={setSelectedProgram} />
+            <ProgramResult
+              onSelectProgram={setSelectedProgram}
+              selectedProgram={selectedProgram}
+            />
           </div>
         </Col>
         <Col md={8} className="h-100">

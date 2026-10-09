@@ -30,12 +30,20 @@
   font-weight: 500;
 }
 
+.fs-6 {
+  font-size: 1rem !important;
+}
+
 .fs-7 {
   font-size: 0.875rem !important;
 }
 
 .fs-8 {
   font-size: 0.75rem !important;
+}
+
+.fs-9 {
+  font-size: 0.625rem !important;
 }
 .table {
   border-color: var(--color-brand-dark) !important;
@@ -94,7 +102,6 @@
 }
 
 .admin-title {
-  font-family: "Archivo", sans-serif !important;
   font-weight: 800 !important;
 }
 
@@ -115,13 +122,11 @@
   opacity: 0 !important;
 }
 .admin-heading {
-  font-family: "Archivo", sans-serif !important;
   font-weight: 600 !important;
   color: black !important;
 }
 
 .admin-subheading {
-  font-family: "Archivo", sans-serif !important;
   font-size: 15px !important;
   color: gray !important;
 }
@@ -175,7 +180,7 @@ td {
 }
 
 .admin-layout {
-  background-color: #f4f4ef !important;
+  background-color: rgb(251, 251, 251) !important;
 }
 
 .filter-menu {
@@ -197,4 +202,13 @@ td {
 .icon-btn {
   width: 2rem;
   height: 2rem;
+}
+
+.border-gray {
+  border-color: rgb(181, 180, 180) !important;
+}
+
+.holland {
+  height: 3rem;
+  width: 3rem;
 }

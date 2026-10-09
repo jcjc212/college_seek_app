@@ -2,7 +2,7 @@ import { Button, Modal, Form, Row, Col } from "react-bootstrap";
 import { useState } from "react";
 import { universities } from "../../mockData";
 
-function ViewProg() {
+function ViewProg({ program }) {
   const [show, setShow] = useState(false);
   const handleShow = () => setShow(true);
   const handleClose = () => setShow(false);
@@ -23,29 +23,25 @@ function ViewProg() {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="d-flex flex-column gap-2 px-5 py-3 fs-7">
-          <h6 className="fw-semibold">BS Information Technology</h6>
+          <h6 className="fw-semibold">{program.name}</h6>
           <div className="border border-primary-subtle p-2 rounded">
-            Times Recommended : 2
+            Times Recommended : {program.recommendationCount}
           </div>
           <div className="border border-primary-subtle p-2 rounded">
             <p className="admin-heading">Possible Careers</p>
             <ul>
-              <li>Accountant</li>
-              <li>Actuary</li>
-              <li>Business Consultant</li>
-              <li>Business Manager</li>
-              <li>Chief Executive Officer</li>
+              {program.careers.map((career) => (
+                <li>{career}</li>
+              ))}
             </ul>
           </div>
           <div className="border border-primary-subtle p-2 rounded">
             <p className="admin-heading">Universities that offer</p>
             <ul>
-              <li>Polytechnic University of the Philippines</li>
-              <li>University of Cabuyao</li>
-              <li>University of Perpetual Help</li>
-              <li>St. Vincent College of Cabuyao</li>
-              <li>Trimex Colleges</li>
-              <li>National University</li>
+              {program.universityIds.map((id) => {
+                const university = universities.find((u) => u.id === id);
+                return <li>{university.name}</li>;
+              })}
             </ul>
           </div>
         </Modal.Body>
@@ -59,7 +55,7 @@ function ViewProg() {
   );
 }
 
-function EditProg() {
+function EditProg({ program }) {
   const [show, setShow] = useState(false);
 
   const handleShow = () => setShow(true);
@@ -88,18 +84,9 @@ function EditProg() {
         </Modal.Header>
 
         <Modal.Body className="px-5 py-3 fs-7">
-          <Form.Group className="mb-3">
+          <Form.Group className="mb-2">
             <Row>
-              <Col>
-                <Form.Label>Program Name</Form.Label>
-              </Col>
-              <Col>
-                <Form.Control
-                  type="text"
-                  defaultValue="BSBA Marketing"
-                  size="sm"
-                />
-              </Col>
+              <h6 className="fw-semibold">{program.name}</h6>
             </Row>
           </Form.Group>
 
@@ -114,9 +101,7 @@ function EditProg() {
                   <Form.Control
                     as="textarea"
                     rows={5}
-                    defaultValue={
-                      "Accountant\nActuary\nBusiness Consultant\nBusiness Manager\nChief Executive Officer"
-                    }
+                    defaultValue={program.careers?.join("\n")}
                     size="sm"
                   />
                 </Col>
@@ -134,9 +119,13 @@ function EditProg() {
                 <Col>
                   {universities.map((university) => (
                     <Form.Check
+                      key={university.id}
                       type="checkbox"
                       label={university.name}
-                      value="1"
+                      value={university.id}
+                      defaultChecked={program.universityIds.includes(
+                        university.id,
+                      )}
                     ></Form.Check>
                   ))}
                 </Col>

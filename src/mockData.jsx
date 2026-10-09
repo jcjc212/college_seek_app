@@ -1,3 +1,12 @@
+export const riasecResults = [
+  { category: "R - Realistic", score: 70 },
+  { category: "I - Investigative", score: 68 },
+  { category: "A - Artistic", score: 63 },
+  { category: "S - Social", score: 45 },
+  { category: "E - Enterprising", score: 36 },
+  { category: "C - Conventional", score: 29 },
+];
+
 // PROGRAMS
 
 export const programs = [

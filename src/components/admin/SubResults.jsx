@@ -8,6 +8,7 @@ import { SendButton } from "../common/seekappButton";
 import ProgramResult from "../student/programResult";
 import UniversityResult from "../student/universityResult";
 import UniversityFilter from "../common/UniversityFilter";
+import RiasecResults from "../common/RiasecResults";
 import { RetakeButton } from "../common/seekappButton";
 
 function SubResults() {
@@ -19,29 +20,36 @@ function SubResults() {
   return (
     <Container className="py-4 px-5 vh-100 overflow-scroll">
       <Row className="text-start text-primary">
-        <div className="d-flex gap-1 flex-column mb-3">
-          <h5 className="d-flex justify-content-start admin-heading m-0">
+        <div className="d-flex gap-2 mb-3 align-items-center">
+          <i class="bi bi-arrow-left"></i>
+          <h6 className="d-flex justify-content-start admin-heading m-0">
             RS-0820-001
-          </h5>
-          <p className="d-flex justify-content-start admin-subheading">
-            Date Created: August 20, 2026
+          </h6>
+
+          <p className="d-flex justify-content-start admin-subheading ml-2">
+            August 20, 2026
           </p>
         </div>
         <hr className="w-100 my-0 divider" />
       </Row>
 
+      <RiasecResults />
+
       <Row className="d-flex justify-content-center align-items-stretch py-5 pt-3 text-start h-90">
         <Col className="h-100">
           <div className="mb-3">
-            <h3>Programs</h3>
+            <h4 className="fw-semibold text-primary">Programs</h4>
           </div>
           <div className="h-100 overflow-auto scroll px-1">
-            <ProgramResult onSelectProgram={setSelectedProgram} />
+            <ProgramResult
+              onSelectProgram={setSelectedProgram}
+              selectedProgram={selectedProgram}
+            />
           </div>
         </Col>
         <Col md={8} className="h-100">
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h3>Universities</h3>
+            <h4 className="fw-semibold text-primary">Universities</h4>
             <UniversityFilter
               selectedLocation={selectedLocation}
               setSelectedLocation={setSelectedLocation}
@@ -51,7 +59,7 @@ function SubResults() {
               setMaxTuition={setMaxTuition}
             />
           </div>
-          <div className="border m-2 h-100 overflow-hidden">
+          <div className="m-2 h-100 overflow-hidden">
             {selectedProgram && (
               <UniversityResult
                 program={selectedProgram}

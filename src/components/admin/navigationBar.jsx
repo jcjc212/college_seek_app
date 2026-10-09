@@ -9,37 +9,37 @@ function NavBar() {
   const navigate = useNavigate();
 
   return (
-    <Container className="min-vh-100 side-bar p-0 bg-primary">
+    <Container className="min-vh-100 side-bar py-4 px-3 bg-primary">
       <div className="d-flex flex-column align-items-start gap-3 h-100">
-        <div className="d-flex flex-column gap-0 pt-3 ps-3">
-          <h5 className="text-start fw-semibold ls-1text-white">SEEK-APP</h5>
-          <h6 className="text-start fw-semibold ls-1 text-white">| Admin</h6>
+        <div className="d-flex justify-content-between align-items-center w-100">
+          <h6 className=" m-0 fw-bold text-white">SEEK-APP</h6>
+          <i class="bi bi-list fs-5"></i>
         </div>
         <Nav className="d-flex flex-column justify-content-between align-items-start p-0 h-100 w-100">
-          <div className="w-100">
+          <div className="w-100 d-flex flex-column gap-3">
             <Nav.Link
-              href="/Admin/dashboard"
+              href="/admin/dashboard"
               className="text-white text-start d-flex gap-2"
             >
               <i class="bi bi-house"></i>
               Dashboard
             </Nav.Link>
             <Nav.Link
-              href="/Admin/submissions"
+              href="/admin/submissions"
               className="text-white text-start d-flex gap-2"
             >
               <i class="bi bi-clipboard-check"></i>
               Results
             </Nav.Link>
             <Nav.Link
-              href="/Admin/programs"
+              href="/admin/programs"
               className="text-white text-start d-flex gap-2"
             >
               <i class="bi bi-mortarboard"></i>
               Programs
             </Nav.Link>
             <Nav.Link
-              href="/Admin/universities"
+              href="/admin/universities"
               className="text-white text-start d-flex gap-2"
             >
               <i class="bi bi-bank"></i>
@@ -48,7 +48,7 @@ function NavBar() {
           </div>
           <div className="d-flex flex-column">
             <Nav.Link
-              href="/Admin/profile"
+              href="/asdmin/profile"
               className="text-white text-start d-flex gap-2"
             >
               <i class="bi bi-person-circle"></i>
@@ -68,7 +68,7 @@ function NavBar() {
           handleClose={() => setShowLogout(false)}
           handleLogout={() => {
             setShowLogout(false);
-            navigate("/Admin/logIn");
+            navigate("/admin/logIn");
           }}
         />
       </div>

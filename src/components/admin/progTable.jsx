@@ -1,7 +1,8 @@
 import { Table, Button } from "react-bootstrap";
-import { programs } from "../../mockData";
+
 import { ViewProg, EditProg } from "./ProgBtn";
 import "../../Admin.css";
+
 function ProgTable({ programs }) {
   return (
     <div className="rounded overflow-hidden border border-primary-subtle mt-4">
@@ -29,7 +30,7 @@ function ProgTable({ programs }) {
               <td className="text-start">{program.universityIds.length}</td>
               <td className="text-start ps-4">{program.recommendationCount}</td>
               <td className="text-center">
-                {<ViewProg />} {<EditProg />}
+                <ViewProg program={program} /> <EditProg program={program} />
               </td>
             </tr>
           ))}

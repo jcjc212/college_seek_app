@@ -1,10 +1,14 @@
 import { Row, Col, Button, Container, Form} from 'react-bootstrap'
+import { useRef } from "react";
 import { useNavigate } from 'react-router-dom';
 import WhatPage from '../../components/student/whatPage';
 import HowPage from '../../components/student/howPage';
 
 function LandingPage(){
     const navigate = useNavigate();
+    const seekRef = useRef(null);
+    const whatRef = useRef(null);
+    const howRef = useRef(null);
 
     const handleClick = () => {
         navigate('/seek-my-college'); 
@@ -14,14 +18,26 @@ function LandingPage(){
         navigate('/results');
     }
 
+    const ScrollSeek = () => {
+        seekRef.current.scrollIntoView({ behavior: "smooth", block : "start" });
+    };
+
+    const ScrollWhat = () => {
+        whatRef.current.scrollIntoView({ behavior: "smooth", block : "start" });
+    };
+
+    const ScrollHow = () => {
+        howRef.current.scrollIntoView({ behavior: "smooth", block : "start" });
+    };
+
 return(
-    <Container>
+    <Container className = "vh-100" ref = {seekRef} >
         <div className = "mt-5 text-center">
             <h1 className = "fw-bold text-primary-emphasis display-3">Seek Your College</h1>
             <p className = "fst-italic text-primary-emphasis mt-3 fs-6">find the right program and university for you in Laguna</p>
         </div>
         <div>
-            <Row className = "d-flex justify-content-center align-items-stretch m-4 p-5">
+            <Row className = "d-flex justify-content-center align-items-stretch m-1 p-5">
                 <Col className = "bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded h-100">
                     <div>
                         <Row>
@@ -86,7 +102,7 @@ return(
                                     </div>
                                 </Row>
                                 <Row>
-                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? Enter your Result ID <br></br>to view result  </p>
+                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? <br></br> Enter your Result ID  <br></br>to view result  </p>
                                 </Row>
                             </Col>
                         </Row>
@@ -118,15 +134,18 @@ return(
             </Row>
         </div>
         
-        <div className = "mt-1 text-center">
-            <Button variant = "brand" className=" text-decoration-underline p-4 text-white">
+        <div className = "text-center">
+            <Button 
+                variant = "brand" 
+                className=" text-decoration-underline p-4 text-white"
+                onClick={ScrollWhat}>
                 WHAT IS SEEK-APP?
             </Button>
         </div>
 
         
-        <WhatPage/>
-        <HowPage/>
+        <WhatPage targetRef={whatRef} onHowClick={ScrollHow}/>
+        <HowPage targetRef={howRef} onSeekClick={ScrollSeek} />
     </Container>
     );
 }

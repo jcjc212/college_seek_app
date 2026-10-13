@@ -1,6 +1,6 @@
 :root {
   --color-brand-lighter: #fdf6e3;
-  --color-brand-light: #a5fc94;
+  --color-brand-light: #a8e980;
   --color-brand-mid: #f8da45;
   --color-brand-dark: #6d8517;
   --color-brand-darker: #3f5b0b;
@@ -35,7 +35,7 @@
 .btn-brand {
   --bs-btn-bg: var(--color-brand-darker);
   --bs-btn-border-color: var(--color-brand-darker);
-  --bs-btn-color: var(--color-brand-dark);
+  --bs-btn-color: var(--color-white);
   --bs-btn-hover-bg: var(--color-brand-dark);
   --bs-btn-hover-border-color: var(--color-brand-dark);
   --bs-btn-hover-color: var(--color-white);
@@ -54,7 +54,6 @@
   --bs-btn-active-bg: var(--color-brand-darker);
   --bs-btn-active-border-color: var(--color-brand-dark);
   --bs-btn-active-color: var(--color-white);
-  --bs-btn-active-text-color: var(--color-white);
 }
 
 .btn-transparent {
@@ -65,14 +64,21 @@
   --bs-btn-hover-color: var(--color-white);
 }
 
-.btn-transparent:disabled {
-  --bs-btn-disabled-bg: var(--color-brand-darker);
-  --bs-btn-disabled-border-color: var(--color-brand-darker);
-  --bs-btn-disabled-color: var(--color-white);
-  --bs-btn-disabled-opacity: 0.65;
+
+.btn-transparent:active, 
+.btn-transparent.active{
+  --bs-btn-active-border-color: var(--color-brand-darker);
+  --bs-btn-active-color: var(--color-white);
 }
 
-.btn-transparent:active {
+.btn-grade {
+  --bs-btn-bg: var(--color-white);
+  --bs-btn-border-color: var(--color-brand-dark);
+  --bs-btn-color: var(--color-brand-darker);
+  --bs-btn-hover-bg: var(--color-brand-lighter);
+  --bs-btn-hover-border-color: var(--color-brand-light);
+  --bs-btn-hover-color: var(--color-brand-darker);
+  --bs-btn-active-bg: var(--color-brand-darker);
   --bs-btn-active-border-color: var(--color-brand-darker);
   --bs-btn-active-color: var(--color-white);
 }

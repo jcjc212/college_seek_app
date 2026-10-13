@@ -8,14 +8,7 @@ import {NextButton, BackButton} from '../../common/seekappButton';
 function SocialForm({ onNext, onBack, isFirstStep, isLastStep }){
 return(
     <Container>
-            <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
-                <div>
-                    <h3 className="text-primary-emphasis">Social</h3>
-                </div>
-                <div>
-                    <p className = "fst-italic"> Social careers involve helping, nurturing, and teaching other people. These careers often require assisting or providing service to others</p>
-                </div>
-                
+            <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">  
                 <div className = "mt-3">
                     <div className = "border border-primary-subtle rounded p-3">
                         <h5 className = "text-primary-emphasis fw-bold">Help people with personal or emotional problems</h5>

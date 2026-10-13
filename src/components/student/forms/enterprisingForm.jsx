@@ -10,13 +10,6 @@ function EnterprisingForm({ onNext, onBack, isFirstStep, isLastStep }){
 return(
     <Container>
             <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
-                <div>
-                    <h3 className="text-primary-emphasis">Enterprising</h3>
-                </div>
-                <div>
-                    <p className = "fst-italic">Enterprising careers involve selling, managing, and social influence typically in a business context. Enterprising activities often require supervising people, leading projects, and making decisions. </p>
-                </div>
-                
                 <div className = "mt-3">
                     <div className = "border border-primary-subtle rounded p-3">
                         <h5 className = "text-primary-emphasis fw-bold">Manage a department within a large company</h5>

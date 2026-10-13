@@ -1567,124 +1567,310 @@ export const strand = [
   "Science, Technology, Engineering, and Mathematics (STEM)",
   "Accountancy, Business, and Management (ABM)",
   "Humanities and Social Sciences (HUMSS)",
-  "General Academic Strand (GAS)",
   "Information and Communication Technology (ICT) Strand",
-  "Arts and Design Strand",
-  "Sports Strand",
-  "Agriculture, Fisheries, and Natural Resources (AFNR) Strand",
   "Home Economics Strand",
   "Industrial Arts Strand",
 ];
 
 export const subjectByStrand = {
   "Science, Technology, Engineering, and Mathematics (STEM)": {
-    coreSubjects: [
-      "Mathematics",
-      "Science",
-      "English",
-      "Filipino",
-      "Social Studies",
+    coreSubjects11: [
+      "Oral Communication in Context",
+      "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+      "21st Century Literature from the Philippines and the World",
+      "General Mathematics",
+      "Earth Science",
+      "Physical Education and Health 1",
+      "Reading and Writing Skills",
+      "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+      "Understanding Culture, Society and Politics",
+      "Statistics and Probability",
+      "Disaster Readiness and Risk Reduction",
+      "Physical Education and Health 2"
     ],
-    appliedSubjects: [
-      "Physics",
-      "Chemistry",
-      "Biology",
-      "Calculus",
-      "Statistics",
+    appliedSubjects11: [
+      "Empowerment Technologies",
+      "Practical Research 1"
     ],
-    specializedSubjects: [
-      "Engineering Drawing",
-      "Research",
-      "Informatics",
-      "Robotics",
+    specializedSubjects11: [
+      "Pre-Calculus",
+      "Basic Calculus",
+      "Biology 1",
+      "Biology 2"
     ],
+
+    coreSubject12: [
+      "Introduction to the Philosophy of the Human Person",
+      "Personal Development",
+      "Media and Information Literacy",
+      "Contemporary Philippine Arts from the Regions",
+      "Physical Education 3",
+      "Physical Education 4"
+    ],
+    appliedSubject12: [
+      "Filipino sa Piling Larang",
+      "English for Academic and Professional Purposes",
+      "Practical Research 2",
+      "Entrepreneurship",
+      "Inquiries, Investigations, and Immersions"
+    ],
+    specializedSubject12: [
+      "Physics 1",
+      "Physics 2",
+      "Chemistry 1",
+      "Chemistry 2",
+      "Work Immersion"
+    ]
   },
 
   "Accountancy, Business, and Management (ABM)": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: [
-      "Accounting",
-      "Business Management",
-      "Economics",
-      "Marketing",
+    coreSubjects11: [
+      "Oral Communication in Context",
+      "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+      "21st Century Literature from the Philippines and the World",
+      "General Mathematics",
+      "Earth Science",
+      "Physical Education and Health 1",
+      "Reading and Writing Skills",
+      "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+      "Understanding Culture, Society and Politics",
+      "Statistics and Probability",
+      "Disaster Readiness and Risk Reduction",
+      "Physical Education and Health 2"
     ],
-    specializedSubjects: [
+    appliedSubjects11: [
+      "Empowerment Technologies",
+      "Practical Research 1"
+    ],
+    specializedSubjects11: [
+      "Organization and Management",
+      "Business Mathematics",
+      "Fundamentals of Accountancy, Business and Management 1",
+      "Principles of Marketing"
+    ],
+
+    coreSubject12: [
+      "Introduction to the Philosophy of the Human Person",
+      "Personal Development",
+      "Media and Information Literacy",
+      "Contemporary Philippine Arts from the Regions",
+      "Physical Education 3",
+      "Physical Education 4"
+    ],
+    appliedSubject12: [
+      "Filipino sa Piling Larang",
+      "English for Academic and Professional Purposes",
+      "Practical Research 2",
       "Entrepreneurship",
-      "Business Ethics",
-      "Financial Management",
+      "Inquiries, Investigations, and Immersions"
     ],
+    specializedSubject12: [
+      "Fundamentals of Accountancy, Business, and Management 2",
+      "Business Finance",
+      "Business Ethics and Social Responsibility",
+      "Applied Economics",
+      "Work Immersion"
+    ]
   },
 
   "Humanities and Social Sciences (HUMSS)": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: [
-      "Psychology",
-      "Sociology",
-      "Philosophy",
-      "Political Science",
+    coreSubjects11: [
+      "Oral Communication in Context",
+      "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+      "21st Century Literature from the Philippines and the World",
+      "General Mathematics",
+      "Earth Science",
+      "Physical Education and Health 1",
+      "Reading and Writing Skills",
+      "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+      "Understanding Culture, Society and Politics",
+      "Statistics and Probability",
+      "Disaster Readiness and Risk Reduction",
+      "Physical Education and Health 2"
     ],
-    specializedSubjects: [
-      "Creative Writing",
-      "Media and Information Literacy",
-      "Arts and Culture",
+    appliedSubjects11: [
+      "Empowerment Technologies",
+      "Practical Research 1"
     ],
-  },
+    specializedSubjects11: [
+      "Philippine Politics and Governance",
+      "Introduction to World Religions and Belief Systems",
+      "Discipline and Ideas in Social Sciences",
+      "Discipline and Ideas in the Applied Social Sciences"
+    ],
 
-  "General Academic Strand (GAS)": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Physical Education", "Health", "Values Education"],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
+    coreSubject12: [
+      "Introduction to the Philosophy of the Human Person",
+      "Personal Development",
+      "Media and Information Literacy",
+      "Contemporary Philippine Arts from the Regions",
+      "Physical Education 3",
+      "Physical Education 4"
+    ],
+    appliedSubject12: [
+      "Filipino sa Piling Larang",
+      "English for Academic and Professional Purposes",
+      "Practical Research 2",
+      "Entrepreneurship",
+      "Inquiries, Investigations, and Immersions"
+    ],
+    specializedSubject12: [
+      "Creative Writing",
+      "Community Engagement, Solidarity, and Citizenship",
+      "Creative Nonfiction",
+      "Trends, Networks, and Critical Thinking, in the 21st Century",
+      "Work Immersion"
+    ]
   },
 
   "Information and Communication Technology (ICT) Strand": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: [
-      "Computer Science",
-      "Information Technology",
-      "Digital Media",
+    coreSubjects11: [
+      "Oral Communication in Context",
+      "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+      "21st Century Literature from the Philippines and the World",
+      "General Mathematics",
+      "Earth Science",
+      "Physical Education and Health 1",
+      "Reading and Writing Skills",
+      "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+      "Understanding Culture, Society and Politics",
+      "Statistics and Probability",
+      "Disaster Readiness and Risk Reduction",
+      "Physical Education and Health 2"
     ],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
-  },
-
-  "Arts and Design Strand": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Visual Arts", "Performing Arts", "Design", "Media Arts"],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
-  },
-
-  "Sports Strand": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: ["Physical Education", "Health", "Values Education"],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
-  },
-  "Agriculture, Fisheries, and Natural Resources (AFNR) Strand": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: [
-      "Agriculture",
-      "Fisheries",
-      "Natural Resources Management",
+    appliedSubjects11: [
+      "Empowerment Technologies",
+      "Practical Research 1"
     ],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
+    specializedSubjects11: [
+      "Computer System Servicing 1 (NC II)",
+      "Computer System Servicing 2 (NC II)",
+      "Computer System Servicing 3 (NC II)",
+      "Computer System Servicing 4 (NC II)"
+    ],
+
+    coreSubject12: [
+      "Introduction to the Philosophy of the Human Person",
+      "Personal Development",
+      "Media and Information Literacy",
+      "Contemporary Philippine Arts from the Regions",
+      "Physical Education 3",
+      "Physical Education 4"
+    ],
+    appliedSubject12: [
+      "Filipino sa Piling Larang",
+      "English for Academic and Professional Purposes",
+      "Practical Research 2",
+      "Entrepreneurship",
+      "Inquiries, Investigations, and Immersions"
+    ],
+    specializedSubject12: [
+      "Computer System Servicing 5 (NC II)",
+      "Computer System Servicing 6 (NC II)",
+      "Computer System Servicing 7 (NC II)",
+      "Computer System Servicing 8 (NC II)",
+      "Work Immersion"
+    ]
   },
 
   "Home Economics Strand": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: [
-      "Home Economics",
-      "Consumer Education",
-      "Family and Consumer Science",
+    coreSubjects11: [
+      "Oral Communication in Context",
+      "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+      "21st Century Literature from the Philippines and the World",
+      "General Mathematics",
+      "Earth Science",
+      "Physical Education and Health 1",
+      "Reading and Writing Skills",
+      "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+      "Understanding Culture, Society and Politics",
+      "Statistics and Probability",
+      "Disaster Readiness and Risk Reduction",
+      "Physical Education and Health 2"
     ],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
+    appliedSubjects11: [
+      "Empowerment Technologies",
+      "Practical Research 1"
+    ],
+    specializedSubjects11: [
+      "Food and Beverage Services 1 (NC II)",
+      "Food and Beverage Services 2 (NC II)",
+      "Bread and Pastry Production 1 (NC II)",
+      "Bread and Pastry Production 2 (NC II)",
+    ],
+
+    coreSubject12: [
+      "Introduction to the Philosophy of the Human Person",
+      "Personal Development",
+      "Media and Information Literacy",
+      "Contemporary Philippine Arts from the Regions",
+      "Physical Education 3",
+      "Physical Education 4"
+    ],
+    appliedSubject12: [
+      "Filipino sa Piling Larang",
+      "English for Academic and Professional Purposes",
+      "Practical Research 2",
+      "Entrepreneurship",
+      "Inquiries, Investigations, and Immersions"
+    ],
+    specializedSubject12: [
+      "Cookery 1 (NC II)",
+      "Cookery 2 (NC II)",
+      "Cookery 3 (NC II)",
+      "Cookery 4 (NC II)",
+      "Work Immersion"
+    ]
   },
 
   "Industrial Arts Strand": {
-    coreSubjects: ["Mathematics", "English", "Filipino", "Social Studies"],
-    appliedSubjects: [
-      "Home Economics",
-      "Consumer Education",
-      "Family and Consumer Science",
+    coreSubjects11: [
+      "Oral Communication in Context",
+      "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+      "21st Century Literature from the Philippines and the World",
+      "General Mathematics",
+      "Earth Science",
+      "Physical Education and Health 1",
+      "Reading and Writing Skills",
+      "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+      "Understanding Culture, Society and Politics",
+      "Statistics and Probability",
+      "Disaster Readiness and Risk Reduction",
+      "Physical Education and Health 2"
     ],
-    specializedSubjects: ["General Average", "Specialized Subjects"],
+    appliedSubjects11: [
+      "Empowerment Technologies",
+      "Practical Research 1"
+    ],
+    specializedSubjects11: [
+      "Electrical Installation and Maintenance 1 (NC II)",
+      "Electrical Installation and Maintenance 2 (NC II)",
+      "Electrical Installation and Maintenance 3 (NC II)",
+      "Electrical Installation and Maintenance 4 (NC II)"
+    ],
+
+    coreSubject12: [
+      "Introduction to the Philosophy of the Human Person",
+      "Personal Development",
+      "Media and Information Literacy",
+      "Contemporary Philippine Arts from the Regions",
+      "Physical Education 3",
+      "Physical Education 4"
+    ],
+    appliedSubject12: [
+      "Filipino sa Piling Larang",
+      "English for Academic and Professional Purposes",
+      "Practical Research 2",
+      "Entrepreneurship",
+      "Inquiries, Investigations, and Immersions"
+    ],
+    specializedSubject12: [
+      "Electrical Installation and Maintenance 5 (NC II)",
+      "Electrical Installation and Maintenance 6 (NC II)",
+      "Electrical Installation and Maintenance 7 (NC II)",
+      "Electrical Installation and Maintenance 8 (NC II)",
+      "Work Immersion"
+    ]
   },
 };
 

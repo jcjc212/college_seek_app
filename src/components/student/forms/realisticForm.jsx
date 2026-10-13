@@ -9,12 +9,6 @@ function RealisticForm({ onNext, onBack, isFirstStep, isLastStep }){
 return(
     <Container>
             <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
-                <div>
-                    <h3 className="text-primary-emphasis">Realistic</h3>
-                </div>
-                <div>
-                    <p className = "fst-italic">Realistic careers involve working with hands, tools, and machines. Realistic activities often deal with plants, animals, and real-world materials like wood, tools, and machinery. Many of the careers involve practical problems and solutions, and occasionally working outdoors. </p>
-                </div>
                 
                 <div className = "mt-3">
                     <div className = "border border-primary-subtle rounded p-3">

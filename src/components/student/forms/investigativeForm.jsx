@@ -9,12 +9,6 @@ function InvestigativeForm({ onNext, onBack, isFirstStep, isLastStep }){
 return(
     <Container>
             <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
-                <div>
-                    <h3 className="text-primary-emphasis">Investigative</h3>
-                </div>
-                <div>
-                    <p className = "fst-italic">Investigative careers involve working with ideas, and scientific and research pursuits. Investigative activities often require an extensive amount of thinking. These careers can involve searching for facts and figuring out problems mentally.</p>
-                </div>
                 
                 <div className = "mt-3">
                     <div className = "border border-primary-subtle rounded p-3">

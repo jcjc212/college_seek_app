@@ -1,17 +1,23 @@
 import React from "react";
 import "../../../Student.css";
-import { Container, Button } from "react-bootstrap";
+import { Container, Button, ToggleButton, ButtonGroup } from "react-bootstrap";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ViewResult, BackButton } from "../../common/seekappButton";
 import StrandForm from "../strandForm";
-import AppliedSub from "../appliedSub";
-import CoreSub from "../coreSub";
-import SpecializedSub from "../specializedSub";
+import { AppliedSub11, AppliedSub12 } from "../appliedSub";
+import { CoreSub11, CoreSub12 }from "../coreSub";
+import { SpecializedSub11, SpecializedSub12 } from "../specializedSub";
 
 function AcademicInformation({ onNext, onBack, isFirstStep, isLastStep }) {
   const navigate = useNavigate();
   const [selectedStrand, setSelectedStrand] = useState(null);
+  const [selectedGrade, setSelectedGrade] = useState(false);
+
+  const gradeOpt = [
+    { name: "Grade 11", value: '1' },
+    { name: "Grade 12", value: '2' }
+  ];
 
   const handleClick = () => {
     navigate("/results");
@@ -36,14 +42,40 @@ function AcademicInformation({ onNext, onBack, isFirstStep, isLastStep }) {
         </div>
         <div className="border border-primary-subtle p-3">
           <p>What grades did you get in each subject?</p>
+          
+          <div className="d-flex justify-content-center my-4">
+            <ButtonGroup className = "w-100">
+              {gradeOpt.map((grades, x) => (
+                <ToggleButton
+                key = {x}
+                id = {`grades-${x}`}
+                type = "radio"
+                variant= {x % 2 ? 'grade': 'grade'}
+                className="flex-fill"
+                name="grade"
+                value={grades.value}
+                checked={selectedGrade === grades.value}
+                onChange={(e) => setSelectedGrade(e.currentTarget.value)}
+              >
+                {grades.name}
+              </ToggleButton>
+              ))}
+            </ButtonGroup>
+          </div>
+          
+          <div className = {selectedGrade === '1' ? '' : 'd-none'}>
+            <CoreSub11 selectedStrand={selectedStrand} />
+            <AppliedSub11 selectedStrand={selectedStrand} />
+            <SpecializedSub11 selectedStrand={selectedStrand} />
+          </div> 
 
-          <CoreSub selectedStrand={selectedStrand} />
-
-          <AppliedSub selectedStrand={selectedStrand} />
-
-          <SpecializedSub selectedStrand={selectedStrand} />
+          <div className = {selectedGrade === '2' ? '' : 'd-none'}>
+            <CoreSub12 selectedStrand={selectedStrand} />
+            <AppliedSub12 selectedStrand={selectedStrand} />
+            <SpecializedSub12 selectedStrand={selectedStrand} />
+          </div>
         </div>
-
+        
         <div className="d-flex justify-content-end m-2">
           {!isFirstStep && <BackButton onBack={onBack} />}
           <ViewResult onNext={handleClick} />

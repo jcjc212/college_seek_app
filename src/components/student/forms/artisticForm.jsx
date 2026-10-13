@@ -9,13 +9,6 @@ function ArtisticForm({ onNext, onBack, isFirstStep, isLastStep }){
 return(
     <Container>
         <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
-            <div>
-                <h3 className="text-primary-emphasis">Artistic</h3>
-            </div>
-                
-            <div>
-                <p className = "fst-italic">Artistic careers involve self-expression and creativity and are typically associated with the performing, written, and visual arts. Artistic activities often require working with forms, designs and patterns, and the work can be done without following a clear set of rules</p>
-            </div>
                 
                 <div className = "mt-3">
                     <div className = "border border-primary-subtle rounded p-3">

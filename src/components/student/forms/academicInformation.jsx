@@ -25,7 +25,7 @@ function AcademicInformation({ onNext, onBack, isFirstStep, isLastStep }) {
 
   return (
     <Container>
-      <div className="bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start d-flex flex-column gap-3">
+      <div className="bg-white border border-primary-subtle mx-auto m-3 w-75 p-5 text-start d-flex flex-column gap-3">
         <div>
           <h3 className="text-primary-emphasis">Academic Information</h3>
         </div>

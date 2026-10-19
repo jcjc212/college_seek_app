@@ -38,7 +38,7 @@ return(
         </div>
         <div>
             <Row className = "d-flex justify-content-center align-items-stretch m-1 p-5">
-                <Col className = "bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded h-100">
+                <Col className = "bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded landing-card">
                     <div>
                         <Row>
                             <Col xs ={"auto"}>
@@ -77,7 +77,7 @@ return(
                     </div>
                 </Col>
                 
-                <Col className = "bg-white bg-opacity-50 border border-primary-subtle rounded m-3 p-5">
+                <Col className = "bg-white bg-opacity-50 border border-primary-subtle rounded m-3 p-5 landing-card">
                     <div>
                         <Row>
                             <Col xs={"auto"}>
@@ -102,7 +102,7 @@ return(
                                     </div>
                                 </Row>
                                 <Row>
-                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? <br></br> Enter your Result ID  <br></br>to view result  </p>
+                                    <p className = "text-primary-emphasis fs-6 text-start">Already took the asssessment? <br></br>Enter your Result ID to view result  </p>
                                 </Row>
                             </Col>
                         </Row>
@@ -110,7 +110,7 @@ return(
                         <br></br>
 
                         <form>
-                            <Row className="g-2 flex-nowrap">
+                            <Row className="g-2 flex-nowrap mt-2">
                                 <Col xs="auto" md={10}>
                                     <Form.Control
                                     type="text" 

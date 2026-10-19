@@ -7,6 +7,7 @@
   --color-black: #000000;
   --color-white: #ffffff;
   --color-maroon: #651334;
+  --color-lightgray:#d6d6d6;
 
   --bs-primary: var(--color-brand-lighter);
   --bs-primary-rgb: 209, 184, 52;
@@ -83,6 +84,10 @@
   --bs-btn-active-color: var(--color-white);
 }
 
+.btn-link {
+  --bs-btn-color: var(--color-brand-dark);
+  --bs-btn-hover-color: var(--color-brand-darker);
+}
 .btn-icon-transparent {
   --bs-btn-border-color: var(--color-brand-dark);
   --bs-btn-color: var(--color-brand-darker);
@@ -146,3 +151,63 @@ li:last-child {
 .h-90 {
   height: 90%;
 }
+
+.riasec-card {
+  min-height: 350px;
+}
+
+.landing-card {
+  min-height: 300px;
+}
+
+.progress-container{
+  overflow: hidden;
+}
+
+.progress-step {
+  position: relative; 
+}
+
+.progress-line {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background: var(--color-lightgray);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.progress-line-active {
+    height: 100%;
+    background-color: var(--color-brand-darker);
+    transition: width 0.3s ease;
+}
+
+.progress-line-active.stage-1 {
+    width: 0%;
+}
+
+.progress-line-active.stage-2 {
+    width: 50%;
+}
+
+.progress-line-active.stage-3 {
+    width: 100%;
+}
+
+.circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-lightgray);
+  position: relative;
+  z-index: 1;
+}
+
+.circle.active {
+    background: var(--color-brand-darker);
+    color: white;
+}
+

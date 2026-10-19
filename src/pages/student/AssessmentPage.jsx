@@ -1,5 +1,4 @@
 import React from 'react';
-import '../../Student.css';
 import { useState } from 'react';
 import PrivacyConsent from '../../components/student/forms/privacyConsent';
 import PersonalInterest from '../../components/student/forms/personalInterest';
@@ -11,30 +10,69 @@ import ArtisticForm from '../../components/student/forms/artisticForm';
 import SocialForm from '../../components/student/forms/socialForm';
 import EnterprisingForm from '../../components/student/forms/enterprisingForm';
 import ConventionalForm from '../../components/student/forms/conventionalForm';
+import AssessmentProgress from '../../components/student/assessmentProgress';
 
-const AssessmentFlow = [PrivacyConsent, PersonalInterest, RealisticForm, InvestigativeForm, ArtisticForm, SocialForm, EnterprisingForm, ConventionalForm, AcademicInstruction, AcademicInformation];
+const AssessmentStages = [
+    {
+        label: "Privacy Consent",
+        pages: [PrivacyConsent],
+    },
+    {
+        label: "Personal interest",
+        pages: [
+            PersonalInterest,
+            RealisticForm,
+            InvestigativeForm,
+            ArtisticForm,
+            SocialForm,
+            EnterprisingForm,
+            ConventionalForm
+        ],
+    },
+    {
+        label: "Academics",
+        pages: [
+            AcademicInstruction,
+            AcademicInformation
+        ],
+    }
+];
+
+const AssessmentFlow = AssessmentStages.flatMap((stage, stageIndex) =>
+    stage.pages.map((Page) => ({ Page, stageIndex }))
+);
 
 function AssessmentPage() {
     const [currentStep, setCurrentStep] = useState(0);
 
-    const handleNextButton = () => {
-        setCurrentStep((prev) => prev + 1);
+    const handleNext = () => {
+        if (currentStep < AssessmentFlow.length - 1) {
+            setCurrentStep(currentStep + 1);
+        }   
     };
 
-    const handleBackButton = () => {
-        setCurrentStep((prev) => prev - 1);
+    const handleBack = () => {
+        if (currentStep > 0) {
+            setCurrentStep(currentStep - 1);
+        }
     };
 
-    const CurrentContent = AssessmentFlow[currentStep];
+    
+    const { Page: CurrentContent, stageIndex } = AssessmentFlow[currentStep];
 
     return (
-        <CurrentContent
-            onNext={handleNextButton}
-            onBack={handleBackButton}
-            isFirstStep={currentStep === 0}
-            isLastStep={currentStep === AssessmentFlow.length - 1}
+        <>
+            <AssessmentProgress 
+                currentStage={stageIndex + 1} 
+                labels={AssessmentStages.map((stage) => stage.label)}
             />
-    
+            <CurrentContent
+                onNext={handleNext}
+                onBack={handleBack}
+                isFirstStep={currentStep === 0}
+                isLastStep={currentStep === AssessmentFlow.length - 1}
+                />
+        </>
     );
 }
 

@@ -1,14 +1,5 @@
 import React from "react";
-import "../../Student.css";
-import {
-  Row,
-  Col,
-  Button,
-  Container,
-  InputGroup,
-  Form,
-  Dropdown,
-} from "react-bootstrap";
+import { Row, Col, Container } from "react-bootstrap";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
 import { useState } from "react";

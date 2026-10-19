@@ -4,11 +4,11 @@ import { Row, Col, Container, Form } from 'react-bootstrap'
 import { useState } from 'react';
 import {NextButton, BackButton} from '../../common/seekappButton';
 
-function privacyConsent({ onNext, onBack, isFirstStep , isLastStep }){
+function PrivacyConsent({ onNext, onBack, isFirstStep , isLastStep }){
     const [consented, setConsented] = useState(false);
 return(
     <Container>
-        <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
+        <div className = "bg-white border border-primary-subtle mx-auto m-3 w-75 p-5 text-start">
             <div>
                 <h3 className="text-primary-emphasis">Privacy Consent</h3>
             </div>
@@ -45,4 +45,4 @@ return(
     )
 }
 
-export default privacyConsent;
+export default PrivacyConsent;

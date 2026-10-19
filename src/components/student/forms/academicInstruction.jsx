@@ -1,13 +1,12 @@
 import React from 'react';
 import '../../../Student.css';
-import { Row, Col, Container, Form } from 'react-bootstrap'
-import { useState } from 'react';
+import { Container } from 'react-bootstrap'
 import { NextButton, BackButton } from '../../common/seekappButton';
 
 function AcademicInstruction({ onNext, onBack, isFirstStep, isLastStep }){
 return(
     <Container>
-        <div className = "bg-white border border-primary-subtle mx-auto m-5 w-75 p-5 text-start">
+        <div className = "bg-white border border-primary-subtle mx-auto m-3 w-75 p-5 text-start">
             <div>
                 <h3 className="text-primary-emphasis">Academic Information</h3>
             </div>

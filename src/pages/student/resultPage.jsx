@@ -7,7 +7,7 @@ import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { RetakeButton } from "../../components/common/seekappButton";
-import RiasecResults from "../../components/common/RiasecResults";
+import RiasecPage from "../../components/common/RiasecPage";
 
 function ResultPage() {
   const navigate = useNavigate();
@@ -15,6 +15,7 @@ function ResultPage() {
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [minTuition, setMinTuition] = useState("");
   const [maxTuition, setMaxTuition] = useState("");
+  const [currentStep, setCurrentStep] = useState(0);
 
   const retakeAssessment = () => {
     navigate("/seek-my-college");
@@ -53,7 +54,9 @@ function ResultPage() {
           </div>
         </Col>
       </Row>
-      <RiasecResults />
+      
+      <RiasecPage />
+
       <Row className="d-flex justify-content-center align-items-stretch p-5 text-start h-90">
         <Col className="h-100">
           <div className="mb-3">

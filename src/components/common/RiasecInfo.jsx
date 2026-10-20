@@ -1,5 +1,6 @@
 import { Row, Col, Card, ProgressBar, ButtonGroup, Button } from "react-bootstrap";
 import { riasecResults } from "../../mockData";
+import { RealisticCard, InvestigativeCard, ArtisticCard, SocialCard, EnterprisingCard, ConventionalCard } from "./RiasecDef";
 
 export function HollandCode({ onNext, onBack, isFirstStep, isLastStep }) {
   return (
@@ -17,16 +18,9 @@ export function HollandCode({ onNext, onBack, isFirstStep, isLastStep }) {
           <div className="d-flex flex-column gap-4 align-items-center fw-bold text-primary">
             <p className="fs-6 fw-bold text-primary"> Your Holland Code </p>  
               <div className = "d-flex gap-2">
-                <Button 
-                  className="holland border bg-secondary rounded-3 d-inline-flex align-items-center justify-content-center">
-                  R
-                </Button>
-                <Button className="holland border bg-secondary rounded-3 d-inline-flex align-items-center justify-content-center">
-                  I
-                </Button>
-                <Button className="holland border bg-secondary rounded-3 d-inline-flex align-items-center justify-content-center">
-                  A
-                </Button>
+                <RealisticCard></RealisticCard>
+                <InvestigativeCard></InvestigativeCard>
+                <ArtisticCard></ArtisticCard>
               </div>
                 <span className="fs-8">Realistic + Investigative + Artistic</span>
             </div>

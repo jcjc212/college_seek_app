@@ -11,19 +11,26 @@ function ChangePassword({ changePassword, setChangePassword }) {
       alert("New password and confirm password do not match.");
       return;
     }
-    alert("Password changed successfully!");
     setChangePassword(false);
   };
 
   return (
     <>
-      <Form className="d-flex flex-column gap-3">
+      <Row>
+        <div className="d-flex flex-row justify-content-between align-items-center">
+          <span className="fs-6 fw-bold text-primary">Security</span>
+        </div>
+      </Row>
+
+      <hr className="my-2 divider-light" />
+      <Form className="d-flex flex-column gap-3 fs-7 text-start p-2 mb-2">
         <Row>
           <Col> Current Password </Col>
           <Col>
             <Form.Control
               type="password"
               value={currentPassword}
+              className="fs-7"
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
           </Col>
@@ -34,6 +41,7 @@ function ChangePassword({ changePassword, setChangePassword }) {
             <Form.Control
               type="password"
               value={newPassword}
+              className="fs-7"
               onChange={(e) => setNewPassword(e.target.value)}
             />
           </Col>
@@ -44,6 +52,7 @@ function ChangePassword({ changePassword, setChangePassword }) {
             <Form.Control
               type="password"
               value={confirmNewPassword}
+              className="fs-7"
               onChange={(e) => setConfirmNewPassword(e.target.value)}
             />
           </Col>

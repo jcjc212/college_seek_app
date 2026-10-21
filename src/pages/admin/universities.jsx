@@ -15,6 +15,10 @@ function AdminUniversitiesPage() {
   const [maxTuition, setMaxTuition] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showOpen, setShowOpen] = useState(false);
+  const [showClosed, setShowClosed] = useState(false);
+  const today = new Date();
+  const todayString = today.toISOString().split("T")[0];
 
   const filteredUniversities = universities.filter((university) => {
     const matchesSearch = university.name
@@ -30,7 +34,18 @@ function AdminUniversitiesPage() {
         : true) &&
       (maxTuition !== "" ? university.maxTuition <= Number(maxTuition) : true);
 
-    return matchesSearch && matchesLocation && matchesTuition;
+    const isOpen =
+      university.admissionStart <= todayString &&
+      university.admissionEnd >= todayString;
+
+    const matchesAdmission =
+      (!showOpen && !showClosed) ||
+      (showOpen && isOpen) ||
+      (showClosed && !isOpen);
+
+    return (
+      matchesSearch && matchesLocation && matchesTuition && matchesAdmission
+    );
   });
 
   const startIndex = (currentPage - 1) * entriesPerPage;
@@ -73,6 +88,10 @@ function AdminUniversitiesPage() {
           setMinTuition={setMinTuition}
           maxTuition={maxTuition}
           setMaxTuition={setMaxTuition}
+          showOpen={showOpen}
+          setShowOpen={setShowOpen}
+          showClosed={showClosed}
+          setShowClosed={setShowClosed}
         />
       </div>
 

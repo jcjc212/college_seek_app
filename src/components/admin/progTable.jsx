@@ -8,7 +8,7 @@ function ProgTable({ programs }) {
     <div className="rounded overflow-hidden border border-primary-subtle mt-4">
       <Table className="mb-0">
         <thead>
-          <tr>
+          <tr className="fs-7">
             <th className="bg-primary-subtle admin-heading text-start">
               Program Name
             </th>

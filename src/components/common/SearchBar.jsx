@@ -8,7 +8,7 @@ function SearchBar({ search, setSearch, placeholder }) {
   };
 
   return (
-    <div className="rounded border overflow-hidden bg-white py-1 px-2 d-flex gap-2 w-25 search-bar">
+    <div className="rounded border overflow-hidden bg-white py-0 px-1 d-flex gap-2 w-25 search-bar align-items-center">
       <i className="bi bi-search search-icon"></i>
       <Form.Control
         className="bg-white border-0 text-dark p-0"
@@ -16,6 +16,7 @@ function SearchBar({ search, setSearch, placeholder }) {
         value={search}
         onChange={handleInputChange}
         placeholder={placeholder}
+        size="sm"
       />
     </div>
   );

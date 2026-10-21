@@ -20,14 +20,22 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
   };
   return (
     <>
-      <h4 className="fs-5 text-start">Edit Profile</h4>
-      <Form className="d-flex flex-column gap-3">
+      <Row>
+        <div className="d-flex flex-row justify-content-between align-items-center">
+          <span className="fs-6 fw-bold text-primary">
+            Personal Information
+          </span>
+        </div>
+      </Row>
+      <hr className="my-2 divider-light" />
+      <Form className="d-flex flex-column gap-3 mb-3 text-start fs-7 p-2">
         <Row>
           <Col> Name </Col>
           <Col>
             <Form.Control
               type="text"
               value={name}
+              className="fs-7"
               onChange={(e) => setName(e.target.value)}
             />
           </Col>
@@ -38,6 +46,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
             <Form.Control
               type="email"
               value={email}
+              className="fs-7"
               onChange={(e) => setEmail(e.target.value)}
             />
           </Col>
@@ -48,6 +57,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
             <Form.Control
               type="text"
               value={role}
+              className="fs-7"
               onChange={(e) => setRole(e.target.value)}
             />
           </Col>

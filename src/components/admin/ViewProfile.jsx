@@ -1,32 +1,45 @@
 import { Button, Row, Col } from "react-bootstrap";
+import EditProfile from "./EditProfile";
+import { useState } from "react";
+import { profileInformation } from "../../mockData";
 
-function ViewProfile({adminProfile, setIsEditing}) {
-
-    return (
-        <>
-         <h4 className = "fs-5 text-start" >Profile Information</h4>
-         <div className="d-flex flex-column gap-4 text-start">
-            <Row>
-                <Col> Name </Col>
-                <Col> {adminProfile.fullName} </Col>
-            </Row>
-           
-            <Row>
-                <Col> Email Address </Col>
-                <Col> {adminProfile.email} </Col>
-            </Row>
-            <Row>
-                <Col> Role </Col>
-                <Col> {adminProfile.role} </Col>
-            </Row>
-         </div>
-         <div className = "d-flex justify-content-end">
-                <Button variant="primary" className = "w-auto text-light" size="sm" onClick={() => setIsEditing(true)}>
-                    Edit Profile
-                </Button>
+function ViewProfile({ adminProfile, setIsEditing }) {
+  return (
+    <>
+      <Row>
+        <div className="d-flex flex-row justify-content-between align-items-center">
+          <span className="fs-6 fw-bold text-primary">
+            Personal Information
+          </span>
+          <Button
+            variant="transparent"
+            onClick={() => setIsEditing(true)}
+            className="table-btn border-0"
+          >
+            <i className="bi bi-pencil-fill"></i>
+          </Button>
         </div>
-        </>
-    );
+      </Row>
+      <hr className="my-2 divider-light" />
+
+      <div className="d-flex flex-column gap-4 fs-7 text-start p-2">
+        <Row>
+          <Col> Name </Col>
+          <Col> {adminProfile.fullName} </Col>
+        </Row>
+
+        <Row>
+          <Col> Email Address </Col>
+          <Col> {adminProfile.email} </Col>
+        </Row>
+        <Row>
+          <Col> Role </Col>
+          <Col> {adminProfile.role} </Col>
+        </Row>
+      </div>
+      <div className="d-flex justify-content-end"></div>
+    </>
+  );
 }
 
 export default ViewProfile;

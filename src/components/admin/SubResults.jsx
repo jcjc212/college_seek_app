@@ -19,9 +19,18 @@ function SubResults() {
 
   return (
     <Container className="py-4 px-5 vh-100 overflow-scroll">
-      <Row className="text-start text-primary">
+      <Row className="text-start text-primary mb-4">
         <div className="d-flex gap-2 mb-3 align-items-center">
-          <i class="bi bi-arrow-left"></i>
+          <Button
+            onClick={() => window.history.back()}
+            variant="transparent"
+            className="me-2"
+            size="md"
+          >
+            {" "}
+            <i class="bi bi-arrow-left"></i>
+          </Button>
+
           <h6 className="d-flex justify-content-start admin-heading m-0">
             RS-0820-001
           </h6>
@@ -35,7 +44,7 @@ function SubResults() {
 
       <RiasecResults />
 
-      <Row className="d-flex justify-content-center align-items-stretch py-5 pt-3 text-start h-90">
+      <Row className="d-flex justify-content-center align-items-stretch py-5 px-5 pt-3 text-start h-90">
         <Col className="h-100">
           <div className="mb-3">
             <h4 className="fw-semibold text-primary">Programs</h4>

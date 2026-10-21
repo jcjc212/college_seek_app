@@ -26,9 +26,10 @@ function ProfilePage() {
         className="h-auto fit-content align-self-center"
         style={{ minWidth: "600px" }}
       >
-        <Card.Body className="p-5 d-flex flex-column gap-4">
+        <Card.Body className="p-3">
           {!isEditing ? (
             <ViewProfile
+              setAdminProfile={setAdminProfile}
               adminProfile={adminProfile}
               setIsEditing={setIsEditing}
             />
@@ -39,30 +40,42 @@ function ProfilePage() {
               setIsEditing={setIsEditing}
             />
           )}
+        </Card.Body>
+      </Card>
 
-          <h4 className="fs-5 text-start">Security</h4>
-
+      <Card
+        className="h-auto fit-content align-self-center"
+        style={{ minWidth: "600px" }}
+      >
+        <Card.Body className="p-3">
           {!changePassword ? (
-            <Row className="d-flex gap-2 text-start">
-              <Col>Password</Col>
-              <Col>{adminProfile.password}</Col>
-            </Row>
+            <>
+              <Row>
+                <div className="d-flex flex-row justify-content-between align-items-center">
+                  <span className="fs-6 fw-bold text-primary">Security</span>
+                  <Button
+                    variant="transparent"
+                    onClick={() => setChangePassword(true)}
+                    className="table-btn border-0"
+                  >
+                    <i className="bi bi-pencil-fill"></i>
+                  </Button>
+                </div>
+              </Row>
+
+              <hr className="my-2 divider-light" />
+
+              <Row className="d-flex gap-2 fs-7 p-2 text-start">
+                <Col>Password</Col>
+                <Col>{adminProfile.password}</Col>
+              </Row>
+            </>
           ) : (
             <ChangePassword
               changePassword={changePassword}
               setChangePassword={setChangePassword}
             />
           )}
-          <div className="d-flex justify-content-end">
-            <Button
-              variant="primary"
-              className="w-auto text-light"
-              size="sm"
-              onClick={() => setChangePassword(true)}
-            >
-              Change Password
-            </Button>
-          </div>
         </Card.Body>
       </Card>
     </Container>

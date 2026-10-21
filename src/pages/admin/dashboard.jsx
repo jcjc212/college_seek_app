@@ -34,7 +34,7 @@ function DashboardPage() {
       <Row>
         <Col>
           <Card
-            className="rounded-3 text-primary-emphasis p-3"
+            className="rounded-3 text-primary-emphasis p-3 border"
             bg="primary-subtle"
           >
             <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
@@ -48,7 +48,7 @@ function DashboardPage() {
         </Col>
         <Col>
           <Card
-            className="rounded-3 text-primary-emphasis py-3"
+            className="rounded-3 text-primary-emphasis py-3 border"
             bg="primary-subtle"
           >
             <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
@@ -62,7 +62,7 @@ function DashboardPage() {
         </Col>
         <Col>
           <Card
-            className="rounded-3 text-primary-emphasis py-3"
+            className="rounded-3 text-primary-emphasis py-3 border"
             bg="primary-subtle"
           >
             <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
@@ -77,7 +77,7 @@ function DashboardPage() {
           </Card>
         </Col>
       </Row>
-      <Card className="py-2 border border-secondary">
+      <Card className="py-2 border">
         <Card.Body className="d-flex flex-column gap-4">
           <div>
             <h5 className="text-start admin-heading">Recommendation Results</h5>
@@ -121,7 +121,7 @@ function DashboardPage() {
             <Modal.Header closeButton>
               <Modal.Title className="fs-5">All Programs</Modal.Title>
             </Modal.Header>
-            <Modal.Body>
+            <Modal.Body className="py-4 px-5">
               <div className="d-flex flex-column gap-2">
                 {[...programs]
                   .sort((a, b) => b.recommendationCount - a.recommendationCount)
@@ -136,7 +136,7 @@ function DashboardPage() {
                         <div className="d-flex justify-content-between">
                           <span className="text-start">{program.name}</span>
                           <span className="text-end">
-                            {program.recommendationCount} submissions
+                            {program.recommendationCount} recommendations
                           </span>
                         </div>
                         <ProgressBar now={percentage} variant="secondary" />

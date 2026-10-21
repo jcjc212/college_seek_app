@@ -1,11 +1,29 @@
 import { useState } from "react";
 import { programs } from "../../mockData";
-import { Button, Modal, Container, Row, Col, Form } from "react-bootstrap";
+import {
+  Button,
+  Modal,
+  Container,
+  Row,
+  Col,
+  Form,
+  Badge,
+} from "react-bootstrap";
+import SearchBar from "../common/SearchBar";
 
-function ViewUni() {
+function ViewUni({ university }) {
   const [show, setShow] = useState(false);
   const handleShow = () => setShow(true);
   const handleClose = () => setShow(false);
+  const [search, setSearch] = useState("");
+
+  const uniPrograms = programs.filter((program) =>
+    university.programIds.includes(program.id),
+  );
+
+  const filteredPrograms = uniPrograms.filter((program) =>
+    program.name.toLowerCase().includes(search.toLowerCase()),
+  );
   return (
     <>
       <Button
@@ -23,68 +41,115 @@ function ViewUni() {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="d-flex flex-column gap-2 px-5 py-3 fs-7">
-          <div className="d-flex justify-content-between align-items-center">
-            <h6 className="fw-semibold">
-              Polytechnic University of the Philippines
-            </h6>
-            <Button
-              className="rounded-pill fs-7"
-              size="sm"
-              variant="outline-primary"
-            >
-              Visit Website
-            </Button>
+          <div className="d-flex flex-column gap-1">
+            <div className="d-flex justify-content-between align-items-center">
+              <h5 className="fw-semibold text-primary m-0">
+                {university.name}
+              </h5>
+              <div className="d-flex gap-1 w-25 justify-content-end">
+                <Button
+                  className="fs-4 icon-btn border-0 d-inline-flex align-items-center justify-content-center"
+                  variant="icon-transparent"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <i class="bi bi-facebook"></i>
+                </Button>
+                <Button
+                  className="text-white rounded-pill fs-8 px-2 py-1 lh-1 d-flex align-items-center justify-content-center"
+                  size="sm"
+                  variant="outline-primary"
+                >
+                  Visit Website
+                </Button>
+              </div>
+            </div>
+            <div className="d-flex gap-2 align-items-center">
+              <i class="bi bi-geo-alt text-primary"></i>
+              <span className="fs-8 text-muted">
+                {university.address}, {university.barangay}, {university.city},{" "}
+                {university.province}
+              </span>
+            </div>
           </div>
-          <div className="border border-primary-subtle p-3 rounded d-flex flex-column gap-4">
+          <hr className="my-2 divider-light" />
+          <div className=" p-1 rounded d-flex flex-column gap-4">
             <Row>
-              <Col className="fw-semibold">Location:</Col>
-              <Col>LCA Boulevard, Brgy. Tagapo, City of Santa Rosa, Laguna</Col>
+              <Col className="d-flex flex-column gap-1 border-end">
+                <span className="fw-semibold fs-8 text-primary">
+                  Tuition Range
+                </span>
+                <span>
+                  ₱{university.minTuition} - ₱{university.maxTuition}
+                </span>
+              </Col>
+              <Col className="d-flex flex-column gap-1 border-end r">
+                <span className="fw-semibold fs-8 text-primary">Phone</span>
+                <span>{university.phone}</span>
+              </Col>
+              <Col className="d-flex flex-column gap-1">
+                <span className="fw-semibold fs-8 text-primary">Email</span>
+                <span>{university.email}</span>
+              </Col>
             </Row>
+            <hr className="my-0 divider-light" />
             <Row>
-              <Col className="fw-semibold">Base Tuition:</Col>
-              <Col>FREE - 1,600</Col>
+              <Col className="d-flex flex-column gap-1 border-end">
+                <span className="fw-semibold fs-8 text-primary">
+                  Admission Period
+                </span>
+                <span>{university.admissionPeriod}</span>
+              </Col>
+              <Col className="d-flex flex-column gap-1">
+                <span className="fw-semibold fs-8 text-primary">
+                  University Scholarship
+                </span>
+                {university.scholarshipAvailability ? (
+                  <span>Available for eligible students</span>
+                ) : (
+                  <span> No scholarship available</span>
+                )}
+              </Col>
             </Row>
+            <hr className="my-0 divider-light" />
             <Row>
-              <Col className="fw-semibold">Admission Period:</Col>
-              <Col>January 5, 2026 - May 30, 2026</Col>
-            </Row>
-            <Row>
-              <Col className="fw-semibold">Contact:</Col>
-              <Col>
+              <Col className="d-flex flex-column gap-1">
+                <span className="fw-semibold fs-8 text-primary">
+                  Admission Requirements
+                </span>
                 <ul>
-                  <li>starosa@pup.edu.ph</li>
-                  <li>(049) 534-3590</li>
-                  <li>https://www.facebook.com/PUPsrcOfficial/</li>
+                  {university.admissionRequirements.map((reqs) => (
+                    <li key={reqs}>{reqs}</li>
+                  ))}
                 </ul>
               </Col>
             </Row>
-            <Row>
-              <Col className="fw-semibold">Admission Requirements:</Col>
-              <Col>
-                <ul>
-                  <li>Form 138</li>
-                  <li>Good Moral Certificate</li>
-                  <li>Birth Certificate</li>
-                </ul>
-              </Col>
-            </Row>
-            <Row>
-              <Col className="fw-semibold">Scholarship Availability:</Col>
-              <Col>Yes</Col>
-            </Row>
           </div>
-          <div className="border border-primary-subtle p-3 rounded">
-            <Row>
-              <Col className="fw-semibold">Programs Offered:</Col>
-              <Col>
-                <ul>
-                  <li>Bachelor of Science in Information Technology</li>
-                  <li>Bachelor of Science in Computer Science</li>
-                  <li>Bachelor of Science in Information Systems</li>
-                </ul>
-              </Col>
-            </Row>
-          </div>
+          <hr className="my-0 divider-light" />
+          <Row>
+            <Col>
+              <div className="d-flex justify-content-between align-items-center">
+                <span className="fw-semibold text-primary fs-8">
+                  Programs Offered
+                </span>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search Program..."
+                />
+              </div>
+              <div className="d-flex flex-wrap gap-1 mt-1">
+                {filteredPrograms.map((program) => (
+                  <Badge
+                    className="rounded fw-normal text-primary rounded-pill fs-7 p-2"
+                    bg="primary-subtle"
+                  >
+                    {program.name}
+                  </Badge>
+                ))}
+              </div>
+            </Col>
+          </Row>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="primary" onClick={handleClose}>
@@ -96,7 +161,7 @@ function ViewUni() {
   );
 }
 
-function EditUni() {
+function EditUni({ university }) {
   const [show, setShow] = useState(false);
   const handleShow = () => setShow(true);
   const handleClose = () => setShow(false);
@@ -105,10 +170,20 @@ function EditUni() {
     handleClose();
   };
 
+  const [search, setSearch] = useState("");
+
+  const uniPrograms = programs.filter((program) =>
+    university.programIds.includes(program.id),
+  );
+
+  const filteredPrograms = programs.filter((program) =>
+    program.name.toLowerCase().includes(search.toLowerCase()),
+  );
+
   return (
     <>
       <Button
-        variant="outline-primary"
+        variant="outline-warning"
         onClick={handleShow}
         className="table-btn"
       >
@@ -129,213 +204,204 @@ function EditUni() {
           </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body className="d-flex flex-column gap-3 px-5 py-3 fs-7">
-          <h6 className="fw-semibold">
-            Polytechnic University of the Philippines
-          </h6>
-          <div className="border border-primary-subtle p-2 rounded">
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Address</Form.Label>
-                </Col>
-                <Col>
+        <Modal.Body className="d-flex flex-column gap-2 px-4 py-3 fs-7">
+          <Row className="border rounded px-2 py-3">
+            <Col>
+              <Form.Group>
+                <Form.Label className="fs-7 text-primary fw-semibold">
+                  University Name
+                </Form.Label>
+                <Form.Control
+                  type="text"
+                  defaultValue="Polytechnic University of the Philippines"
+                  size="sm"
+                />
+              </Form.Group>{" "}
+            </Col>
+          </Row>
+
+          <Row className="border rounded px-2 py-3">
+            <span className="fs-7 text-primary fw-semibold">Links</span>
+            <Col>
+              <Form.Group>
+                <Form.Label className="fs-9 mb-0">Website</Form.Label>
+                <Form.Control
+                  type="text"
+                  defaultValue="https://www.pup.edu.ph/starosa/"
+                  size="sm"
+                />
+              </Form.Group>
+            </Col>
+            <Col>
+              <Form.Group>
+                <Form.Label className="fs-9 mb-0">Facebook</Form.Label>
+                <Form.Control
+                  type="text"
+                  defaultValue="https://www.facebook.com/PUPsrcOfficial/"
+                  size="sm"
+                />
+              </Form.Group>
+            </Col>
+          </Row>
+          <Row className="border rounded px-2 py-3">
+            <span className="fs-7 text-primary fw-semibold">Location</span>
+
+            <Row>
+              <Col>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-0">Address</Form.Label>
                   <Form.Control
                     type="text"
                     defaultValue="LCA Boulevard"
                     size="sm"
                   />
-                </Col>
-              </Row>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Baranggay</Form.Label>
-                </Col>
-                <Col>
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row>
+              <Col>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-0">Baranggay</Form.Label>
                   <Form.Control type="text" defaultValue="Tagapo" size="sm" />
-                </Col>
-              </Row>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>City</Form.Label>
-                </Col>
-                <Col>
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-0">City</Form.Label>
                   <Form.Control
                     type="text"
                     defaultValue="Santa Rosa"
                     size="sm"
                   />
-                </Col>
-              </Row>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Province</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control type="text" defaultValue="Laguna" size="sm" />
-                </Col>
-              </Row>
-            </Form.Group>
-            <Row>
-              <Col>
-                <Form.Label>Base Tuition</Form.Label>
+                </Form.Group>
               </Col>
               <Col>
-                <Form.Control
-                  type="text"
-                  defaultValue="FREE - 1,600"
-                  size="sm"
-                />
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-0">Province</Form.Label>
+                  <Form.Control type="text" defaultValue="Laguna" size="sm" />
+                </Form.Group>
               </Col>
             </Row>
-            <Form.Group className="mb-3"></Form.Group>
+          </Row>
+          <Row className="border rounded px-2 py-3">
+            <span className="fs-7 text-primary fw-semibold">Contact</span>
+            <Col>
+              <Form.Label className="fs-9 mb-0">Phone</Form.Label>
+              <Form.Control
+                type="text"
+                defaultValue="(049) 534-3590"
+                size="sm"
+              />
+            </Col>
+            <Col>
+              <Form.Label className="fs-9 mb-0">Email</Form.Label>
+              <Form.Control
+                type="text"
+                defaultValue="starosa@pup.edu.ph"
+                size="sm"
+              />
+            </Col>
+          </Row>
+          <Row className="d-flex gap-2">
+            <Col className="border rounded px-2 py-3">
+              <span className="fs-7 text-primary fw-semibold">
+                Tuition Range
+              </span>
+              <div className="d-flex gap-2 mt-1 ">
+                <div>
+                  <Form.Label className="fs-9 mb-0">Min. Tuition</Form.Label>
+                  <Form.Control type="number" defaultValue="0" size="sm" />
+                </div>
+                <div>
+                  <Form.Label className="fs-9 mb-0">Max. Tuition</Form.Label>
+                  <Form.Control type="number" defaultValue="1600" size="sm" />
+                </div>
+              </div>
+            </Col>
 
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Admission Period</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control
-                    type="text"
-                    defaultValue="January 5, 2026 - May 30, 2026"
-                    size="sm"
-                  />
-                </Col>
-              </Row>
-            </Form.Group>
+            <Col className="border rounded px-2 py-3">
+              <span className="fs-7 text-primary fw-semibold">
+                Admission Period
+              </span>
+              <div className="d-flex gap-2 mt-1">
+                <div>
+                  <Form.Label className="fs-9 mb-0">Start Date</Form.Label>
+                  <Form.Control type="date" size="sm" />
+                </div>
+                <div>
+                  <Form.Label className="fs-9 mb-0">End Date</Form.Label>
+                  <Form.Control type="date" size="sm" />
+                </div>
+              </div>
+            </Col>
+          </Row>
 
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Website</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control
-                    type="text"
-                    defaultValue="https://www.pup.edu.ph/starosa/"
-                    size="sm"
-                  />
-                </Col>
-              </Row>
-            </Form.Group>
+          <Row>
+            <div className="d-flex gap-2 justify-content-between align-items-center border rounded px-2 py-3">
+              <Form.Label className="fs-7 mb-0 text-primary fw-semibold">
+                University Scholarship
+              </Form.Label>
+              <div>
+                <Form.Check
+                  inline
+                  type="radio"
+                  label="Yes"
+                  name="scholarship"
+                  value="true"
+                  size="sm"
+                />
+                <Form.Check
+                  inline
+                  type="radio"
+                  label="No"
+                  name="scholarship"
+                  value="false"
+                  size="sm"
+                />
+              </div>
+            </div>
+          </Row>
+          <Row className="border rounded px-2 py-3">
+            <Col>
+              <Form.Label className="text-primary fw-semibold">
+                Admission Requirements
+              </Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={4}
+                defaultValue={
+                  "Form 138\nGood Moral Certificate\nBirth Certificate"
+                }
+                size="sm"
+              />
+            </Col>
+          </Row>
 
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Email</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control
-                    type="text"
-                    defaultValue="starosa@pup.edu.ph"
-                    size="sm"
-                  />
-                </Col>
-              </Row>
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Phone</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control
-                    type="text"
-                    defaultValue="(049) 534-3590"
-                    size="sm"
-                  />
-                </Col>
-              </Row>
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Facebook</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control
-                    type="text"
-                    defaultValue="https://www.facebook.com/PUPsrcOfficial/"
-                    size="sm"
-                  />
-                </Col>
-              </Row>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Admission Requirements</Form.Label>
-                </Col>
-                <Col>
-                  <Form.Control
-                    as="textarea"
-                    rows={4}
-                    defaultValue={
-                      "Form 138\nGood Moral Certificate\nBirth Certificate"
-                    }
-                    size="sm"
-                  />
-                </Col>
-              </Row>
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Scholarship Availability</Form.Label>
-                </Col>
-                <Col>
-                  {" "}
+          <Row className="border rounded px-2 py-3">
+            <Col>
+              <div className="d-flex justify-content-between align-items-center">
+                <Form.Label className="text-primary fw-semibold">
+                  Programs Offered by the University
+                </Form.Label>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search University..."
+                />
+              </div>
+              {programs.map((program) => (
+                <div className="border rounded p-1 mt-2 d-flex align-items-center">
                   <Form.Check
-                    inline
-                    type="radio"
-                    label="Yes"
-                    name="scholarship"
-                    value="true"
+                    type="checkbox"
+                    label={program.name}
+                    value="1"
                     size="sm"
+                    defaultChecked={university.programIds.includes(program.id)}
                   />
-                  <Form.Check
-                    inline
-                    type="radio"
-                    label="No"
-                    name="scholarship"
-                    value="false"
-                    size="sm"
-                  />{" "}
-                </Col>
-              </Row>
-            </Form.Group>
-          </div>
-
-          <div className="border border-primary-subtle p-2 mt-3 rounded">
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label>Programs Offered</Form.Label>
-                </Col>
-
-                <Col>
-                  {programs.map((program) => (
-                    <Form.Check
-                      type="checkbox"
-                      label={program.name}
-                      value="1"
-                      size="sm"
-                    />
-                  ))}
-                </Col>
-              </Row>
-            </Form.Group>
-          </div>
+                </div>
+              ))}
+            </Col>
+          </Row>
         </Modal.Body>
 
         <Modal.Footer>
@@ -344,7 +410,7 @@ function EditUni() {
           </Button>
 
           <Button variant="primary" onClick={handleSave}>
-            Confirm
+            Save Changes
           </Button>
         </Modal.Footer>
       </Modal>
@@ -352,7 +418,7 @@ function EditUni() {
   );
 }
 
-function DeleteUni() {
+function DeleteUni({ university }) {
   const [show, setShow] = useState(false);
 
   const handleShow = () => setShow(true);

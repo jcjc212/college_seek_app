@@ -23,10 +23,19 @@ function AddUni({ university }) {
         variant="primary"
         size="sm"
         onClick={handleShow}
-        className="text-white d-inline-flex align-items-center gap-2"
+        className="text-white d-md-inline-flex d-none align-items-center gap-2"
       >
         <i className="bi bi-plus-circle"></i>
         Add University
+      </Button>
+
+      <Button
+        variant="primary"
+        size="sm"
+        onClick={handleShow}
+        className="text-white d-inline-flex d-md-none align-items-center rounded-circle gap-2 add-uni fs-2"
+      >
+        <i class="bi bi-plus"></i>
       </Button>
 
       <Modal

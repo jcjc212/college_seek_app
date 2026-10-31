@@ -21,7 +21,7 @@ function AdminProgramsPage() {
 
   const displayedPrograms = filteredPrograms.slice(0, entriesPerPage);
   return (
-    <Container className="py-4 px-5 d-flex gap-4 flex-column">
+    <Container className="py-4  px-3 px-md-5 d-flex gap-4 flex-column">
       <div className="d-flex gap-1 flex-column">
         <h5 className="d-flex justify-content-start admin-heading m-0">
           Program List

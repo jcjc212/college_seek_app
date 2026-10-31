@@ -30,7 +30,10 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       <hr className="my-2 divider-light" />
       <Form className="d-flex flex-column gap-3 mb-3 text-start fs-7 p-2">
         <Row>
-          <Col> Name </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Name{" "}
+          </Col>
           <Col>
             <Form.Control
               type="text"
@@ -41,7 +44,10 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
           </Col>
         </Row>
         <Row>
-          <Col> Email Address </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Email Address{" "}
+          </Col>
           <Col>
             <Form.Control
               type="email"
@@ -52,7 +58,10 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
           </Col>
         </Row>
         <Row>
-          <Col> Role </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Role{" "}
+          </Col>
           <Col>
             <Form.Control
               type="text"

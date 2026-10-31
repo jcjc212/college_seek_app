@@ -7,7 +7,7 @@
   --color-black: #000000;
   --color-white: #ffffff;
   --color-maroon: #651334;
-  --color-lightgray:#d6d6d6;
+  --color-lightgray: #d6d6d6;
 
   --bs-primary: var(--color-brand-lighter);
   --bs-primary-rgb: 209, 184, 52;
@@ -65,9 +65,8 @@
   --bs-btn-hover-color: var(--color-white);
 }
 
-
-.btn-transparent:active, 
-.btn-transparent.active{
+.btn-transparent:active,
+.btn-transparent.active {
   --bs-btn-active-border-color: var(--color-brand-darker);
   --bs-btn-active-color: var(--color-white);
 }
@@ -160,12 +159,12 @@ li:last-child {
   min-height: 300px;
 }
 
-.progress-container{
+.progress-container {
   overflow: hidden;
 }
 
 .progress-step {
-  position: relative; 
+  position: relative;
 }
 
 .progress-line {
@@ -180,21 +179,21 @@ li:last-child {
 }
 
 .progress-line-active {
-    height: 100%;
-    background-color: var(--color-brand-darker);
-    transition: width 0.3s ease;
+  height: 100%;
+  background-color: var(--color-brand-darker);
+  transition: width 0.3s ease;
 }
 
 .progress-line-active.stage-1 {
-    width: 0%;
+  width: 0%;
 }
 
 .progress-line-active.stage-2 {
-    width: 50%;
+  width: 50%;
 }
 
 .progress-line-active.stage-3 {
-    width: 100%;
+  width: 100%;
 }
 
 .circle {
@@ -207,7 +206,18 @@ li:last-child {
 }
 
 .circle.active {
-    background: var(--color-brand-darker);
-    color: white;
+  background: var(--color-brand-darker);
+  color: white;
 }
 
+@media (max-width: 767.98px) {
+  .small-btn {
+    height: 27px;
+  }
+}
+
+@media (min-width: 768px) {
+  .small-btn {
+    height: 32px;
+  }
+}

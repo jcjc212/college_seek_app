@@ -11,7 +11,7 @@ function ProfilePage() {
   const [adminProfile, setAdminProfile] = useState(profileInformation[0]);
   const [changePassword, setChangePassword] = useState(false);
   return (
-    <Container className="py-4 px-5 d-flex flex-column gap-4 admin-pages">
+    <Container className="py-4  px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
       <div className="d-flex gap-1 flex-column">
         <h5 className="d-flex justify-content-start admin-heading m-0">
           Profile
@@ -22,10 +22,7 @@ function ProfilePage() {
       </div>
       <hr className="w-100 my-0 divider" />
 
-      <Card
-        className="h-auto fit-content align-self-center"
-        style={{ minWidth: "600px" }}
-      >
+      <Card className="h-auto w-md-75 w-90 align-self-center">
         <Card.Body className="p-3">
           {!isEditing ? (
             <ViewProfile
@@ -43,10 +40,7 @@ function ProfilePage() {
         </Card.Body>
       </Card>
 
-      <Card
-        className="h-auto fit-content align-self-center"
-        style={{ minWidth: "600px" }}
-      >
+      <Card className="h-auto w-md-75 w-90 align-self-center">
         <Card.Body className="p-3">
           {!changePassword ? (
             <>
@@ -66,7 +60,9 @@ function ProfilePage() {
               <hr className="my-2 divider-light" />
 
               <Row className="d-flex gap-2 fs-7 p-2 text-start">
-                <Col>Password</Col>
+                <Col xs={12} md={4} className="fw-bold">
+                  Password
+                </Col>
                 <Col>{adminProfile.password}</Col>
               </Row>
             </>

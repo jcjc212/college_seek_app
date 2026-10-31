@@ -24,16 +24,25 @@ function ViewProfile({ adminProfile, setIsEditing }) {
 
       <div className="d-flex flex-column gap-4 fs-7 text-start p-2">
         <Row>
-          <Col> Name </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Name{" "}
+          </Col>
           <Col> {adminProfile.fullName} </Col>
         </Row>
 
         <Row>
-          <Col> Email Address </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Email Address{" "}
+          </Col>
           <Col> {adminProfile.email} </Col>
         </Row>
         <Row>
-          <Col> Role </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Role{" "}
+          </Col>
           <Col> {adminProfile.role} </Col>
         </Row>
       </div>

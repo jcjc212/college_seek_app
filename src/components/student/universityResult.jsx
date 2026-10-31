@@ -38,19 +38,22 @@ function UniversityResult({
           key={index}
           className="mb-3 border border-secondary-subtle rounded p-3 bg-primary-subtle"
         >
-          <Row className="flex-nowrap justify-content-between align-items-start">
-            <Col>
+          <Row className="d-flex flex-md-nowrap justify-content-between gap-md-2 gap-1 gap-md-0 align-items-start">
+            <Col xs={12} md style={{ minWidth: 0 }}>
               <p className="fw-bold fs-5">{university.name}</p>
             </Col>
-            <Col xs="auto" className="d-flex gap-1">
+            <Col
+              xs="auto"
+              className="d-flex gap-1 align-items-center mb-1 mb-md-0"
+            >
               <Button
-                className="fs-4 icon-btn border-0 d-inline-flex align-items-center justify-content-center"
+                className="fs-4 icon-btn border-0 p-0 lh-1 d-inline-flex align-items-center justify-content-center"
                 variant="icon-transparent"
                 href={university.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i class="bi bi-facebook"></i>
+                <i class="bi bi-facebook d-flex"></i>
               </Button>
 
               <Button
@@ -59,24 +62,24 @@ function UniversityResult({
                 rel="noopener noreferrer"
                 variant="primary"
                 size="sm"
-                className="text-white rounded-pill fs-8 px-2 py-0 lh-1 d-flex align-items-center justify-content-center"
+                className="text-white rounded-pill fs-8 px-2 py-0 lh-1 d-flex align-items-center justify-content-center small-btn"
               >
                 View Website
               </Button>
             </Col>
           </Row>
 
-          <p className="fs-7">
+          <p className="fs-7 text-break">
             {university.address}, {university.barangay}, {university.city}
           </p>
-          <p className="fs-7">
+          <p className="fs-7 text-break">
             Tuition Fee: ₱{university.minTuition} - ₱{university.maxTuition}
           </p>
           {university.email && (
-            <p className="fs-7">Email: {university.email}</p>
+            <p className="fs-7 text-break">Email: {university.email}</p>
           )}
           {university.phone && (
-            <p className="fs-7">Phone: {university.phone}</p>
+            <p className="fs-7 text-break">Phone: {university.phone}</p>
           )}
 
           <Button
@@ -96,7 +99,7 @@ function UniversityResult({
               id={`admission-${university.id}`}
               className="border border-secondary-subtle p-3 mt-2 rounded bg-white"
             >
-              <p>Admission Requirements </p>
+              <p>Admission Details </p>
               <ul>
                 <li>Admission Period: {university.admissionPeriod}</li>
                 <li>

@@ -2,7 +2,7 @@ import { Row, Col, Card, ProgressBar } from "react-bootstrap";
 import { riasecResults } from "../../mockData";
 function RiasecResults() {
   return (
-    <Row className="d-flex justify-content-center align-items-stretch py-3 px-5">
+    <Row className="d-flex justify-content-center align-items-stretch gap-3">
       <Col md={4}>
         <Card className="p-3 h-100">
           <Card.Body className="d-flex flex-column gap-2 justify-content-center align-items-center">

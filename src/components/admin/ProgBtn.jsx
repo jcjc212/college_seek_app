@@ -61,7 +61,7 @@ function ViewProg({ program }) {
           </div>
           <hr className="w-100 my-0 divider-light" />
           <div className="rounded">
-            <div className="d-flex justify-content-between align-items-center">
+            <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start">
               <p className="admin-heading text-primary">
                 Universities offering the program
               </p>
@@ -153,7 +153,7 @@ function EditProg({ program }) {
           <div className="mt-3 rounded border px-2 py-3">
             <Form.Group className="mb-3">
               <Row>
-                <Col className="d-flex justify-content-between align-items-center">
+                <Col className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start ">
                   <Form.Label className="fs-7 fw-semibold text-primary p-0 m-0">
                     Universities offering the program
                   </Form.Label>

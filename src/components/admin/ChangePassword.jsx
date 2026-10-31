@@ -25,7 +25,10 @@ function ChangePassword({ changePassword, setChangePassword }) {
       <hr className="my-2 divider-light" />
       <Form className="d-flex flex-column gap-3 fs-7 text-start p-2 mb-2">
         <Row>
-          <Col> Current Password </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Current Password{" "}
+          </Col>
           <Col>
             <Form.Control
               type="password"
@@ -36,7 +39,10 @@ function ChangePassword({ changePassword, setChangePassword }) {
           </Col>
         </Row>
         <Row>
-          <Col> New Password </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            New Password{" "}
+          </Col>
           <Col>
             <Form.Control
               type="password"
@@ -47,7 +53,10 @@ function ChangePassword({ changePassword, setChangePassword }) {
           </Col>
         </Row>
         <Row>
-          <Col> Confirm New Password </Col>
+          <Col xs={12} md={4} className="fw-bold">
+            {" "}
+            Confirm New Password{" "}
+          </Col>
           <Col>
             <Form.Control
               type="password"

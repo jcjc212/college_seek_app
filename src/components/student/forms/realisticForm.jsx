@@ -1,54 +1,63 @@
-import React from 'react';
-import '../../../Student.css';
-import { Row, Col, Container, Form } from 'react-bootstrap'
-import { useState } from 'react';
-import AssessmentForm from '../AssessmentForm';
-import {NextButton, BackButton} from '../../common/seekappButton';
+import React from "react";
+import "../../../Student.css";
+import { Row, Col, Container, Form } from "react-bootstrap";
+import { useState } from "react";
+import AssessmentForm from "../AssessmentForm";
+import { NextButton, BackButton } from "../../common/seekappButton";
 
-function RealisticForm({ onNext, onBack, isFirstStep, isLastStep }){
-return(
-    <Container>
-            <div className = "bg-white border border-primary-subtle mx-auto m-3 w-75 p-5 text-start">
-                
-                <div className = "mt-3">
-                    <div className = "border border-primary-subtle rounded p-3">
-                        <h5 className = "text-primary-emphasis fw-bold">Build Kitchen Cabinets</h5>
+function RealisticForm({ onNext, onBack, isFirstStep, isLastStep }) {
+  return (
+    <Container className="px-4 px-md-0">
+      <div className="bg-white border border-primary-subtle mx-auto m-3 w-md-75 p-md-5 p-4 text-start rounded">
+        <div className="mt-3">
+          <div className="border border-primary-subtle rounded p-3">
+            <h5 className="text-primary-emphasis fw-bold">
+              Build Kitchen Cabinets
+            </h5>
 
-                        <AssessmentForm></AssessmentForm>
-                    </div>
+            <AssessmentForm></AssessmentForm>
+          </div>
 
-                    <div className = "border border-primary-subtle rounded p-3 mt-3">
-                        <h5 className = "text-primary-emphasis fw-bold">Repair household appliances</h5>
+          <div className="border border-primary-subtle rounded p-3 mt-3">
+            <h5 className="text-primary-emphasis fw-bold">
+              Repair household appliances
+            </h5>
 
-                        <AssessmentForm></AssessmentForm>
-                    </div>
+            <AssessmentForm></AssessmentForm>
+          </div>
 
-                    <div className = "border border-primary-subtle rounded p-3 mt-3">
-                        <h5 className = "text-primary-emphasis fw-bold">Assemble Electronic Parts</h5>
+          <div className="border border-primary-subtle rounded p-3 mt-3">
+            <h5 className="text-primary-emphasis fw-bold">
+              Assemble Electronic Parts
+            </h5>
 
-                        <AssessmentForm></AssessmentForm>
-                    </div>
+            <AssessmentForm></AssessmentForm>
+          </div>
 
-                    <div className = "border border-primary-subtle rounded p-3 mt-3">
-                        <h5 className = "text-primary-emphasis fw-bold">Drive a truck to deliver packages to offices and homes</h5>
+          <div className="border border-primary-subtle rounded p-3 mt-3">
+            <h5 className="text-primary-emphasis fw-bold">
+              Drive a truck to deliver packages to offices and homes
+            </h5>
 
-                       <AssessmentForm></AssessmentForm>
-                    </div>
+            <AssessmentForm></AssessmentForm>
+          </div>
 
-                    <div className = "border border-primary-subtle rounded p-3 mt-3">
-                        <h5 className = "text-primary-emphasis fw-bold">Test the quality of parts before shipment</h5>
+          <div className="border border-primary-subtle rounded p-3 mt-3">
+            <h5 className="text-primary-emphasis fw-bold">
+              Test the quality of parts before shipment
+            </h5>
 
-                        <AssessmentForm></AssessmentForm>
-                    </div>
-                </div>
-                    
-                <div className = "d-flex justify-content-end m-2">
-                   {!isFirstStep && <BackButton onBack={onBack} />}
-                    <NextButton onNext={onNext}/>   
-                </div>
+            <AssessmentForm></AssessmentForm>
+          </div>
         </div>
+
+        <div className="d-flex justify-content-end m-2">
+          {!isFirstStep && <BackButton onBack={onBack} />}
+          <NextButton onNext={onNext} />
+        </div>
+      </div>
     </Container>
-    );
+  );
 }
 
 export default RealisticForm;

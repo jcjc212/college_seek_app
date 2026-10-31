@@ -18,7 +18,7 @@ function SubResults() {
   const [maxTuition, setMaxTuition] = useState("");
 
   return (
-    <Container className="py-4 px-5 vh-100 overflow-scroll">
+    <Container className="py-4 px-md-5 px-3 vh-100 overflow-scroll">
       <Row className="text-start text-primary mb-4">
         <div className="d-flex gap-2 mb-3 align-items-center">
           <Button
@@ -44,7 +44,7 @@ function SubResults() {
 
       <RiasecResults />
 
-      <Row className="d-flex justify-content-center align-items-stretch py-5 px-5 pt-3 text-start h-90">
+      <Row className="d-flex justify-content-center gap-5 gap-md-0 align-items-stretch py-5 px-md-5 pt-3 text-start h-90">
         <Col className="h-100">
           <div className="mb-3">
             <h4 className="fw-semibold text-primary">Programs</h4>

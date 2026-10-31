@@ -6,10 +6,94 @@ import LogoutModal from "./LogoutModal";
 
 function NavBar() {
   const [showLogout, setShowLogout] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const navigate = useNavigate();
 
   return (
-    <Container className="vh-100 side-bar py-4 px-3 bg-primary sticky-top">
+    <Navbar
+      collapseOnSelect
+      expand="md"
+      expanded={expanded}
+      onToggle={setExpanded}
+      className="admin-sidebar bg-primary text-start p-3"
+    >
+      <Container fluid className="h-100">
+        <Navbar.Brand href="/admin/dashboard" className="fw-bold">
+          SEEK-APP
+        </Navbar.Brand>
+        <Navbar.Toggle aria-controls="responsive-navbar-nav" />
+        <Navbar.Collapse id="responsive-navbar-nav">
+          <div className="d-flex flex-column justify-content-between h-100 w-100 admin-nav-content">
+            <Nav className="flex-column w-100 gap-2">
+              <Nav.Link
+                as={NavLink}
+                to="/admin/dashboard"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                {" "}
+                <i class="bi bi-house"></i>Dashboard
+              </Nav.Link>
+              <Nav.Link
+                as={NavLink}
+                to="/admin/submissions"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                {" "}
+                <i class="bi bi-clipboard-check"></i>Results
+              </Nav.Link>
+              <Nav.Link
+                as={NavLink}
+                to="/admin/programs"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                {" "}
+                <i class="bi bi-mortarboard"></i>Programs
+              </Nav.Link>
+              <Nav.Link
+                as={NavLink}
+                to="/admin/universities"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                {" "}
+                <i class="bi bi-bank"></i>Universities
+              </Nav.Link>
+            </Nav>
+            <Nav className="flex-column w-100 gap-2">
+              <Nav.Link
+                as={NavLink}
+                to="/admin/profile"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                <i class="bi bi-person-circle"></i>Profile
+              </Nav.Link>
+              <Nav.Link
+                onClick={() => {
+                  setShowLogout(true);
+                  setExpanded(false);
+                }}
+                className="d-flex gap-2 logout-nav fs-7"
+              >
+                <i class="bi bi-box-arrow-left"></i>Log out
+              </Nav.Link>
+            </Nav>
+            <LogoutModal
+              show={showLogout}
+              handleClose={() => setShowLogout(false)}
+              handleLogout={() => {
+                setShowLogout(false);
+                navigate("/admin/logIn");
+              }}
+            />
+          </div>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
+    /*<Container className="vh-100 side-bar py-4 px-3 bg-primary sticky-top">
       <div className="d-flex flex-column align-items-start gap-2 h-100 p-2">
         <div className="d-flex justify-content-between align-items-center w-100">
           <h6 className=" m-0 fw-bold text-white">SEEK-APP</h6>
@@ -75,7 +159,7 @@ function NavBar() {
           }}
         />
       </div>
-    </Container>
+    </Container>*/
   );
 }
 

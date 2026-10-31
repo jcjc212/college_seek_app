@@ -32,8 +32,8 @@ function AdminSubmissionsPage() {
 
   const displayedSubmissions = filteredSubmissions.slice(startIndex, endIndex);
   return (
-    <Container className="py-4 px-5 d-flex gap-4 flex-column admin-pages">
-      <div className="d-flex gap-1 flex-column">
+    <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+      <div className="d-flex gap-1 flex-column text-start">
         <h5 className="d-flex justify-content-start admin-heading m-0">
           Recommendation Results
         </h5>

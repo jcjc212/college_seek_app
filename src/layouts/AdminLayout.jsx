@@ -1,12 +1,17 @@
 import { Outlet } from "react-router-dom";
 import NavBar from "../components/admin/NavigationBar";
-
+import { Container } from "react-bootstrap";
 function AdminLayout() {
   return (
-    <div className="admin-layout d-flex">
+    <>
       <NavBar />
-      <Outlet />
-    </div>
+
+      <main className="admin-layout p-md-0">
+        <Container fluid>
+          <Outlet />
+        </Container>
+      </main>
+    </>
   );
 }
 

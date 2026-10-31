@@ -227,6 +227,18 @@ td {
   max-height: 70vh;
 }
 
+.add-uni {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
 .admin-nav {
   text-decoration: none;
 }
@@ -248,4 +260,87 @@ td {
 .admin-nav.active {
   background-color: var(--color-brand-dark);
   color: var(--color-white) !important;
+}
+
+.admin-sidebar {
+  color: var(--color-white) !important;
+  z-index: 1;
+}
+
+.admin-sidebar .navbar-brand,
+.admin-sidebar .nav-link {
+  color: #fff;
+}
+
+.admin-sidebar .navbar-toggler:focus,
+.admin-sidebar .navbar-toggler:active,
+.admin-sidebar .navbar-toggler:focus-visible {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.admin-sidebar .navbar-toggler-icon {
+  filter: brightness(0) invert(1) !important;
+}
+
+.w-90 {
+  width: 90% !important;
+}
+@media (min-width: 768px) {
+  .admin-layout {
+    margin-left: 250px;
+    padding: 24px;
+  }
+  .admin-sidebar {
+    position: fixed;
+    width: 250px;
+    height: 100vh;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .w-md-25 {
+    width: 25% !important;
+  }
+
+  .w-md-75 {
+    width: 75% !important;
+  }
+
+  .admin-sidebar > .container-fluid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px 16px;
+  }
+
+  .admin-sidebar .navbar-brand {
+    margin-bottom: 24px;
+  }
+
+  admin-sidebar .navbar-toggler {
+    display: none;
+  }
+
+  admin-sidebar .navbar-collapse {
+    display: flex !important;
+
+    flex-basis: auto;
+  }
+  .admin-sidebar .admin-nav-content {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .admin-layout {
+    margin-left: 0;
+    padding-top: 80px;
+  }
+  .admin-sidebar {
+    position: fixed;
+    width: 100%;
+    height: auto;
+  }
 }

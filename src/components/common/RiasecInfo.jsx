@@ -1,33 +1,40 @@
-import { Row, Col, Card, ProgressBar, ButtonGroup, Button } from "react-bootstrap";
+import {
+  Row,
+  Col,
+  Card,
+  ProgressBar,
+  ButtonGroup,
+  Button,
+} from "react-bootstrap";
 import { riasecResults } from "../../mockData";
-import { RealisticCard, InvestigativeCard, ArtisticCard, SocialCard, EnterprisingCard, ConventionalCard } from "./RiasecDef";
+import {
+  RealisticCard,
+  InvestigativeCard,
+  ArtisticCard,
+  SocialCard,
+  EnterprisingCard,
+  ConventionalCard,
+} from "./RiasecDef";
 
 export function HollandCode({ onNext, onBack, isFirstStep, isLastStep }) {
   return (
-    <div className="d-flex justify-content-center align-items-stretch py-3 px-5">
+    <div className="d-flex justify-content-center align-items-stretch py-3">
       <Card className="p-3 w-100 riasec-card">
         <Card.Body className="d-flex justify-content-between align-items-center">
           {" "}
-          <Button 
-            variant = "link" 
-            disabled={isFirstStep}
-            onClick= {onBack}>
+          <Button variant="link" disabled={isFirstStep} onClick={onBack}>
             <i className="bi bi-caret-left-fill fs-4"></i>
           </Button>
-          
           <div className="d-flex flex-column gap-4 align-items-center fw-bold text-primary">
-            <p className="fs-6 fw-bold text-primary"> Your Holland Code </p>  
-              <div className = "d-flex gap-2">
-                <RealisticCard></RealisticCard>
-                <InvestigativeCard></InvestigativeCard>
-                <ArtisticCard></ArtisticCard>
-              </div>
-                <span className="fs-8">Realistic + Investigative + Artistic</span>
+            <p className="fs-6 fw-bold text-primary"> Your Holland Code </p>
+            <div className="d-flex gap-2">
+              <RealisticCard></RealisticCard>
+              <InvestigativeCard></InvestigativeCard>
+              <ArtisticCard></ArtisticCard>
             </div>
-
-          <Button 
-            variant = "link" 
-            onClick={onNext}>
+            <span className="fs-8">Realistic + Investigative + Artistic</span>
+          </div>
+          <Button variant="link" onClick={onNext}>
             <i className="bi bi-caret-right-fill fs-4"></i>
           </Button>
         </Card.Body>
@@ -38,35 +45,30 @@ export function HollandCode({ onNext, onBack, isFirstStep, isLastStep }) {
 
 export function RiasecGraph({ onNext, onBack, isFirstStep, isLastStep }) {
   return (
-    <div className="d-flex justify-content-center align-items-stretch py-3 px-5">
+    <div className="d-flex justify-content-center align-items-stretch py-3">
       <Card className="p-3 w-100 riasec-card">
         <Card.Body className="d-flex justify-content-between align-items-center">
-          <Button
-            variant = "link"
-            onClick = {onBack}>
+          <Button variant="link" onClick={onBack}>
             <i className="bi bi-caret-left-fill fs-4"></i>
           </Button>
-          <div className = "d-flex flex-column flex-grow-1 mx-2 gap-1">
+          <div className="d-flex flex-column flex-grow-1 mx-2 gap-1">
             <p className="fs-6 fw-bold"> Riasec Results </p>
-              {riasecResults.map((item) => (
-                <div key={item.category}>
-                  <div className="d-flex justify-content-between mb-1">
-                    <span>{item.category}</span>
-                    <span>{item.score}%</span>
-                  </div>
-
-                  <ProgressBar
-                    now={item.score}
-                    variant="secondary"
-                    style={{ height: "5px" }}
-                  />
+            {riasecResults.map((item) => (
+              <div key={item.category}>
+                <div className="d-flex justify-content-between mb-1">
+                  <span>{item.category}</span>
+                  <span>{item.score}%</span>
                 </div>
-              ))}
-            </div>
-          <Button 
-            variant = "link" 
-             disabled={isLastStep}
-            onClick={onNext}>
+
+                <ProgressBar
+                  now={item.score}
+                  variant="secondary"
+                  style={{ height: "5px" }}
+                />
+              </div>
+            ))}
+          </div>
+          <Button variant="link" disabled={isLastStep} onClick={onNext}>
             <i className="bi bi-caret-right-fill fs-4"></i>
           </Button>
         </Card.Body>

@@ -56,11 +56,18 @@ function ViewUni({ university }) {
                   <i class="bi bi-facebook"></i>
                 </Button>
                 <Button
-                  className="text-white rounded-pill fs-8 px-2 py-1 lh-1 d-flex align-items-center justify-content-center"
+                  className="text-white rounded-pill d-md-block d-none fs-8 px-2 py-1 lh-1 d-flex align-items-center justify-content-center"
                   size="sm"
                   variant="outline-primary"
                 >
                   Visit Website
+                </Button>
+                <Button
+                  className="fs-5 icon-btn rounded-circle border-0 d-inline-flex align-items-center justify-content-center"
+                  variant="outline-primary"
+                  size="sm"
+                >
+                  <i class="bi bi-box-arrow-up-right"></i>
                 </Button>
               </div>
             </div>
@@ -74,8 +81,8 @@ function ViewUni({ university }) {
           </div>
           <hr className="my-2 divider-light" />
           <div className=" p-1 rounded d-flex flex-column gap-4">
-            <Row>
-              <Col className="d-flex flex-column gap-1 border-end">
+            <Row className="gap-2 gap-md-0">
+              <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
                 <span className="fw-semibold fs-8 text-primary">
                   Tuition Range
                 </span>
@@ -83,18 +90,18 @@ function ViewUni({ university }) {
                   ₱{university.minTuition} - ₱{university.maxTuition}
                 </span>
               </Col>
-              <Col className="d-flex flex-column gap-1 border-end r">
+              <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
                 <span className="fw-semibold fs-8 text-primary">Phone</span>
                 <span>{university.phone}</span>
               </Col>
               <Col className="d-flex flex-column gap-1">
                 <span className="fw-semibold fs-8 text-primary">Email</span>
-                <span>{university.email}</span>
+                <span className="text-break">{university.email}</span>
               </Col>
             </Row>
             <hr className="my-0 divider-light" />
-            <Row>
-              <Col className="d-flex flex-column gap-1 border-end">
+            <Row className="gap-2 gap-md-0">
+              <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
                 <span className="fw-semibold fs-8 text-primary">
                   Admission Period
                 </span>
@@ -128,7 +135,7 @@ function ViewUni({ university }) {
           <hr className="my-0 divider-light" />
           <Row>
             <Col>
-              <div className="d-flex justify-content-between align-items-center">
+              <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start">
                 <span className="fw-semibold text-primary fs-8">
                   Programs Offered
                 </span>
@@ -222,7 +229,7 @@ function EditUni({ university }) {
 
           <Row className="border rounded px-2 py-3">
             <span className="fs-7 text-primary fw-semibold">Links</span>
-            <Col>
+            <Col sm={12}>
               <Form.Group>
                 <Form.Label className="fs-9 mb-0">Website</Form.Label>
                 <Form.Control
@@ -245,7 +252,6 @@ function EditUni({ university }) {
           </Row>
           <Row className="border rounded px-2 py-3">
             <span className="fs-7 text-primary fw-semibold">Location</span>
-
             <Row>
               <Col>
                 <Form.Group>
@@ -259,13 +265,13 @@ function EditUni({ university }) {
               </Col>
             </Row>
             <Row>
-              <Col>
+              <Col sm={12}>
                 <Form.Group>
                   <Form.Label className="fs-9 mb-0">Baranggay</Form.Label>
                   <Form.Control type="text" defaultValue="Tagapo" size="sm" />
                 </Form.Group>
               </Col>
-              <Col>
+              <Col sm={12}>
                 <Form.Group>
                   <Form.Label className="fs-9 mb-0">City</Form.Label>
                   <Form.Control
@@ -275,7 +281,7 @@ function EditUni({ university }) {
                   />
                 </Form.Group>
               </Col>
-              <Col>
+              <Col sm={12}>
                 <Form.Group>
                   <Form.Label className="fs-9 mb-0">Province</Form.Label>
                   <Form.Control type="text" defaultValue="Laguna" size="sm" />
@@ -285,7 +291,7 @@ function EditUni({ university }) {
           </Row>
           <Row className="border rounded px-2 py-3">
             <span className="fs-7 text-primary fw-semibold">Contact</span>
-            <Col>
+            <Col sm={12}>
               <Form.Label className="fs-9 mb-0">Phone</Form.Label>
               <Form.Control
                 type="text"
@@ -293,7 +299,7 @@ function EditUni({ university }) {
                 size="sm"
               />
             </Col>
-            <Col>
+            <Col sm={12}>
               <Form.Label className="fs-9 mb-0">Email</Form.Label>
               <Form.Control
                 type="text"
@@ -379,7 +385,7 @@ function EditUni({ university }) {
 
           <Row className="border rounded px-2 py-3">
             <Col>
-              <div className="d-flex justify-content-between align-items-center">
+              <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start">
                 <Form.Label className="text-primary fw-semibold">
                   Programs Offered by the University
                 </Form.Label>

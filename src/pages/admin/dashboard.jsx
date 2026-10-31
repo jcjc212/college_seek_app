@@ -20,19 +20,19 @@ function DashboardPage() {
     ...programs.map((program) => program.recommendationCount),
   );
   return (
-    <Container className="py-4 px-5 d-flex gap-4 flex-column admin-pages bg-light">
+    <Container className="py-4 px-md-5 px-3 d-flex gap-4 flex-column admin-pages bg-light">
       <div className="d-flex flex-column gap-1">
         <h5 className="d-flex justify-content-start admin-heading m-0">
           Dashboard
         </h5>
-        <p className="d-flex justify-content-start admin-subheading">
+        <p className="d-flex justify-content-start text-start admin-subheading">
           An overview of programs, universities, and student recommendation
           activity
         </p>
       </div>
       <hr className="w-100 my-0 divider" />
       <Row>
-        <Col>
+        <Col className="p-2">
           <Card
             className="rounded-3 text-primary-emphasis p-3 border"
             bg="primary-subtle"
@@ -46,7 +46,7 @@ function DashboardPage() {
             </Card.Body>
           </Card>
         </Col>
-        <Col>
+        <Col className="p-2">
           <Card
             className="rounded-3 text-primary-emphasis py-3 border"
             bg="primary-subtle"
@@ -60,7 +60,7 @@ function DashboardPage() {
             </Card.Body>
           </Card>
         </Col>
-        <Col>
+        <Col className="p-2">
           <Card
             className="rounded-3 text-primary-emphasis py-3 border"
             bg="primary-subtle"
@@ -134,9 +134,11 @@ function DashboardPage() {
                         className="d-flex flex-column gap-1"
                       >
                         <div className="d-flex justify-content-between">
-                          <span className="text-start">{program.name}</span>
-                          <span className="text-end">
-                            {program.recommendationCount} recommendations
+                          <span className="text-start fs-7">
+                            {program.name}
+                          </span>
+                          <span className="text-end fs-7">
+                            {program.recommendationCount} records
                           </span>
                         </div>
                         <ProgressBar now={percentage} variant="secondary" />

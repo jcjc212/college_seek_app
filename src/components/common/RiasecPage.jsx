@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { HollandCode, RiasecGraph } from "./RiasecInfo";
+import { HollandCode, RiasecGraph, SeeMore, RealisticCard } from "./RiasecInfo";
 
 function RiasecPage() {
-    const riasecFlow = [HollandCode, RiasecGraph]
+    const riasecFlow = [HollandCode, RiasecGraph, SeeMore, RealisticCard]
     const [currentStep, setCurrentStep] = useState(0);
 
     const handleNextButton = () => {

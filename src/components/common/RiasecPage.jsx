@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HollandCode, RiasecGraph } from "./RiasecInfo";
+import { HollandCode, RiasecGraph} from "./RiasecInfo";
 
 function RiasecPage() {
     const riasecFlow = [HollandCode, RiasecGraph]

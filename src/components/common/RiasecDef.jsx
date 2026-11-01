@@ -1,7 +1,7 @@
 import { Modal, Button } from "react-bootstrap";
 import { useState } from "react";
 
-export function RealisticCard() {
+export function RealisticModal() {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -34,7 +34,7 @@ export function RealisticCard() {
     );
 }
 
-export function InvestigativeCard() {
+export function InvestigativeModal() {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -67,7 +67,7 @@ export function InvestigativeCard() {
     );
 }
 
-export function ArtisticCard() {
+export function ArtisticModal() {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -100,7 +100,7 @@ export function ArtisticCard() {
     );
 }
 
-export function SocialCard() {
+export function SocialModal() {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -133,7 +133,7 @@ export function SocialCard() {
     );
 }
 
-export function EnterprisingCard() {
+export function EnterprisingModal() {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -166,7 +166,7 @@ export function EnterprisingCard() {
     );
 }
 
-export function ConventionalCard() {
+export function ConventionalModal() {
     const [show, setShow] = useState(false);
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);

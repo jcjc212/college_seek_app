@@ -1,8 +1,8 @@
 import React from "react";
 import "../../../Student.css";
-import { Row, Col, Container, Form } from "react-bootstrap";
-import { useState } from "react";
+import { Container } from "react-bootstrap";
 import { NextButton, BackButton } from "../../common/seekappButton";
+import OnetCredit from "../../common/onetCredit";
 
 function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
   return (
@@ -28,6 +28,7 @@ function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
             <li>Conventional</li>
           </ul>
         </div>
+        <OnetCredit />
 
         <div className="d-flex justify-content-end m-2">
           {!isFirstStep && <BackButton onBack={onBack} />}

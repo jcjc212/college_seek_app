@@ -1,0 +1,239 @@
+[
+{
+  "model": "api.program",
+  "pk": 1,
+  "fields": {
+    "name": "BS Information Technology"
+  }
+},
+{
+  "model": "api.program",
+  "pk": 2,
+  "fields": {
+    "name": "BS Computer Science"
+  }
+},
+{
+  "model": "api.program",
+  "pk": 3,
+  "fields": {
+    "name": "BS Multimedia Arts"
+  }
+},
+{
+  "model": "api.program",
+  "pk": 4,
+  "fields": {
+    "name": "BS Nursing"
+  }
+},
+{
+  "model": "api.program",
+  "pk": 5,
+  "fields": {
+    "name": "BS Accountancy"
+  }
+},
+{
+  "model": "api.career",
+  "pk": 1,
+  "fields": {
+    "name": "Software Developer",
+    "program": [
+      2
+    ]
+  }
+},
+{
+  "model": "api.career",
+  "pk": 2,
+  "fields": {
+    "name": "AI Engineer",
+    "program": [
+      2
+    ]
+  }
+},
+{
+  "model": "api.career",
+  "pk": 3,
+  "fields": {
+    "name": "Graphic Designer",
+    "program": [
+      3
+    ]
+  }
+},
+{
+  "model": "api.career",
+  "pk": 4,
+  "fields": {
+    "name": "Photographer",
+    "program": [
+      3
+    ]
+  }
+},
+{
+  "model": "api.university",
+  "pk": 1,
+  "fields": {
+    "name": "AMA Computer College",
+    "address": "123",
+    "barangay": "Canlalay",
+    "city": "Biñan",
+    "province": "Laguna",
+    "email": "",
+    "phone": "",
+    "website": null,
+    "facebook": null,
+    "min_tuition": 200,
+    "max_tuition": 50000,
+    "scholarship_available": false
+  }
+},
+{
+  "model": "api.university",
+  "pk": 2,
+  "fields": {
+    "name": "Polytechnic University of the Philippines - Biñan",
+    "address": "123",
+    "barangay": "Dela Paz",
+    "city": "Biñan",
+    "province": "Laguna",
+    "email": "",
+    "phone": "",
+    "website": null,
+    "facebook": null,
+    "min_tuition": 200,
+    "max_tuition": 19000,
+    "scholarship_available": false
+  }
+},
+{
+  "model": "api.university",
+  "pk": 3,
+  "fields": {
+    "name": "Polytechnic University of the Philippines - Santa Rosa",
+    "address": "123",
+    "barangay": "Ibaba",
+    "city": "Santa Rosa",
+    "province": "Laguna",
+    "email": "",
+    "phone": "",
+    "website": null,
+    "facebook": null,
+    "min_tuition": 200,
+    "max_tuition": 15000,
+    "scholarship_available": false
+  }
+},
+{
+  "model": "api.university",
+  "pk": 4,
+  "fields": {
+    "name": "Our Lady of Assumption College - Cabuyao",
+    "address": "123",
+    "barangay": "Bigaa",
+    "city": "Cabuyao",
+    "province": "Laguna",
+    "email": "",
+    "phone": "",
+    "website": null,
+    "facebook": null,
+    "min_tuition": 500,
+    "max_tuition": 10000,
+    "scholarship_available": false
+  }
+},
+{
+  "model": "api.university",
+  "pk": 5,
+  "fields": {
+    "name": "Asia Technological School of Science and Arts (ASIATECH)",
+    "address": "123",
+    "barangay": "Aplaya",
+    "city": "Santa Rosa",
+    "province": "Laguna",
+    "email": "",
+    "phone": "",
+    "website": null,
+    "facebook": null,
+    "min_tuition": 200,
+    "max_tuition": 60000,
+    "scholarship_available": false
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 1,
+  "fields": {
+    "university": 1,
+    "program": 1
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 2,
+  "fields": {
+    "university": 1,
+    "program": 2
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 3,
+  "fields": {
+    "university": 1,
+    "program": 5
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 4,
+  "fields": {
+    "university": 2,
+    "program": 1
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 5,
+  "fields": {
+    "university": 3,
+    "program": 1
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 6,
+  "fields": {
+    "university": 3,
+    "program": 5
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 7,
+  "fields": {
+    "university": 4,
+    "program": 4
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 8,
+  "fields": {
+    "university": 5,
+    "program": 1
+  }
+},
+{
+  "model": "api.universityprogram",
+  "pk": 9,
+  "fields": {
+    "university": 5,
+    "program": 5
+  }
+}
+]

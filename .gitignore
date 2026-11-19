@@ -1,5 +1,19 @@
-﻿venv/
+﻿
+# Django
+venv/
 __pycache__/
 *.pyc
-.env
 db.sqlite3
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# React / Node
+node_modules/
+dist/
+dist-ssr/
+
+# Logs
+*.log

@@ -18,6 +18,32 @@ const MODAL_BY_LETTER  = {
   C: ConventionalModal,
 };
 
+export function HollandCode({ onNext, onBack, isFirstStep, isLastStep }) {
+  return (
+    <div className="d-flex justify-content-center align-items-stretch py-3">
+      <Card className="p-3 w-100 riasec-card">
+        <Card.Body className="d-flex justify-content-between align-items-center">
+          {" "}
+          <Button variant="link" disabled={isFirstStep} onClick={onBack}>
+            <i className="bi bi-caret-left-fill fs-4"></i>
+          </Button>
+          <div className="d-flex flex-column gap-4 align-items-center fw-bold text-primary">
+            <p className="fs-6 fw-bold text-primary"> Your Holland Code </p>
+            <div className="d-flex gap-2">
+              <RealisticModal></RealisticModal>
+              <InvestigativeModal></InvestigativeModal>
+              <ArtisticModal></ArtisticModal>
+            </div>
+            <span className="fs-8">Realistic + Investigative + Artistic</span>
+          </div>
+          <Button variant="link" onClick={onNext}>
+            <i className="bi bi-caret-right-fill fs-4"></i>
+          </Button>
+        </Card.Body>
+      </Card>
+    </div>
+  );
+}
 
 export function RiasecGraph({ onNext, onBack, isFirstStep, isLastStep }) {
   return (

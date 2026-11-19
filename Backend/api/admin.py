@@ -1,9 +1,10 @@
 from django.contrib import admin
-from .models import Program, Career, University, UniversityProgram, AdmissionPeriod, AdmissionRequirement
+from .models import Program, University, UniversityProgram, RiasecQuestion,  Strand, Subject, StrandSubject
 
 admin.site.register(Program)
-admin.site.register(Career)
 admin.site.register(University)
 admin.site.register(UniversityProgram)
-admin.site.register(AdmissionPeriod)
-admin.site.register(AdmissionRequirement)
+admin.site.register(RiasecQuestion)
+admin.site.register(Strand)
+admin.site.register(Subject)
+admin.site.register(StrandSubject)

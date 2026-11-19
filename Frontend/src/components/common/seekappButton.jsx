@@ -1,0 +1,62 @@
+import React from 'react';
+import { Button } from 'react-bootstrap';
+
+export function NextButton({ onNext, disabled }) {
+    return (
+        <Button
+            type="button"
+            variant="brand"
+            onClick={onNext}
+            disabled={disabled}
+            className="fs-6 fw-bold p-2 text-white">
+            Next &#8594;
+        </Button>
+    );
+}
+
+export function BackButton({ onBack }) {
+    return (
+        <Button
+            type="button"
+            variant="transparent"
+            onClick={onBack}
+            className="me-2">
+            &#8592; Back
+        </Button>
+    );
+}
+
+export function ViewResult({ onNext, disabled }) {
+    return (
+        <Button
+            type="button"
+            variant="brand"
+            onClick={onNext}
+            disabled={disabled}
+            className="fs-6 fw-bold p-2 text-white">
+            View Result
+        </Button>
+    );
+}
+
+export function SendButton(){
+    return (
+        <Button
+            type = "button"
+            variant = "brand"
+            className = "text-white">
+            Send
+        </Button>
+    );
+}
+
+export function RetakeButton({retakeAssessment}){
+    return (
+        <Button 
+        variant = "brand" 
+        className = "mb-5 text-white" 
+        onClick={retakeAssessment}>
+            Retake Assessment
+        </Button>
+    );
+}

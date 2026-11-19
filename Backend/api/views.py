@@ -1,26 +1,20 @@
 from django.shortcuts import render
 from django.http import JsonResponse
-
-# Create your views here.
-def home(request):
-    data = {
-        'message': 'Welcome to the College Seek App!',
-    }
-
-    return JsonResponse(data)
-
-from django.http import JsonResponse
-from .models import Program, University
+from .models import Program, University, RiasecQuestion, Strand, Subject, StrandSubject
 
 def program_list(request):
     programs = Program.objects.prefetch_related(
-        "careers", "universities"
+         "universities"
     )
     data = [
         {
             "id": p.id,
             "name": p.name,
-            "careers": [c.name for c in p.careers.all()],
+            "career": [
+                c.strip()
+                for c in (p.career or "").replace(",", "\n").split("\n")
+                if c.strip()
+            ],
             "universities": [
                 {"id": u.id, "name": u.name, "city": u.city}
                 for u in p.universities.all()
@@ -35,8 +29,6 @@ def program_list(request):
 def university_list(request):
     universities = University.objects.prefetch_related(
         "programs", 
-        "requirements", 
-        "admission_periods"
     )
 
     data = [
@@ -57,15 +49,34 @@ def university_list(request):
             "programs": [
                 p.name for p in u.programs.all()
             ],
-            "admission_requirements": [
-                r.name for r in u.requirements.all()
-            ],
-            "admission_periods": [
-                {"start_date": ap.start_date, "end_date": ap.end_date}
-                for ap in u.admission_periods.all()
-            ],
+            "admission_requirements": u.admission_requirements or "",
         }
 
         for u in universities
     ]
     return JsonResponse(data, safe=False)
+
+def riasec_question_list(request):
+    rq = RiasecQuestion.objects.all()
+    category = request.GET.get("category")
+    if category:
+        rq = rq.filter(category=category.upper())
+    return JsonResponse(list(rq.values("id", "question", "category")), safe=False)
+
+
+def strand_list(request):
+    return JsonResponse(list(Strand.objects.values("id", "name")), safe=False)
+
+def subject_list(request):
+    rq = Subject.objects.all()
+    strand_id = request.GET.get("strand")
+    grade_level = request.GET.get("grade_level")
+
+    if strand_id:
+        rq = rq.filter(strands__id=strand_id)
+    if grade_level:
+        rq = rq.filter(grade_level=grade_level)
+
+    return JsonResponse(
+        list(rq.values("id", "name", "grade_level", "category").distinct()), safe=False
+    )

@@ -17,13 +17,10 @@ function ViewUni({ university }) {
   const handleClose = () => setShow(false);
   const [search, setSearch] = useState("");
 
-  const uniPrograms = programs.filter((program) =>
-    university.programIds.includes(program.id),
+  const filteredPrograms = (university.programs || []).filter((name) =>
+    name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const filteredPrograms = uniPrograms.filter((program) =>
-    program.name.toLowerCase().includes(search.toLowerCase()),
-  );
   return (
     <>
       <Button
@@ -87,7 +84,7 @@ function ViewUni({ university }) {
                   Tuition Range
                 </span>
                 <span>
-                  ₱{university.minTuition} - ₱{university.maxTuition}
+                  ₱{university.min_tuition} - ₱{university.max_tuition}
                 </span>
               </Col>
               <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
@@ -105,13 +102,17 @@ function ViewUni({ university }) {
                 <span className="fw-semibold fs-8 text-primary">
                   Admission Period
                 </span>
-                <span>{university.admissionPeriod}</span>
+                <span>
+                  {university.admission_start && university.admission_end
+                    ? `${university.admission_start} - ${university.admission_end}`
+                    : "Not set"}
+                </span>
               </Col>
               <Col className="d-flex flex-column gap-1">
                 <span className="fw-semibold fs-8 text-primary">
                   University Scholarship
                 </span>
-                {university.scholarshipAvailability ? (
+                {university.scholarship_available ? (
                   <span>Available for eligible students</span>
                 ) : (
                   <span> No scholarship available</span>
@@ -125,9 +126,12 @@ function ViewUni({ university }) {
                   Admission Requirements
                 </span>
                 <ul>
-                  {university.admissionRequirements.map((reqs) => (
-                    <li key={reqs}>{reqs}</li>
-                  ))}
+                  {(university.admission_requirements || "")
+                    .split("\n")
+                    .filter(Boolean)
+                    .map((reqs) => (
+                      <li key={reqs}>{reqs}</li>
+                    ))}
                 </ul>
               </Col>
             </Row>
@@ -146,12 +150,13 @@ function ViewUni({ university }) {
                 />
               </div>
               <div className="d-flex flex-wrap gap-1 mt-1">
-                {filteredPrograms.map((program) => (
+                {filteredPrograms.map((name) => (
                   <Badge
+                    key={name}
                     className="rounded fw-normal text-primary rounded-pill fs-7 p-2"
                     bg="primary-subtle"
                   >
-                    {program.name}
+                    {name}
                   </Badge>
                 ))}
               </div>
@@ -179,12 +184,8 @@ function EditUni({ university }) {
 
   const [search, setSearch] = useState("");
 
-  const uniPrograms = programs.filter((program) =>
-    university.programIds.includes(program.id),
-  );
-
-  const filteredPrograms = programs.filter((program) =>
-    program.name.toLowerCase().includes(search.toLowerCase()),
+  const filteredPrograms = (university.programs || []).filter((name) =>
+    name.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -402,7 +403,7 @@ function EditUni({ university }) {
                     label={program.name}
                     value="1"
                     size="sm"
-                    defaultChecked={university.programIds.includes(program.id)}
+                    defaultChecked={university.programs.includes(program.name)}
                   />
                 </div>
               ))}
@@ -424,14 +425,27 @@ function EditUni({ university }) {
   );
 }
 
-function DeleteUni({ university }) {
+function DeleteUni({ university, onRefresh }) {
   const [show, setShow] = useState(false);
 
   const handleShow = () => setShow(true);
   const handleClose = () => setShow(false);
 
-  const handleDelete = () => {
-    handleClose();
+  const handleDelete = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/universities/${university.id}/`,
+        {
+          method: "DELETE",
+        },
+      );
+      if (response.ok) {
+        onRefresh();
+        handleClose();
+      }
+    } catch (error) {
+      console.error("Failed to delete university:", error);
+    }
   };
 
   return (

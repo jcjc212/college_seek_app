@@ -1,12 +1,13 @@
 import { Container } from "react-bootstrap";
 import SearchBar from "../../components/common/SearchBar";
 import UniTable from "../../components/admin/uniTable";
-import "../../Admin.css";
+import "../../admin.css";
 import TablePage from "../../components/admin/TablePage";
 import AddUni from "../../components/admin/AddUni";
 import UniversityFilter from "../../components/common/UniversityFilter";
-import { useState } from "react";
-import { universities } from "../../mockData";
+import { useState, useEffect } from "react";
+
+const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
 
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
@@ -15,6 +16,19 @@ function AdminUniversitiesPage() {
   const [maxTuition, setMaxTuition] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [universities, setUniversities] = useState([]);
+
+  const loadUniversities = () => {
+    fetch(`${BASE}/api/admin/universities/`)
+      .then((response) => response.json())
+      .then((data) => {
+        setUniversities(data);
+      });
+  };
+  useEffect(() => {
+    loadUniversities();
+  }, []);
+
   const [showOpen, setShowOpen] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
   const today = new Date();
@@ -30,13 +44,13 @@ function AdminUniversitiesPage() {
         : true;
     const matchesTuition =
       (minTuition !== ""
-        ? university.minTuition >= Number(minTuition)
+        ? university.min_tuition >= Number(minTuition)
         : true) &&
-      (maxTuition !== "" ? university.maxTuition <= Number(maxTuition) : true);
+      (maxTuition !== "" ? university.max_tuition <= Number(maxTuition) : true);
 
     const isOpen =
-      university.admissionStart <= todayString &&
-      university.admissionEnd >= todayString;
+      university.admission_start <= todayString &&
+      university.admission_end >= todayString;
 
     const matchesAdmission =
       (!showOpen && !showClosed) ||
@@ -95,7 +109,10 @@ function AdminUniversitiesPage() {
         />
       </div>
 
-      <UniTable universities={displayedUniversities} />
+      <UniTable
+        universities={displayedUniversities}
+        onRefresh={loadUniversities}
+      />
 
       <TablePage
         entriesPerPage={entriesPerPage}

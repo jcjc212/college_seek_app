@@ -1,7 +1,7 @@
 import { Table, Button, Badge, Card, Row, Col } from "react-bootstrap";
 import "../../admin.css";
 import { ViewUni, EditUni, DeleteUni } from "./UniBtn";
-function UniTable({ universities }) {
+function UniTable({ universities, onRefresh }) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return (
@@ -33,9 +33,9 @@ function UniTable({ universities }) {
           <tbody>
             {universities.map((university) => {
               const startDate = new Date(
-                `${university.admissionStart}T00:00:00`,
+                `${university.admission_start}T00:00:00`,
               );
-              const endDate = new Date(`${university.admissionEnd}T00:00:00`);
+              const endDate = new Date(`${university.admission_end}T00:00:00`);
               const isOpen = today <= endDate && today >= startDate;
               return (
                 <tr key={university.id}>
@@ -44,11 +44,11 @@ function UniTable({ universities }) {
                   </td>
                   <td className="text-start">{university.city}</td>
                   <td className="text-start">
-                    ₱{university.minTuition.toLocaleString()} - ₱
-                    {university.maxTuition.toLocaleString()}
+                    ₱{(university.min_tuition ?? 0).toLocaleString()} - ₱
+                    {(university.max_tuition ?? 0).toLocaleString()}
                   </td>
                   <td className="text-start">
-                    {university.scholarshipAvailability ? (
+                    {university.scholarship_available ? (
                       <Badge pill className="badge-true">
                         Yes
                       </Badge>
@@ -72,7 +72,12 @@ function UniTable({ universities }) {
                   <td className="text-center">
                     {<ViewUni university={university} />}{" "}
                     {<EditUni university={university} />}{" "}
-                    {<DeleteUni university={university} />}{" "}
+                    {
+                      <DeleteUni
+                        university={university}
+                        onRefresh={onRefresh}
+                      />
+                    }{" "}
                   </td>
                 </tr>
               );
@@ -82,8 +87,8 @@ function UniTable({ universities }) {
       </div>
       <div className="d-md-none d-flex flex-column gap-3">
         {universities.map((university) => {
-          const startDate = new Date(`${university.admissionStart}T00:00:00`);
-          const endDate = new Date(`${university.admissionEnd}T00:00:00`);
+          const startDate = new Date(`${university.admission_start}T00:00:00`);
+          const endDate = new Date(`${university.admission_end}T00:00:00`);
           const isOpen = today <= endDate && today >= startDate;
           return (
             <Card key={university.id} className="border">
@@ -101,8 +106,8 @@ function UniTable({ universities }) {
                 <Row>
                   <Col className="fs-7 fw-semibold text-start">Tuition Fee</Col>
                   <Col className="text-end">
-                    ₱{university.minTuition.toLocaleString()}
-                    {" - "}₱{university.maxTuition.toLocaleString()}
+                    ₱{(university.min_tuition ?? 0).toLocaleString()}
+                    {" - "}₱{(university.max_tuition ?? 0).toLocaleString()}
                   </Col>
                 </Row>
                 <Row className="mt-3">
@@ -126,7 +131,7 @@ function UniTable({ universities }) {
                 <div className="d-flex justify-content-end gap-1">
                   <ViewUni university={university} />
                   <EditUni university={university} />
-                  <DeleteUni university={university} />
+                  <DeleteUni university={university} onRefresh={onRefresh} />
                 </div>
               </Card.Body>
             </Card>

@@ -98,16 +98,6 @@ function ViewUni({ university }) {
             </Row>
             <hr className="my-0 divider-light" />
             <Row className="gap-2 gap-md-0">
-              <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
-                <span className="fw-semibold fs-8 text-primary">
-                  Admission Period
-                </span>
-                <span>
-                  {university.admission_start && university.admission_end
-                    ? `${university.admission_start} - ${university.admission_end}`
-                    : "Not set"}
-                </span>
-              </Col>
               <Col className="d-flex flex-column gap-1">
                 <span className="fw-semibold fs-8 text-primary">
                   University Scholarship
@@ -322,22 +312,6 @@ function EditUni({ university }) {
                 <div>
                   <Form.Label className="fs-9 mb-0">Max. Tuition</Form.Label>
                   <Form.Control type="number" defaultValue="1600" size="sm" />
-                </div>
-              </div>
-            </Col>
-
-            <Col className="border rounded px-2 py-3">
-              <span className="fs-7 text-primary fw-semibold">
-                Admission Period
-              </span>
-              <div className="d-flex gap-2 mt-1">
-                <div>
-                  <Form.Label className="fs-9 mb-0">Start Date</Form.Label>
-                  <Form.Control type="date" size="sm" />
-                </div>
-                <div>
-                  <Form.Label className="fs-9 mb-0">End Date</Form.Label>
-                  <Form.Control type="date" size="sm" />
                 </div>
               </div>
             </Col>

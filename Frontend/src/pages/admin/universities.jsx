@@ -29,11 +29,6 @@ function AdminUniversitiesPage() {
     loadUniversities();
   }, []);
 
-  const [showOpen, setShowOpen] = useState(false);
-  const [showClosed, setShowClosed] = useState(false);
-  const today = new Date();
-  const todayString = today.toISOString().split("T")[0];
-
   const filteredUniversities = universities.filter((university) => {
     const matchesSearch = university.name
       .toLowerCase()
@@ -48,18 +43,7 @@ function AdminUniversitiesPage() {
         : true) &&
       (maxTuition !== "" ? university.max_tuition <= Number(maxTuition) : true);
 
-    const isOpen =
-      university.admission_start <= todayString &&
-      university.admission_end >= todayString;
-
-    const matchesAdmission =
-      (!showOpen && !showClosed) ||
-      (showOpen && isOpen) ||
-      (showClosed && !isOpen);
-
-    return (
-      matchesSearch && matchesLocation && matchesTuition && matchesAdmission
-    );
+    return matchesSearch && matchesLocation && matchesTuition;
   });
 
   const startIndex = (currentPage - 1) * entriesPerPage;
@@ -83,7 +67,7 @@ function AdminUniversitiesPage() {
           </p>
         </div>
 
-        <AddUni />
+        <AddUni onRefresh={loadUniversities} />
       </div>
 
       <hr className="w-100 my-0 divider" />
@@ -102,10 +86,6 @@ function AdminUniversitiesPage() {
           setMinTuition={setMinTuition}
           maxTuition={maxTuition}
           setMaxTuition={setMaxTuition}
-          showOpen={showOpen}
-          setShowOpen={setShowOpen}
-          showClosed={showClosed}
-          setShowClosed={setShowClosed}
         />
       </div>
 

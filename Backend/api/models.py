@@ -1,11 +1,30 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+import string, secrets
 
-# Create your models here.
+def generate_result_id():
+    alphabet = string.ascii_uppercase + string.digits
+    random_str = ''.join(secrets.choice(alphabet) for _ in range(8))
+    return f"RS-{random_str}"
 
+class Submission(models.Model):
+    result_id = models.CharField(
+        max_length=100, unique=True, default=generate_result_id, editable=False
+    )    
+    strand = models.ForeignKey("Strand", null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.result_id
 class Program(models.Model):
     name = models.CharField(max_length=150, unique=True)
-    career = models.CharField(max_length=150, blank=True, null=True)
+    career = models.TextField(max_length=150, blank=True, null=True)
+    r_fit = models.PositiveSmallIntegerField(default=0)
+    i_fit = models.PositiveSmallIntegerField(default=0)
+    a_fit = models.PositiveSmallIntegerField(default=0)
+    s_fit = models.PositiveSmallIntegerField(default=0)
+    e_fit = models.PositiveSmallIntegerField(default=0)
+    c_fit = models.PositiveSmallIntegerField(default=0)
     
     def __str__(self):
         return self.name
@@ -17,7 +36,7 @@ class University(models.Model):
     city = models.CharField(max_length=100, blank=True, null=True)
     province = models.CharField(max_length=100, default="Laguna", blank=True, null=True)
     email = models.CharField(max_length=255, blank=True, null=True)
-    phone = models.CharField(max_length=20, blank=True, null=True)
+    phone = models.CharField(max_length=100, blank=True, null=True)
     facebook = models.URLField(blank=True, null=True)
     website = models.URLField(blank=True, null=True)
     min_tuition = models.PositiveIntegerField(default=0, null=True, blank=True)
@@ -68,6 +87,13 @@ class RiasecQuestion(models.Model):
     def __str__(self):
         return self.question
 
+class RiasecAnswer(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="riasec_answers")
+    question = models.ForeignKey(RiasecQuestion, on_delete=models.CASCADE)
+    value = models.PositiveSmallIntegerField()  
+    class Meta:
+        unique_together = ("submission", "question")
+
 class Strand(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
@@ -106,4 +132,29 @@ class StrandSubject(models.Model):
 
     def __str__(self):
         return f"{self.strand.name} - {self.subject.name}"
-    
+
+class AcademicInformation(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="grades")
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    grade = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        unique_together = ("submission", "subject")
+
+
+class RiasecScore(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="riasec_scores")
+    category = models.CharField(max_length=1) 
+    percentage = models.PositiveSmallIntegerField() 
+
+    class Meta:
+        unique_together = ("submission", "category")
+
+class Recommendation(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="recommendations")
+    program = models.ForeignKey(Program, on_delete=models.CASCADE)
+    rank = models.PositiveSmallIntegerField()
+
+    class Meta:
+        unique_together = ("submission", "program")
+        ordering = ["rank"]

@@ -51,7 +51,7 @@ function UniTable({ universities = [], onRefresh }) {
                   </td>
                   <td className="text-center">
                     <ViewUni university={university} />{" "}
-                    <EditUni university={university} />{" "}
+                    <EditUni university={university} onRefresh={onRefresh} />{" "}
                     <DeleteUni university={university} onRefresh={onRefresh} />
                   </td>
                 </tr>
@@ -100,7 +100,7 @@ function UniTable({ universities = [], onRefresh }) {
                 <hr className="my-3 divider-light" />
                 <div className="d-flex justify-content-end gap-1">
                   <ViewUni university={university} />
-                  <EditUni university={university} />
+                  <EditUni university={university} onRefresh={onRefresh} />
                   <DeleteUni university={university} onRefresh={onRefresh} />
                 </div>
               </Card.Body>

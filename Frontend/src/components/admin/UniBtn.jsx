@@ -163,13 +163,81 @@ function ViewUni({ university }) {
   );
 }
 
-function EditUni({ university }) {
+function EditUni({ university, onRefresh }) {
+  const toForm = (u) => ({
+    name: u.name ?? "",
+    website: u.website ?? "",
+    facebook: u.facebook ?? "",
+    address: u.address ?? "",
+    barangay: u.barangay ?? "",
+    city: u.city ?? "",
+    province: u.province ?? "",
+    phone: u.phone ?? "",
+    email: u.email ?? "",
+    min_tuition: u.min_tuition ?? "",
+    max_tuition: u.max_tuition ?? "",
+    scholarship_available: u.scholarship_available ?? false,
+    admission_requirements: u.admission_requirements ?? "",
+  });
+
+  const [form, setForm] = useState(toForm(university));
   const [show, setShow] = useState(false);
-  const handleShow = () => setShow(true);
+
+  const handleShow = () => {
+    setForm(toForm(university));
+    setShow(true);
+  };
   const handleClose = () => setShow(false);
 
-  const handleSave = () => {
-    handleClose();
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSave = async () => {
+    if (!form.name.trim()) {
+      alert("University name is required.");
+      return;
+    }
+
+    const empty = (v) => (String(v).trim() === "" ? null : String(v).trim());
+    const payload = {
+      name: form.name.trim(),
+      website: empty(form.website),
+      facebook: empty(form.facebook),
+      address: empty(form.address),
+      barangay: empty(form.barangay),
+      city: empty(form.city),
+      province: empty(form.province),
+      phone: empty(form.phone),
+      email: empty(form.email),
+      min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
+      max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
+      scholarship_available: form.scholarship_available,
+      admission_requirements: form.admission_requirements,
+    };
+
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/universities/${university.id}/`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
+
+      if (res.ok) {
+        onRefresh();
+        handleClose();
+      } else {
+        const errors = await res.json();
+        alert("Could not save:\n" + JSON.stringify(errors, null, 2));
+      }
+    } catch (error) {
+      console.error("Failed to update university:", error);
+      alert("Could not reach the server.");
+    }
   };
 
   const [search, setSearch] = useState("");
@@ -211,8 +279,10 @@ function EditUni({ university }) {
                 </Form.Label>
                 <Form.Control
                   type="text"
-                  defaultValue="Polytechnic University of the Philippines"
                   size="sm"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
                 />
               </Form.Group>{" "}
             </Col>
@@ -225,8 +295,10 @@ function EditUni({ university }) {
                 <Form.Label className="fs-9 mb-0">Website</Form.Label>
                 <Form.Control
                   type="text"
-                  defaultValue="https://www.pup.edu.ph/starosa/"
                   size="sm"
+                  name="website"
+                  value={form.website}
+                  onChange={handleChange}
                 />
               </Form.Group>
             </Col>
@@ -235,8 +307,10 @@ function EditUni({ university }) {
                 <Form.Label className="fs-9 mb-0">Facebook</Form.Label>
                 <Form.Control
                   type="text"
-                  defaultValue="https://www.facebook.com/PUPsrcOfficial/"
                   size="sm"
+                  name="facebook"
+                  value={form.facebook}
+                  onChange={handleChange}
                 />
               </Form.Group>
             </Col>
@@ -249,8 +323,10 @@ function EditUni({ university }) {
                   <Form.Label className="fs-9 mb-0">Address</Form.Label>
                   <Form.Control
                     type="text"
-                    defaultValue="LCA Boulevard"
                     size="sm"
+                    name="address"
+                    value={form.address}
+                    onChange={handleChange}
                   />
                 </Form.Group>
               </Col>
@@ -259,7 +335,13 @@ function EditUni({ university }) {
               <Col sm={12}>
                 <Form.Group>
                   <Form.Label className="fs-9 mb-0">Baranggay</Form.Label>
-                  <Form.Control type="text" defaultValue="Tagapo" size="sm" />
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="barangay"
+                    value={form.barangay}
+                    onChange={handleChange}
+                  />
                 </Form.Group>
               </Col>
               <Col sm={12}>
@@ -267,7 +349,9 @@ function EditUni({ university }) {
                   <Form.Label className="fs-9 mb-0">City</Form.Label>
                   <Form.Control
                     type="text"
-                    defaultValue="Santa Rosa"
+                    name="city"
+                    value={form.city}
+                    onChange={handleChange}
                     size="sm"
                   />
                 </Form.Group>
@@ -275,7 +359,13 @@ function EditUni({ university }) {
               <Col sm={12}>
                 <Form.Group>
                   <Form.Label className="fs-9 mb-0">Province</Form.Label>
-                  <Form.Control type="text" defaultValue="Laguna" size="sm" />
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="province"
+                    value={form.province}
+                    onChange={handleChange}
+                  />
                 </Form.Group>
               </Col>
             </Row>
@@ -286,16 +376,20 @@ function EditUni({ university }) {
               <Form.Label className="fs-9 mb-0">Phone</Form.Label>
               <Form.Control
                 type="text"
-                defaultValue="(049) 534-3590"
                 size="sm"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
               />
             </Col>
             <Col sm={12}>
               <Form.Label className="fs-9 mb-0">Email</Form.Label>
               <Form.Control
                 type="text"
-                defaultValue="starosa@pup.edu.ph"
                 size="sm"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
               />
             </Col>
           </Row>
@@ -307,11 +401,23 @@ function EditUni({ university }) {
               <div className="d-flex gap-2 mt-1 ">
                 <div>
                   <Form.Label className="fs-9 mb-0">Min. Tuition</Form.Label>
-                  <Form.Control type="number" defaultValue="0" size="sm" />
+                  <Form.Control
+                    type="number"
+                    size="sm"
+                    name="min_tuition"
+                    value={form.min_tuition}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div>
                   <Form.Label className="fs-9 mb-0">Max. Tuition</Form.Label>
-                  <Form.Control type="number" defaultValue="1600" size="sm" />
+                  <Form.Control
+                    type="number"
+                    size="sm"
+                    name="max_tuition"
+                    value={form.max_tuition}
+                    onChange={handleChange}
+                  />
                 </div>
               </div>
             </Col>
@@ -328,16 +434,28 @@ function EditUni({ university }) {
                   type="radio"
                   label="Yes"
                   name="scholarship"
-                  value="true"
                   size="sm"
+                  checked={form.scholarship_available === true}
+                  onChange={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      scholarship_available: true,
+                    }))
+                  }
                 />
                 <Form.Check
                   inline
                   type="radio"
                   label="No"
                   name="scholarship"
-                  value="false"
                   size="sm"
+                  checked={form.scholarship_available === false}
+                  onChange={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      scholarship_available: false,
+                    }))
+                  }
                 />
               </div>
             </div>
@@ -350,10 +468,10 @@ function EditUni({ university }) {
               <Form.Control
                 as="textarea"
                 rows={4}
-                defaultValue={
-                  "Form 138\nGood Moral Certificate\nBirth Certificate"
-                }
                 size="sm"
+                name="admission_requirements"
+                value={form.admission_requirements}
+                onChange={handleChange}
               />
             </Col>
           </Row>
@@ -377,7 +495,9 @@ function EditUni({ university }) {
                     label={program.name}
                     value="1"
                     size="sm"
-                    defaultChecked={university.programs.includes(program.name)}
+                    defaultChecked={(university.programs || []).includes(
+                      program.name,
+                    )}
                   />
                 </div>
               ))}

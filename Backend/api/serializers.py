@@ -1,5 +1,15 @@
 from rest_framework import serializers
-from .models import (Program, University, Submission, RiasecAnswer, AcademicInformation, RiasecQuestion, Subject, Strand)
+from .models import (
+    Program,
+    University,
+    Submission,
+    RiasecAnswer,
+    AcademicInformation,
+    RiasecQuestion,
+    Subject,
+    Strand,
+    GradeBand,
+)
 
 class UniversitySerializer(serializers.ModelSerializer):
     programs = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
@@ -56,8 +66,13 @@ class RiasecAnswerInput(serializers.Serializer):
     question = serializers.PrimaryKeyRelatedField(queryset=RiasecQuestion.objects.all())
     value = serializers.IntegerField(min_value=1, max_value=5)
 class GradeInput(serializers.Serializer):
-    subject = serializers.PrimaryKeyRelatedField(queryset=Subject.objects.all())
-    grade_band = serializers.ChoiceField(choices=GradeBand.choices)
+    subject = serializers.PrimaryKeyRelatedField(
+        queryset=Subject.objects.all()
+    )
+    grade_band = serializers.ChoiceField(
+        choices=GradeBand.choices
+    )
+    
 class SubmissionInput(serializers.Serializer):
     strand = serializers.PrimaryKeyRelatedField(queryset=Strand.objects.all())
     riasec_answers = RiasecAnswerInput(many=True)

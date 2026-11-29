@@ -52,12 +52,12 @@ export function SendButton({ disabled }) {
   );
 }
 
-export function RetakeButton({retakeAssessment}){
+export function RetakeButton({handleRetakeAssessment}){
     return (
         <Button 
         variant = "brand" 
         className = "mb-5 text-white" 
-        onClick={retakeAssessment}>
+        onClick={handleRetakeAssessment}>
             Retake Assessment
         </Button>
     );

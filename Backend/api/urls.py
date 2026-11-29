@@ -5,6 +5,7 @@ from . import views
 
 router = DefaultRouter()
 router.register(r'universities', views.UniversityViewSet, basename='admin-university')
+router.register(r"programs", views.ProgramViewSet, basename='admin-program')
 urlpatterns = [
     path("programs/", views.program_list),
     path("universities/", views.university_list),

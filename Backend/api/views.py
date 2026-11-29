@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import JsonResponse
 from rest_framework import viewsets
-from .serializers import UniversitySerializer
+from .serializers import UniversitySerializer, ProgramSerializer
 from .models import Program, University, RiasecQuestion, Strand, Subject, StrandSubject
 
 def program_list(request):
@@ -86,3 +86,7 @@ def subject_list(request):
 class UniversityViewSet(viewsets.ModelViewSet):
     queryset = University.objects.all()
     serializer_class = UniversitySerializer
+
+class ProgramViewSet (viewsets.ModelViewSet):
+    queryset = Program.objects.prefetch_related("universities__programs")
+    serializer_class = ProgramSerializer

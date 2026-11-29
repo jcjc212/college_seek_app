@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import (University, Submission, RiasecAnswer, AcademicInformation, RiasecQuestion, Subject, Strand)
+from .models import (Program, University, Submission, RiasecAnswer, AcademicInformation, RiasecQuestion, Subject, Strand)
 
 class UniversitySerializer(serializers.ModelSerializer):
     programs = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
@@ -8,11 +8,50 @@ class UniversitySerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 class ProgramSerializer(serializers.ModelSerializer):
-    universities = UniversitySerializer(many=True, read_only=True
+    universities = UniversitySerializer(many=True, read_only=True)
+    university_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=University.objects.all(),
+        write_only=True,
+        required=False,
     )
+
     class Meta:
         model = Program
         fields = "__all__"
+
+    def create(self, validated_data):
+        university_list = validated_data.pop("university_ids", None)
+        instance = super().create(validated_data)
+        if university_list is not None:
+            instance.universities.set(university_list)
+        return instance
+
+    def update(self, instance, validated_data):
+        university_list = validated_data.pop("university_ids", None)
+        instance = super().update(instance, validated_data)
+        if university_list is not None:
+            instance.universities.set(university_list)
+        return instance
+    
+    universities = UniversitySerializer(many=True, read_only=True)
+    university_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=University.objects.all(),
+        write_only=True,
+        required=False,
+    )
+
+    class Meta:
+        model = Program
+        fields = "__all__"
+
+    def update(self, instance, validated_data):
+        university_list = validated_data.pop("university_ids", None)
+        instance = super().update(instance, validated_data)
+        if university_list is not None:
+            instance.universities.set(university_list)
+        return instance
 class RiasecAnswerInput(serializers.Serializer):
     question = serializers.PrimaryKeyRelatedField(queryset=RiasecQuestion.objects.all())
     value = serializers.IntegerField(min_value=1, max_value=5)

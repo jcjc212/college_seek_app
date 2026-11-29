@@ -27,10 +27,6 @@ function ResultPage() {
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailMessage, setEmailMessage] = useState("");
 
-  const retakeAssessment = () => {
-    navigate("/seek-my-college");
-  };
-
   const handleSelectProgram = (program) => {
     setSelectedProgram(program);
     setShowUniversities(true);
@@ -116,6 +112,11 @@ function ResultPage() {
   } finally {
     setSendingEmail(false);
   }
+  };
+
+  const handleRetakeAssessment = () => {
+    localStorage.removeItem("collegeSeekAssessmentDraft");
+  navigate("/seek-my-college");
   };
 
   if (error) 
@@ -241,7 +242,7 @@ function ResultPage() {
           informational purposes only and does not constitute a guarantee of
           admission or any other commitment by the universities.
         </h6>
-        <RetakeButton retakeAssessment={retakeAssessment} />
+        <RetakeButton handleRetakeAssessment={handleRetakeAssessment} />
       </div>
     </Container>
   );

@@ -15,5 +15,9 @@ urlpatterns = [
     path("admin/", include(router.urls)),
     path("submissions/", views.submit_assessment),
     path("results/<str:result_id>/", views.result_detail),
-    path("ocr/scan-report-card/", views.scan_report_card),
+    path("scan-report-card/", views.scan_report_card),
+    path(
+    "results/<str:result_id>/email/",
+    views.email_result,
+),
 ]

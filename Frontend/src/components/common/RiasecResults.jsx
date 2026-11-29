@@ -1,5 +1,6 @@
 import { Row, Col, Card, ProgressBar } from "react-bootstrap";
 import { riasecResults } from "../../mockData";
+
 function RiasecResults() {
   return (
     <Row className="d-flex justify-content-center align-items-stretch gap-3">

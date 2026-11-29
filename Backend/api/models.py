@@ -133,14 +133,32 @@ class StrandSubject(models.Model):
     def __str__(self):
         return f"{self.strand.name} - {self.subject.name}"
 
+
+class GradeBand(models.TextChoices):
+    OUTSTANDING = "90-100", "90–100"
+    VERY_SATISFACTORY = "85-89", "85–89"
+    SATISFACTORY = "80-84", "80–84"
+    FAIRLY_SATISFACTORY = "75-79", "75–79"
+    BELOW_75 = "below-75", "Below 75"
+
+
+def categorize_grade(grade):
+    if grade >= 90:
+        return GradeBand.OUTSTANDING
+    if grade >= 85:
+        return GradeBand.VERY_SATISFACTORY
+    if grade >= 80:
+        return GradeBand.SATISFACTORY
+    if grade >= 75:
+        return GradeBand.FAIRLY_SATISFACTORY
+    return GradeBand.BELOW_75
 class AcademicInformation(models.Model):
     submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="grades")
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
-    grade = models.DecimalField(max_digits=5, decimal_places=2)
+    grade = models.CharField(max_length=10, choices=GradeBand.choices)
 
     class Meta:
         unique_together = ("submission", "subject")
-
 
 class RiasecScore(models.Model):
     submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name="riasec_scores")

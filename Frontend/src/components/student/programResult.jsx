@@ -1,18 +1,10 @@
 import React from "react";
-import "../../Student.css";
-import { programs, submissions } from "../../mockData.jsx";
 import { Badge } from "react-bootstrap";
 
-function ProgramResult({ onSelectProgram, selectedProgram }) {
-  const submission = submissions[0];
-
-  const recommendedPrograms = submission.recommendedProgramIds.map((id) =>
-    programs.find((program) => program.id === id),
-  );
-
+function ProgramResult({ programs = [], onSelectProgram, selectedProgram }) {
   return (
     <div className="mt-2">
-      {recommendedPrograms.map((program) => {
+      {programs.map((program) => {
         const isSelected = selectedProgram?.id === program.id;
 
         return (
@@ -22,19 +14,20 @@ function ProgramResult({ onSelectProgram, selectedProgram }) {
             onClick={() => onSelectProgram(program)}
           >
             <div>
+              <h5>{program.rank}</h5>
               <h5>{program.name}</h5>
             </div>
             <span className="fs-8 text-secondary fw-bold">
               Possible Careers
             </span>
             <div className="d-flex flex-wrap gap-1 mt-1">
-              {program.careers.map((career) => (
+              {(program.career || []).map((cr) => (
                 <Badge
-                  key={career}
+                  key={cr}
                   className="rounded fw-normal text-primary rounded-pill"
                   bg="primary-subtle"
                 >
-                  {career}
+                  {cr}
                 </Badge>
               ))}
             </div>

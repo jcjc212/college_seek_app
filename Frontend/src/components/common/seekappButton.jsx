@@ -39,15 +39,17 @@ export function ViewResult({ onNext, disabled }) {
     );
 }
 
-export function SendButton(){
-    return (
-        <Button
-            type = "button"
-            variant = "brand"
-            className = "text-white">
-            Send
-        </Button>
-    );
+export function SendButton({ disabled }) {
+  return (
+    <Button
+      type="submit"
+      variant="brand"
+      className="text-white"
+      disabled={disabled}
+    >
+      {disabled ? "Sending..." : "Send"}
+    </Button>
+  );
 }
 
 export function RetakeButton({retakeAssessment}){

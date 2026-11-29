@@ -1,18 +1,41 @@
 import os
 import tempfile
 import time
+import traceback
+from io import BytesIO
+from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.db import transaction
 from rest_framework import viewsets
-from rest_framework.decorators import api_view,  parser_classes
+from rest_framework.decorators import api_view, parser_classes, throttle_classes
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework import status
 from .serializers import UniversitySerializer, ProgramSerializer, SubmissionInput, GradeInput, RiasecAnswerInput
 from .models import Program, University, RiasecQuestion, Strand, Subject, StrandSubject,  Submission, RiasecAnswer, AcademicInformation, RiasecScore, Recommendation
 from .recommend import rank_programs
-from .ocr_service import extract_document
+from .ocr_service import (
+    extract_document,
+    extract_subject_rows,
+    match_subjects,
+)
+from django.core.mail import EmailMessage
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 @api_view(["GET"])
 def program_list(request):
@@ -115,7 +138,11 @@ def submit_assessment(request):
             for a in data["riasec_answers"]
         ])
         AcademicInformation.objects.bulk_create([
-            AcademicInformation(submission=submission, subject=g["subject"], grade=g["grade"])
+            AcademicInformation(
+                submission=submission,
+                subject=g["subject"],
+                 grade=g["grade_band"],
+            )
             for g in data.get("grades", [])
         ])
 
@@ -217,14 +244,25 @@ def result_detail(request, result_id):
     })
 
 
+class ScanThrottle(AnonRateThrottle):
+    rate = "10/hour"
+
 @api_view(["POST"])
 @parser_classes([MultiPartParser, FormParser])
+@throttle_classes([ScanThrottle])
 def scan_report_card(request):
     uploaded_file = request.FILES.get("file")
+    strand_id = request.data.get("strand")
 
     if not uploaded_file:
         return Response(
             {"error": "Please upload a report card."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not strand_id or not strand_id.isdigit():
+        return Response(
+            {"error": "Please select a valid strand."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -236,9 +274,7 @@ def scan_report_card(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    max_size = 10 * 1024 * 1024  # 10 MB
-
-    if uploaded_file.size > max_size:
+    if uploaded_file.size > 10 * 1024 * 1024:
         return Response(
             {"error": "File must not exceed 10 MB."},
             status=status.HTTP_400_BAD_REQUEST,
@@ -257,9 +293,8 @@ def scan_report_card(request):
     try:
         with tempfile.NamedTemporaryFile(
             suffix=extension,
-            delete=False
+            delete=False,
         ) as temp_file:
-
             for chunk in uploaded_file.chunks():
                 temp_file.write(chunk)
 
@@ -267,9 +302,48 @@ def scan_report_card(request):
 
         pages = extract_document(temp_path)
 
+        extracted_subjects = extract_subject_rows(pages)
+
+        database_subjects = Subject.objects.filter(
+            strands__id=int(strand_id),
+        ).distinct()
+
+        print("\n========== SUBJECT DATABASE CHECK ==========")
+
+        print("Selected strand:", strand_id)
+
+        for subject in database_subjects:
+            print(
+                f"ID: {subject.id} | "
+                f"Name: {subject.name} | "
+                f"Grade Level: {subject.grade_level}"
+            )
+
+        print("============================================")
+
+        level_by_id = {subject.id: subject.grade_level for subject in database_subjects}
+
+        matched_subjects = match_subjects(extracted_subjects, database_subjects)
+
+        seen = set()
+        subjects = []
+
+        for item in matched_subjects:
+            if item["matched"]:
+                if item["subject_id"] in seen:
+                    continue
+                seen.add(item["subject_id"])
+                item["grade_band"] = categorize_grade(item["grade"]).value
+                item["grade_level"] = level_by_id.get(item["subject_id"])
+            else:
+                item["grade_band"] = None
+                item["grade_level"] = None
+            subjects.append(item)
+
         return Response({
             "message": "Document scanned successfully.",
-            "pages": pages,
+            "subjects": subjects,
+            "unmatched_count": sum(1 for item in subjects if not item["matched"]),
         })
 
     except Exception as error:
@@ -283,3 +357,207 @@ def scan_report_card(request):
     finally:
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
+
+
+def generate_result_pdf(submission):
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40,
+    )
+
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Title"],
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#6d8517"),
+        spaceAfter=15,
+    )
+
+    story = []
+
+    # Title
+    story.append(
+        Paragraph("College Seek-App Results", title_style)
+    )
+
+    story.append(
+        Paragraph(
+            f"<b>Result ID:</b> {escape(submission.result_id)}",
+            styles["Normal"],
+        )
+    )
+
+    story.append(Spacer(1, 20))
+
+    # RIASEC scores
+    story.append(
+        Paragraph("RIASEC Assessment Scores", styles["Heading2"])
+    )
+
+    score_rows = [
+        ["Category", "Score"]
+    ]
+
+    score_rows.extend([
+        [
+            CATEGORY_NAMES.get(score.category, score.category),
+            f"{score.percentage}%",
+        ]
+        for score in submission.riasec_scores.all().order_by(
+            "category"
+        )
+    ])
+
+    score_table = Table(
+        score_rows,
+        colWidths=[3.5 * inch, 2 * inch],
+    )
+
+    score_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#a8e980")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("PADDING", (0, 0), (-1, -1), 8),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+    ]))
+
+    story.append(score_table)
+    story.append(Spacer(1, 20))
+
+    # Recommended programs
+    story.append(
+        Paragraph("Recommended Programs", styles["Heading2"])
+    )
+
+    recommendations = submission.recommendations.select_related(
+        "program"
+    ).prefetch_related(
+        "program__universities"
+    ).order_by("rank")
+
+    for recommendation in recommendations:
+        program = recommendation.program
+
+        story.append(
+            Paragraph(
+                f"{recommendation.rank}. {escape(program.name)}",
+                styles["Heading3"],
+            )
+        )
+
+        careers = [
+            escape(career)
+            for career in split_lines(program.career)
+        ]
+
+        if careers:
+            story.append(
+                Paragraph(
+                    "<b>Possible Careers:</b> "
+                    + ", ".join(careers),
+                    styles["Normal"],
+                )
+            )
+
+        universities = program.universities.all()
+
+        if universities.exists():
+            story.append(
+                Paragraph(
+                    "<b>Associated Universities:</b>",
+                    styles["Normal"],
+                )
+            )
+
+            for university in universities:
+                university_name = escape(university.name)
+                university_address = escape(
+                    university.address or "Address not available"
+                )
+
+                story.append(
+                    Paragraph(
+                        f"- {university_name}<br/>"
+                        f"Address: {university_address}",
+                        styles["Normal"],
+                    )
+                )
+
+        story.append(Spacer(1, 12))
+
+    document.build(story)
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    return pdf
+
+@api_view(["POST"])
+def email_result(request, result_id):
+    email = request.data.get("email", "").strip()
+
+    if not email:
+        return Response(
+            {"error": "Email address is required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        validate_email(email)
+    except ValidationError:
+        return Response(
+            {"error": "Please provide a valid email address."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    submission = get_object_or_404(
+        Submission,
+        result_id=result_id,
+    )
+
+    try:
+        pdf_file = generate_result_pdf(submission)
+
+        message = EmailMessage(
+            subject="Your College Seek-App Assessment Results",
+            body=(
+                "Hello!\n\n"
+                "Thank you for using College Seek-App.\n"
+                "Attached is a PDF copy of your assessment results.\n\n"
+                f"Result ID: {submission.result_id}\n\n"
+                "Best regards,\n"
+                "College Seek-App"
+            ),
+            from_email=None,
+            to=[email],
+        )
+
+        message.attach(
+            f"College_Seek_Results_{submission.result_id}.pdf",
+            pdf_file,
+            "application/pdf",
+        )
+
+        message.send(fail_silently=False)
+
+        return Response(
+            {"message": "Your results have been sent successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+    except Exception as error:
+
+     traceback.print_exc()
+
+    return Response(
+        {"error": "Unable to send your results. Please try again later."},
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    )

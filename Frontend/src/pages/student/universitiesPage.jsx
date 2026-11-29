@@ -31,7 +31,7 @@ function StudUniv() {
 
     
     if (loading) {
-      return <p className="text-center text-muted">Loading programs...</p>;
+      return <p className="text-center text-muted">Loading universities...</p>;
     }
 
     if (error) {

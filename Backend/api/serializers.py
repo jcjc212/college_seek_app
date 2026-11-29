@@ -55,11 +55,9 @@ class ProgramSerializer(serializers.ModelSerializer):
 class RiasecAnswerInput(serializers.Serializer):
     question = serializers.PrimaryKeyRelatedField(queryset=RiasecQuestion.objects.all())
     value = serializers.IntegerField(min_value=1, max_value=5)
-
 class GradeInput(serializers.Serializer):
     subject = serializers.PrimaryKeyRelatedField(queryset=Subject.objects.all())
-    grade = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0, max_value=100)
-
+    grade_band = serializers.ChoiceField(choices=GradeBand.choices)
 class SubmissionInput(serializers.Serializer):
     strand = serializers.PrimaryKeyRelatedField(queryset=Strand.objects.all())
     riasec_answers = RiasecAnswerInput(many=True)

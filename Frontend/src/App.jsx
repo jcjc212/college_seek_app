@@ -1,7 +1,6 @@
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
-import Button from "react-bootstrap/Button";
 import { React, useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
@@ -26,15 +25,6 @@ import SubResults from "./components/admin/SubResults";
 
 function App() {
 
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_DJANGO_BASE_URL}/`)
-      .then((response) => response.json())
-      .then((data) => setMessage(data.message))
-      .catch((error) => console.error("Error fetching data:", error));
-  }, []);
-    
   return (
     <Router>
       <div className="App">
@@ -46,7 +36,7 @@ function App() {
             <Route path="programs" element={<StudProgram />} />
             <Route path="universities" element={<StudUniv />} />
             <Route path="seek-my-college" element={<AssessmentPage />} />
-            <Route path="results" element={<ResultPage />} />
+            <Route path="results/:resultId" element={<ResultPage />} />
           </Route>
 
           {/* Admin section */}
@@ -62,8 +52,6 @@ function App() {
             <Route path="/admin/results/:id" element={<SubResults />} />
           </Route>
         </Routes>
-
-        <div>{message}</div>
       </div>
     </Router>
   );

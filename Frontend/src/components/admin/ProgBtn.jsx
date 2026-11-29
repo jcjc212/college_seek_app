@@ -4,7 +4,6 @@ import { universities } from "../../mockData";
 import { Badge } from "react-bootstrap";
 import { ViewUni } from "./UniBtn";
 import SearchBar from "../common/SearchBar";
-import EditCareers from "./EditCareers";
 
 function ViewProg({ program }) {
   const [show, setShow] = useState(false);
@@ -88,14 +87,59 @@ function ViewProg({ program }) {
   );
 }
 
-function EditProg({ program }) {
+function EditProg({ program, onRefresh }) {
+  const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
   const [show, setShow] = useState(false);
-
-  const handleShow = () => setShow(true);
-  const handleClose = () => setShow(false);
   const [search, setSearch] = useState("");
+  const [allUniversities, setAllUniversities] = useState([]);
+  const [careersText, setCareersText] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
 
-  const filteredUniversities = universities.filter((university) =>
+  const toLines = (text) =>
+    (text || "")
+      .split(/[\n,]/)
+      .map((c) => c.trim())
+      .filter(Boolean);
+
+  const handleShow = () => {
+    setCareersText(toLines(program.career).join("\n"));
+    setSelectedIds((program.universities || []).map((u) => u.id));
+    setSearch("");
+    setShow(true);
+    fetch(`${BASE}/api/admin/universities/`)
+      .then((res) => res.json())
+      .then((data) => setAllUniversities(data));
+  };
+  const handleClose = () => setShow(false);
+
+  const toggleUniversity = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  const handleSave = async () => {
+    const career = toLines(careersText).join("\n");
+    try {
+      const res = await fetch(`${BASE}/api/admin/programs/${program.id}/`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ career, university_ids: selectedIds }),
+      });
+      if (res.ok) {
+        onRefresh();
+        handleClose();
+      } else {
+        const errors = await res.json();
+        alert("Could not save:\n" + JSON.stringify(errors, null, 2));
+      }
+    } catch (error) {
+      console.error("Failed to update program:", error);
+      alert("Could not reach the server.");
+    }
+  };
+
+  const filteredUniversities = allUniversities.filter((university) =>
     university.name.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -121,75 +165,53 @@ function EditProg({ program }) {
           <Modal.Title className="fs-5">Edit Program</Modal.Title>
         </Modal.Header>
         <Modal.Body className="px-4 py-3 fs-7">
-          <Form.Group className="mb-2">
-            <Row>
-              <h6 className="fw-bold text-primary">{program.name}</h6>
-            </Row>
-          </Form.Group>
+          <h6 className="fw-bold text-primary mb-3">{program.name}</h6>
 
           <div className="rounded border px-2 py-3">
-            <Form.Group className="mb-3">
-              <Row>
-                <Col>
-                  <Form.Label className="fs-7 fw-bold text-primary">
-                    Possible Careers
-                  </Form.Label>
-                </Col>
-              </Row>
-
-              <Row>
-                <EditCareers program={program} />
-              </Row>
-            </Form.Group>
+            <Form.Label className="fs-7 fw-bold text-primary">
+              Possible Careers (one per line)
+            </Form.Label>
+            <Form.Control
+              as="textarea"
+              rows={5}
+              size="sm"
+              value={careersText}
+              onChange={(e) => setCareersText(e.target.value)}
+            />
           </div>
+
           <div className="mt-3 rounded border px-2 py-3">
-            <Form.Group className="mb-3">
-              <Row>
-                <Col className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start ">
-                  <Form.Label className="fs-7 fw-semibold text-primary p-0 m-0">
-                    Universities offering the program
-                  </Form.Label>
-                  <SearchBar
-                    search={search}
-                    setSearch={setSearch}
-                    placeholder="Search University..."
-                  />
-                </Col>
-              </Row>
-              <Row>
-                <Col>
-                  {filteredUniversities.map((university) => (
-                    <div
-                      className="border rounded p-1 mt-2 d-flex align-items-center"
-                      key={university.id}
-                    >
-                      <Form.Check
-                        key={university.id}
-                        type="checkbox"
-                        label={university.name}
-                        value={university.id}
-                        className="d-inline-flex align-items-center gap-2 m-0 ls-1"
-                        defaultChecked={(program.universities || []).some(
-                          (u) => u.name === university.name,
-                        )}
-                      ></Form.Check>
-                    </div>
-                  ))}
-                </Col>
-              </Row>
-            </Form.Group>
+            <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start mb-2">
+              <Form.Label className="fs-7 fw-semibold text-primary p-0 m-0">
+                Universities offering the program
+              </Form.Label>
+              <SearchBar
+                search={search}
+                setSearch={setSearch}
+                placeholder="Search University..."
+              />
+            </div>
+            {filteredUniversities.map((university) => (
+              <div
+                className="border rounded p-1 mt-2 d-flex align-items-center"
+                key={university.id}
+              >
+                <Form.Check
+                  type="checkbox"
+                  label={university.name}
+                  className="d-inline-flex align-items-center gap-2 m-0"
+                  checked={selectedIds.includes(university.id)}
+                  onChange={() => toggleUniversity(university.id)}
+                />
+              </div>
+            ))}
           </div>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="outline-primary" onClick={handleClose}>
             Cancel
           </Button>
-
-          <Button
-            variant="primary"
-            onClick={handleClose}
-            className="text-white"
-          >
+          <Button variant="primary" onClick={handleSave} className="text-white">
             Save Changes
           </Button>
         </Modal.Footer>

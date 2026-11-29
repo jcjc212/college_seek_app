@@ -7,6 +7,12 @@ class UniversitySerializer(serializers.ModelSerializer):
         model = University
         fields = "__all__"
 
+class ProgramSerializer(serializers.ModelSerializer):
+    universities = UniversitySerializer(many=True, read_only=True
+    )
+    class Meta:
+        model = Program
+        fields = "__all__"
 class RiasecAnswerInput(serializers.Serializer):
     question = serializers.PrimaryKeyRelatedField(queryset=RiasecQuestion.objects.all())
     value = serializers.IntegerField(min_value=1, max_value=5)

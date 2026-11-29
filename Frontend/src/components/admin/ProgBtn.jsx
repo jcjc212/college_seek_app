@@ -12,13 +12,15 @@ function ViewProg({ program }) {
   const handleClose = () => setShow(false);
   const [search, setSearch] = useState("");
 
-  const programUniversities = universities.filter((university) =>
-    program.universityIds.includes(university.id),
+  const filteredUniversities = (program.universities || []).filter(
+    (university) =>
+      university.name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const filteredUniversities = programUniversities.filter((university) =>
-    university.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const careers = (program.career || "")
+    .split(/[\n,]/)
+    .map((c) => c.trim())
+    .filter(Boolean);
   return (
     <>
       <Button
@@ -38,17 +40,11 @@ function ViewProg({ program }) {
             <h6 className="fw-bold m-0 text-primary">{program.name}</h6>
           </div>
 
-          <div className="border py-2 px-3 rounded d-flex flex-column gap-1">
-            <span className="fs-8">Number of Times Recommended</span>
-            <span className="fw-bold fs-5 text-primary">
-              {program.recommendationCount}
-            </span>
-          </div>
           <hr className="w-100 my-0 divider-light" />
           <div className="rounded">
             <p className="admin-heading text-primary">Possible Careers</p>
             <div className="d-flex flex-wrap gap-2 mt-2 ">
-              {program.careers.map((career) => (
+              {careers.map((career) => (
                 <Badge
                   key={career}
                   className="rounded fw-normal text-primary rounded-pill fs-8"
@@ -98,10 +94,6 @@ function EditProg({ program }) {
   const handleShow = () => setShow(true);
   const handleClose = () => setShow(false);
   const [search, setSearch] = useState("");
-
-  const programUniversities = universities.filter((university) =>
-    program.universityIds.includes(university.id),
-  );
 
   const filteredUniversities = universities.filter((university) =>
     university.name.toLowerCase().includes(search.toLowerCase()),
@@ -177,8 +169,8 @@ function EditProg({ program }) {
                         label={university.name}
                         value={university.id}
                         className="d-inline-flex align-items-center gap-2 m-0 ls-1"
-                        defaultChecked={program.universityIds.includes(
-                          university.id,
+                        defaultChecked={(program.universities || []).some(
+                          (u) => u.name === university.name,
                         )}
                       ></Form.Check>
                     </div>

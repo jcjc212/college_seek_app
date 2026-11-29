@@ -98,6 +98,9 @@ class UniversityViewSet(viewsets.ModelViewSet):
     queryset = University.objects.all()
     serializer_class = UniversitySerializer
 
+class ProgramViewSet (viewsets.ModelViewSet):
+    queryset = Program.objects.prefetch_related("universities__programs")
+    serializer_class = ProgramSerializer
 @api_view(["POST"])
 def submit_assessment(request):
     serializer = SubmissionInput(data=request.data)

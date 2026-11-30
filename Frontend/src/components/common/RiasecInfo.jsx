@@ -32,12 +32,6 @@ export function RiasecGraph({results}) {
                   <div className="d-flex gap-2 align-items-center riasec-label"> 
                     {LetterModal && <LetterModal />}
                     <span>{item.category}</span>
-                    {item.is_highest && (
-                      <Badge bg="success" className="fw-normal">Highest</Badge>
-                    )}
-                    {item.is_lowest && (
-                      <Badge bg="secondary" className="fw-normal">Lowest</Badge>
-                    )}
                   </div>
                   <ProgressBar
                     now={item.percentage}

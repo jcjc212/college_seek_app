@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
 import "../../Admin.css";
-import { programs } from "../../mockData";
 import SearchBar from "../common/SearchBar";
 
 function AddUni({ onRefresh }) {
@@ -19,11 +18,27 @@ function AddUni({ onRefresh }) {
     max_tuition: "",
     scholarship_available: false,
     admission_requirements: "",
+    program_ids: [],
   };
+
+  const toggleProgram = (id) =>
+    setForm((prev) => ({
+      ...prev,
+      program_ids: prev.program_ids.includes(id)
+        ? prev.program_ids.filter((x) => x !== id)
+        : [...prev.program_ids, id],
+    }));
 
   const [form, setForm] = useState(emptyForm);
   const [show, setShow] = useState(false);
-  const handleShow = () => setShow(true);
+  const [allPrograms, setAllPrograms] = useState([]);
+
+  const handleShow = () => {
+    setShow(true);
+    fetch(`${import.meta.env.VITE_DJANGO_BASE_URL}/api/programs/`)
+      .then((res) => res.json())
+      .then((data) => setAllPrograms(data));
+  };
   const handleClose = () => {
     setForm(emptyForm);
     setShow(false);
@@ -55,6 +70,7 @@ function AddUni({ onRefresh }) {
       max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
       scholarship_available: form.scholarship_available,
       admission_requirements: form.admission_requirements,
+      program_ids: form.program_ids,
     };
 
     try {
@@ -81,7 +97,7 @@ function AddUni({ onRefresh }) {
   };
   const [search, setSearch] = useState("");
 
-  const filteredPrograms = programs.filter((program) =>
+  const filteredPrograms = allPrograms.filter((program) =>
     program.name.toLowerCase().includes(search.toLowerCase()),
   );
   return (
@@ -339,12 +355,16 @@ function AddUni({ onRefresh }) {
                 />
               </div>
               {filteredPrograms.map((program) => (
-                <div className="border rounded p-1 mt-2 d-flex align-items-center">
+                <div
+                  key={program.id}
+                  className="border rounded p-1 mt-2 d-flex align-items-center"
+                >
                   <Form.Check
                     type="checkbox"
                     label={program.name}
-                    value="1"
                     size="sm"
+                    checked={form.program_ids.includes(program.id)}
+                    onChange={() => toggleProgram(program.id)}
                   />
                 </div>
               ))}

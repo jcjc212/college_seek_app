@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { programs } from "../../mockData";
 import {
   Button,
   Modal,
@@ -178,14 +177,19 @@ function EditUni({ university, onRefresh }) {
     max_tuition: u.max_tuition ?? "",
     scholarship_available: u.scholarship_available ?? false,
     admission_requirements: u.admission_requirements ?? "",
+    program_ids: u.program_ids ?? [],
   });
 
   const [form, setForm] = useState(toForm(university));
   const [show, setShow] = useState(false);
+  const [allPrograms, setAllPrograms] = useState([]);
 
   const handleShow = () => {
     setForm(toForm(university));
     setShow(true);
+    fetch(`${import.meta.env.VITE_DJANGO_BASE_URL}/api/programs/`)
+      .then((res) => res.json())
+      .then((data) => setAllPrograms(data));
   };
   const handleClose = () => setShow(false);
 
@@ -193,6 +197,14 @@ function EditUni({ university, onRefresh }) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
+  const toggleProgram = (id) =>
+    setForm((prev) => ({
+      ...prev,
+      program_ids: prev.program_ids.includes(id)
+        ? prev.program_ids.filter((x) => x !== id)
+        : [...prev.program_ids, id],
+    }));
 
   const handleSave = async () => {
     if (!form.name.trim()) {
@@ -215,6 +227,7 @@ function EditUni({ university, onRefresh }) {
       max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
       scholarship_available: form.scholarship_available,
       admission_requirements: form.admission_requirements,
+      program_ids: form.program_ids,
     };
 
     try {
@@ -242,8 +255,8 @@ function EditUni({ university, onRefresh }) {
 
   const [search, setSearch] = useState("");
 
-  const filteredPrograms = (university.programs || []).filter((name) =>
-    name.toLowerCase().includes(search.toLowerCase()),
+  const filteredPrograms = allPrograms.filter((program) =>
+    program.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -488,16 +501,17 @@ function EditUni({ university, onRefresh }) {
                   placeholder="Search University..."
                 />
               </div>
-              {programs.map((program) => (
-                <div className="border rounded p-1 mt-2 d-flex align-items-center">
+              {filteredPrograms.map((program) => (
+                <div
+                  key={program.id}
+                  className="border rounded p-1 mt-2 d-flex align-items-center"
+                >
                   <Form.Check
                     type="checkbox"
                     label={program.name}
-                    value="1"
                     size="sm"
-                    defaultChecked={(university.programs || []).includes(
-                      program.name,
-                    )}
+                    checked={form.program_ids.includes(program.id)}
+                    onChange={() => toggleProgram(program.id)}
                   />
                 </div>
               ))}

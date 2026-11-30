@@ -1,6 +1,5 @@
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
 import { useState } from "react";
-import { universities } from "../../mockData";
 import { Badge } from "react-bootstrap";
 import { ViewUni } from "./UniBtn";
 import SearchBar from "../common/SearchBar";

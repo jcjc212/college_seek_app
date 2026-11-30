@@ -12,7 +12,16 @@ from .models import (
 )
 
 class UniversitySerializer(serializers.ModelSerializer):
-    programs = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
+    programs = serializers.SlugRelatedField(
+        many=True, read_only=True, slug_field="name"
+    )
+    program_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Program.objects.all(),
+        source="programs",
+        required=False,
+    )
+
     class Meta:
         model = University
         fields = "__all__"

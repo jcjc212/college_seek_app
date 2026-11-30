@@ -7,6 +7,7 @@ from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.db import transaction
+from django.db.models.functions import Lower
 from rest_framework import viewsets
 from rest_framework.decorators import api_view, parser_classes, throttle_classes
 from rest_framework.throttling import AnonRateThrottle
@@ -118,11 +119,12 @@ def subject_list(request):
     )
 
 class UniversityViewSet(viewsets.ModelViewSet):
-    queryset = University.objects.all()
+    queryset = University.objects.all().order_by(Lower("name"))
     serializer_class = UniversitySerializer
 
 class ProgramViewSet (viewsets.ModelViewSet):
-    queryset = Program.objects.prefetch_related("universities__programs")
+
+    queryset = Program.objects.prefetch_related("universities__programs").order_by(Lower("name"))
     serializer_class = ProgramSerializer
 @api_view(["POST"])
 def submit_assessment(request):

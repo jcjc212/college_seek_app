@@ -1,17 +1,37 @@
 import "../../Admin.css";
-import { profileInformation } from "../../mockData";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Container, Card, Button, Row, Col } from "react-bootstrap";
+import { adminFetch } from "../../utils/api";
 import EditProfile from "../../components/admin/EditProfile";
 import ViewProfile from "../../components/admin/ViewProfile";
 import ChangePassword from "../../components/admin/ChangePassword";
-import { Container, Card, Button, Row, Col } from "react-bootstrap";
 
 function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
-  const [adminProfile, setAdminProfile] = useState(profileInformation[0]);
+  const [adminProfile, setAdminProfile] = useState(null);
   const [changePassword, setChangePassword] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    adminFetch("/api/admin/profile/")
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        return res.json();
+      })
+      .then(setAdminProfile)
+      .catch((err) => {
+        console.error("Failed to load profile:", err);
+        setError("Could not load your profile.");
+      });
+  }, []);
+
+  if (error) return <p className="text-danger mt-5">{error}</p>;
+  if (!adminProfile)
+    return <p className="text-muted mt-5">Loading profile...</p>;
+
   return (
-    <Container className="py-4  px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
+    <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
       <div className="d-flex gap-1 flex-column">
         <h5 className="d-flex justify-content-start admin-heading m-0">
           Profile
@@ -26,7 +46,6 @@ function ProfilePage() {
         <Card.Body className="p-3">
           {!isEditing ? (
             <ViewProfile
-              setAdminProfile={setAdminProfile}
               adminProfile={adminProfile}
               setIsEditing={setIsEditing}
             />
@@ -49,27 +68,33 @@ function ProfilePage() {
                   <span className="fs-6 fw-bold text-primary">Security</span>
                   <Button
                     variant="transparent"
-                    onClick={() => setChangePassword(true)}
+                    onClick={() => {
+                      setPasswordChanged(false);
+                      setChangePassword(true);
+                    }}
                     className="table-btn border-0"
                   >
                     <i className="bi bi-pencil-fill"></i>
                   </Button>
                 </div>
               </Row>
-
               <hr className="my-2 divider-light" />
-
               <Row className="d-flex gap-2 fs-7 p-2 text-start">
                 <Col xs={12} md={4} className="fw-bold">
                   Password
                 </Col>
-                <Col>{adminProfile.password}</Col>
+                <Col>
+                  ••••••••
+                  {passwordChanged && (
+                    <span className="text-success ms-2">Password updated.</span>
+                  )}
+                </Col>
               </Row>
             </>
           ) : (
             <ChangePassword
-              changePassword={changePassword}
               setChangePassword={setChangePassword}
+              onSuccess={() => setPasswordChanged(true)}
             />
           )}
         </Card.Body>

@@ -7,17 +7,29 @@ import {
   ProgressBar,
   Modal,
 } from "react-bootstrap";
-import { submissions, programs, universities } from "../../mockData";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { adminFetch } from "../../utils/api";
 import "../../admin.css";
 
 function DashboardPage() {
   const [showAllPrograms, setShowAllPrograms] = useState(false);
-  const topPrograms = [...programs]
-    .sort((a, b) => b.recommendationCount - a.recommendationCount)
-    .slice(0, 5);
+  const [stats, setStats] = useState({
+    totals: { results: 0, programs: 0, universities: 0 },
+    programs: [],
+  });
+
+  useEffect(() => {
+    adminFetch("/api/admin/dashboard/")
+      .then((res) => res.json())
+      .then(setStats)
+      .catch(() => {});
+  }, []);
+
+  const programs = stats.programs;
+  const topPrograms = programs.slice(0, 5);
   const maxRecommendations = Math.max(
-    ...programs.map((program) => program.recommendationCount),
+    1,
+    ...programs.map((p) => p.recommendationCount),
   );
   return (
     <Container className="py-4 px-md-5 px-3 d-flex gap-4 flex-column admin-pages bg-light">
@@ -41,7 +53,9 @@ function DashboardPage() {
               <i class="bi bi-clipboard-check fs-1"></i>
               <div className="text-start">
                 <p className="fs-7">Results</p>
-                <h4 className="fw-bold m-0 text-black">{submissions.length}</h4>
+                <h4 className="fw-bold m-0 text-black">
+                  {stats.totals.results}
+                </h4>
               </div>
             </Card.Body>
           </Card>
@@ -55,7 +69,9 @@ function DashboardPage() {
               <i class="bi bi-mortarboard fs-1"></i>
               <div className="text-start">
                 <p className="fs-7">Programs</p>
-                <h4 className="fw-bold m-0 text-black">{programs.length}</h4>
+                <h4 className="fw-bold m-0 text-black">
+                  {stats.totals.programs}
+                </h4>
               </div>
             </Card.Body>
           </Card>
@@ -70,7 +86,7 @@ function DashboardPage() {
               <div className="text-start">
                 <p className="fs-7">Universities</p>
                 <h4 className="fw-bold m-0 text-black">
-                  {universities.length}
+                  {stats.totals.universities}
                 </h4>
               </div>
             </Card.Body>

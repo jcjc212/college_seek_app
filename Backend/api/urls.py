@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
+from . import admin_views
 
 router = DefaultRouter()
 router.register(r'universities', views.UniversityViewSet, basename='admin-university')
@@ -12,6 +13,7 @@ urlpatterns = [
     path("riasecquestion/", views.riasec_question_list),
     path("strands/", views.strand_list),
     path("subjects/", views.subject_list),
+    path("admin/dashboard/", admin_views.dashboard),
     path("admin/", include(router.urls)),
     path("submissions/", views.submit_assessment),
     path("results/<str:result_id>/", views.result_detail),

@@ -3,14 +3,43 @@ import seek_app_logo from "../../assets/seek_app_logo.png";
 import "../../Admin.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { saveSession } from "../../utils/api";
 function LogIn() {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogIn = () => {
-    event.preventDefault();
-    navigate("/admin/dashboard");
+  const handleLogIn = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/login/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        },
+      );
+      const data = await res.json();
+      if (res.ok) {
+        saveSession(data.token, data.user);
+        navigate("/admin/dashboard");
+      } else if (res.status === 429) {
+        setError("Too many attempts. Please wait a minute and try again.");
+      } else {
+        setError(data.detail || "Login failed.");
+      }
+    } catch {
+      setError("Could not reach the server.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -47,10 +76,12 @@ function LogIn() {
                 className="mb-3"
               >
                 <Form.Control
-                  type="email"
+                  type="text"
                   placeholder="Email"
                   size="sm"
                   className="custom-placeholder"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </FloatingLabel>
 
@@ -64,6 +95,8 @@ function LogIn() {
                   placeholder="Password"
                   size="sm"
                   className="custom-placeholder"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
               </FloatingLabel>
               <Button
@@ -74,12 +107,14 @@ function LogIn() {
               >
                 Forgot Password?
               </Button>
+              {error && <p className="text-danger fs-7 mb-2">{error}</p>}
               <Button
                 variant="primary"
                 type="submit"
+                disabled={loading}
                 className="w-100 text-light rounded-pill"
               >
-                Log in
+                {loading ? "Logging in..." : "Log in"}
               </Button>
             </Form>
           </Card.Body>

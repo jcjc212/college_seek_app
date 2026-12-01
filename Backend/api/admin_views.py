@@ -9,7 +9,6 @@ from rest_framework.decorators import (
 )
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
 
 from .models import Program, Submission, University
 from .serializers import ProgramSerializer, UniversitySerializer
@@ -17,6 +16,10 @@ from django.utils import timezone
 
 from .models import Program, Recommendation, Submission, University
 from django.shortcuts import get_object_or_404
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 
 def admin_api(methods):
@@ -136,3 +139,83 @@ def submission_detail(request, result_id):
         "date_submitted": local_date(submission.created_at),
         "strand": submission.strand.name if submission.strand else None,
     })
+
+
+def profile_data(user):
+    full_name = f"{user.first_name} {user.last_name}".strip()
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "full_name": full_name or user.username,
+        "role": "Superuser" if user.is_superuser else "Staff",
+    }
+
+
+@admin_api(["GET", "PATCH"])
+def profile(request):
+    user = request.user
+
+    if request.method == "PATCH":
+        first = str(request.data.get("first_name", user.first_name)).strip()
+        last = str(request.data.get("last_name", user.last_name)).strip()
+        email = str(request.data.get("email", user.email)).strip()
+
+        errors = {}
+        if len(first) > 150:
+            errors["first_name"] = "Too long."
+        if len(last) > 150:
+            errors["last_name"] = "Too long."
+        if not email:
+            errors["email"] = "Email is required."
+        else:
+            try:
+                validate_email(email)
+            except DjangoValidationError:
+                errors["email"] = "Enter a valid email address."
+            else:
+                taken = (
+                    get_user_model().objects.filter(email__iexact=email)
+                    .exclude(pk=user.pk).exists()
+                )
+                if taken:
+                    errors["email"] = "That email is already used by another account."
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+
+        user.first_name, user.last_name, user.email = first, last, email
+        user.save(update_fields=["first_name", "last_name", "email"])
+
+    return Response(profile_data(user))
+
+
+class PasswordThrottle(UserRateThrottle):
+    rate = "5/min"
+
+
+@admin_api(["POST"])
+@throttle_classes([PasswordThrottle])
+def change_password(request):
+    user = request.user
+    current = str(request.data.get("current_password", ""))
+    new = str(request.data.get("new_password", ""))
+
+    if not user.check_password(current):
+        return Response({"current_password": "Current password is incorrect."},
+                        status=status.HTTP_400_BAD_REQUEST)
+    if new == current:
+        return Response({"new_password": ["New password must be different."]},
+                        status=status.HTTP_400_BAD_REQUEST)
+    try:
+        validate_password(new, user=user)
+    except DjangoValidationError as e:
+        return Response({"new_password": list(e.messages)},
+                        status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(new)
+    user.save()
+    Token.objects.filter(user=user).delete()          # old token stops working
+    token = Token.objects.create(user=user)
+    return Response({"token": token.key})

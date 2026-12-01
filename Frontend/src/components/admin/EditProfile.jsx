@@ -1,23 +1,64 @@
 import { useState } from "react";
 import { Form, Button, Row, Col } from "react-bootstrap";
+import { adminFetch } from "../../utils/api";
+
 function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
-  const [name, setName] = useState(adminProfile.fullName);
-  const [email, setEmail] = useState(adminProfile.email);
-  const [role, setRole] = useState(adminProfile.role);
+  const [form, setForm] = useState({
+    first_name: adminProfile.first_name,
+    last_name: adminProfile.last_name,
+    email: adminProfile.email,
+  });
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
-    setAdminProfile({
-      ...adminProfile,
-      fullName: name,
-      email: email,
-      role: role,
-    });
-    setIsEditing(false);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleCancel = () => {
-    setIsEditing(false);
+  const handleSave = async () => {
+    setSaving(true);
+    setErrors({});
+    try {
+      const res = await adminFetch("/api/admin/profile/", {
+        method: "PATCH",
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setAdminProfile(data);
+        setIsEditing(false);
+      } else {
+        setErrors(data);
+      }
+    } catch (error) {
+      console.error("Failed to update profile:", error);
+      setErrors({ general: "Could not reach the server." });
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const field = (label, name, type = "text") => (
+    <Row>
+      <Col xs={12} md={4} className="fw-bold">
+        {label}
+      </Col>
+      <Col>
+        <Form.Control
+          type={type}
+          name={name}
+          value={form[name]}
+          className="fs-7"
+          onChange={handleChange}
+        />
+        {errors[name] && (
+          <div className="text-danger fs-8 mt-1">{errors[name]}</div>
+        )}
+      </Col>
+    </Row>
+  );
+
   return (
     <>
       <Row>
@@ -29,55 +70,23 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       </Row>
       <hr className="my-2 divider-light" />
       <Form className="d-flex flex-column gap-3 mb-3 text-start fs-7 p-2">
+        {field("First Name", "first_name")}
+        {field("Last Name", "last_name")}
+        {field("Email Address", "email", "email")}
         <Row>
           <Col xs={12} md={4} className="fw-bold">
-            {" "}
-            Name{" "}
+            Role
           </Col>
-          <Col>
-            <Form.Control
-              type="text"
-              value={name}
-              className="fs-7"
-              onChange={(e) => setName(e.target.value)}
-            />
-          </Col>
+          <Col>{adminProfile.role}</Col>
         </Row>
-        <Row>
-          <Col xs={12} md={4} className="fw-bold">
-            {" "}
-            Email Address{" "}
-          </Col>
-          <Col>
-            <Form.Control
-              type="email"
-              value={email}
-              className="fs-7"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Col>
-        </Row>
-        <Row>
-          <Col xs={12} md={4} className="fw-bold">
-            {" "}
-            Role{" "}
-          </Col>
-          <Col>
-            <Form.Control
-              type="text"
-              value={role}
-              className="fs-7"
-              onChange={(e) => setRole(e.target.value)}
-            />
-          </Col>
-        </Row>
+        {errors.general && <div className="text-danger">{errors.general}</div>}
       </Form>
       <div className="d-flex justify-content-end gap-2">
         <Button
           variant="outline-primary"
           className="w-auto text-light"
           size="sm"
-          onClick={handleCancel}
+          onClick={() => setIsEditing(false)}
         >
           Cancel
         </Button>
@@ -86,8 +95,9 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
           className="w-auto text-light"
           size="sm"
           onClick={handleSave}
+          disabled={saving}
         >
-          Save
+          {saving ? "Saving..." : "Save"}
         </Button>
       </div>
     </>

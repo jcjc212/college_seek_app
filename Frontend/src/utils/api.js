@@ -27,3 +27,5 @@ export async function adminFetch(path, options = {}) {
   }
   return res;
 }
+
+export const setToken = (token) => localStorage.setItem("adminToken", token);

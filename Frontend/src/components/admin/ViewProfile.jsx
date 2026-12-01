@@ -1,9 +1,13 @@
 import { Button, Row, Col } from "react-bootstrap";
-import EditProfile from "./EditProfile";
-import { useState } from "react";
-import { profileInformation } from "../../mockData";
 
 function ViewProfile({ adminProfile, setIsEditing }) {
+  const fields = [
+    ["Name", adminProfile.full_name],
+    ["Username", adminProfile.username],
+    ["Email Address", adminProfile.email || "Not set"],
+    ["Role", adminProfile.role],
+  ];
+
   return (
     <>
       <Row>
@@ -23,30 +27,15 @@ function ViewProfile({ adminProfile, setIsEditing }) {
       <hr className="my-2 divider-light" />
 
       <div className="d-flex flex-column gap-4 fs-7 text-start p-2">
-        <Row>
-          <Col xs={12} md={4} className="fw-bold">
-            {" "}
-            Name{" "}
-          </Col>
-          <Col> {adminProfile.fullName} </Col>
-        </Row>
-
-        <Row>
-          <Col xs={12} md={4} className="fw-bold">
-            {" "}
-            Email Address{" "}
-          </Col>
-          <Col> {adminProfile.email} </Col>
-        </Row>
-        <Row>
-          <Col xs={12} md={4} className="fw-bold">
-            {" "}
-            Role{" "}
-          </Col>
-          <Col> {adminProfile.role} </Col>
-        </Row>
+        {fields.map(([label, value]) => (
+          <Row key={label}>
+            <Col xs={12} md={4} className="fw-bold">
+              {label}
+            </Col>
+            <Col>{value}</Col>
+          </Row>
+        ))}
       </div>
-      <div className="d-flex justify-content-end"></div>
     </>
   );
 }

@@ -16,6 +16,7 @@ from .serializers import ProgramSerializer, UniversitySerializer
 from django.utils import timezone
 
 from .models import Program, Recommendation, Submission, University
+from django.shortcuts import get_object_or_404
 
 
 def admin_api(methods):
@@ -124,3 +125,14 @@ def submission_list(request):
             "top_recommendation": first.program.name if first else None,
         })
     return Response(data)
+
+@admin_api(["GET"])
+def submission_detail(request, result_id):
+    submission = get_object_or_404(
+        Submission.objects.select_related("strand"), result_id=result_id
+    )
+    return Response({
+        "result_id": submission.result_id,
+        "date_submitted": local_date(submission.created_at),
+        "strand": submission.strand.name if submission.strand else None,
+    })

@@ -1,21 +1,61 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { submissions, universities } from "../../mockData";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { Row, Col, Container, Button } from "react-bootstrap";
+import { adminFetch } from "../../utils/api";
 import "../../Student.css";
-import { Row, Col, Container, Form, Button } from "react-bootstrap";
-import EmailAddress from "../common/EmailAddress";
-import { SendButton } from "../common/seekappButton";
 import ProgramResult from "../student/programResult";
 import UniversityResult from "../student/universityResult";
 import UniversityFilter from "../common/UniversityFilter";
-import RiasecResults from "../common/RiasecResults";
-import { RetakeButton } from "../common/seekappButton";
+import { RiasecGraph } from "../common/RiasecInfo";
+
+const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
+
+const formatDate = (isoDate) =>
+  new Date(`${isoDate}T00:00:00`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
 function SubResults() {
+  const { id } = useParams();
+  const [meta, setMeta] = useState(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [minTuition, setMinTuition] = useState("");
   const [maxTuition, setMaxTuition] = useState("");
+
+  useEffect(() => {
+    setMeta(null);
+    setResult(null);
+    setError("");
+    setSelectedProgram(null);
+
+    Promise.all([
+      adminFetch(`/api/admin/submissions/${id}/`),
+      fetch(`${BASE}/api/results/${id}/`),
+    ])
+      .then(async ([metaRes, resultRes]) => {
+        if (metaRes.status === 404 || resultRes.status === 404) {
+          throw new Error("Result not found.");
+        }
+        if (!metaRes.ok || !resultRes.ok) {
+          throw new Error("Could not load this result.");
+        }
+        setMeta(await metaRes.json());
+        setResult(await resultRes.json());
+      })
+      .catch((err) => {
+        console.error("Failed to load result:", err);
+        setError(err.message);
+      });
+  }, [id]);
+
+  if (error) return <p className="text-center text-danger mt-5">{error}</p>;
+  if (!meta || !result)
+    return <p className="text-center text-muted mt-5">Loading result...</p>;
 
   return (
     <Container className="py-4 px-md-5 px-3 vh-100 overflow-scroll">
@@ -27,22 +67,24 @@ function SubResults() {
             className="me-2"
             size="md"
           >
-            {" "}
-            <i class="bi bi-arrow-left"></i>
+            <i className="bi bi-arrow-left"></i>
           </Button>
 
           <h6 className="d-flex justify-content-start admin-heading m-0">
-            RS-0820-001
+            {meta.result_id}
           </h6>
 
           <p className="d-flex justify-content-start admin-subheading ml-2">
-            August 20, 2026
+            {formatDate(meta.date_submitted)}
+            {meta.strand && ` · ${meta.strand}`}
           </p>
         </div>
         <hr className="w-100 my-0 divider" />
       </Row>
 
-      <RiasecResults />
+      <Row className="px-md-5 px-2">
+        <RiasecGraph results={result.riasec} />
+      </Row>
 
       <Row className="d-flex justify-content-center gap-5 gap-md-0 align-items-stretch py-5 px-md-5 pt-3 text-start h-90">
         <Col className="h-100">
@@ -51,6 +93,7 @@ function SubResults() {
           </div>
           <div className="h-100 overflow-auto scroll px-1">
             <ProgramResult
+              programs={result.programs}
               onSelectProgram={setSelectedProgram}
               selectedProgram={selectedProgram}
             />

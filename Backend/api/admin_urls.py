@@ -12,4 +12,6 @@ urlpatterns = [
     path("logout/", admin_views.admin_logout),
     path("dashboard/", admin_views.dashboard),
     path("", include(router.urls)),
+    path("submissions/", admin_views.submission_list),
+    path("submissions/<str:result_id>/", admin_views.submission_detail),
 ]

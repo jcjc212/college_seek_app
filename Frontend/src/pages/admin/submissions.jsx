@@ -4,8 +4,8 @@ import ResultFilter from "../../components/admin/ResultFilter";
 import SubTable from "../../components/admin/SubTable";
 import TablePage from "../../components/admin/TablePage";
 import "../../Admin.css";
-import { useState } from "react";
-import { submissions } from "../../mockData";
+import { useState, useEffect } from "react";
+import { adminFetch } from "../../utils/api";
 
 function AdminSubmissionsPage() {
   const [search, setSearch] = useState("");
@@ -13,15 +13,32 @@ function AdminSubmissionsPage() {
   const [endDate, setEndDate] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [submissions, setSubmissions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    adminFetch("/api/admin/submissions/")
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        return res.json();
+      })
+      .then(setSubmissions)
+      .catch((err) => {
+        console.error("Failed to load submissions:", err);
+        setError("Could not load results.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const filteredSubmissions = submissions.filter((submission) => {
-    const matchesSearch = submission.id
+    const matchesSearch = submission.result_id
       .toLowerCase()
       .includes(search.toLowerCase());
 
     const matchesDate =
-      (startDate !== "" ? submission.dateSubmitted >= startDate : true) &&
-      (endDate !== "" ? submission.dateSubmitted <= endDate : true);
+      (startDate !== "" ? submission.date_submitted >= startDate : true) &&
+      (endDate !== "" ? submission.date_submitted <= endDate : true);
 
     return matchesSearch && matchesDate;
   });
@@ -56,6 +73,8 @@ function AdminSubmissionsPage() {
             setEndDate={setEndDate}
           />
         </div>
+        {loading && <p className="text-muted">Loading results...</p>}
+        {error && <p className="text-danger">{error}</p>}
         <SubTable submissions={displayedSubmissions} />
         <TablePage
           entriesPerPage={entriesPerPage}

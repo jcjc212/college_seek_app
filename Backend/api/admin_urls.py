@@ -1,0 +1,15 @@
+from django.urls import include, path
+from rest_framework.routers import SimpleRouter
+
+from . import admin_views
+
+router = SimpleRouter()
+router.register(r"universities", admin_views.UniversityViewSet, basename="admin-university")
+router.register(r"programs", admin_views.ProgramViewSet, basename="admin-program")
+
+urlpatterns = [
+    path("login/", admin_views.admin_login),
+    path("logout/", admin_views.admin_logout),
+    path("dashboard/", admin_views.dashboard),
+    path("", include(router.urls)),
+]

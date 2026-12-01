@@ -7,25 +7,14 @@ from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.db import transaction
-from django.db.models.functions import Lower
-from rest_framework import viewsets
 from rest_framework.decorators import api_view, parser_classes, throttle_classes
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework import status
-from .serializers import UniversitySerializer, ProgramSerializer, SubmissionInput, GradeInput, RiasecAnswerInput
+from .serializers import SubmissionInput, GradeInput, RiasecAnswerInput
 from .models import Program, University, RiasecQuestion, Strand, Subject, StrandSubject,  Submission, RiasecAnswer, AcademicInformation, RiasecScore, Recommendation
 from .recommend import rank_programs
-from django.contrib.auth import get_user_model
-from rest_framework.authtoken.models import Token
-from rest_framework.authentication import TokenAuthentication, SessionAuthentication
-from rest_framework.decorators import (
-    api_view, parser_classes, permission_classes,
-    authentication_classes, throttle_classes,
-)
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
-from rest_framework.throttling import AnonRateThrottle
 from .ocr_service import (
     extract_document,
     extract_subject_rows,
@@ -127,17 +116,7 @@ def subject_list(request):
         list(rq.values("id", "name", "grade_level", "category").distinct()), safe=False
     )
 
-class UniversityViewSet(viewsets.ModelViewSet):
-    authentication_classes = [TokenAuthentication, SessionAuthentication]
-    permission_classes = [IsAdminUser]
-    queryset = University.objects.all().order_by(Lower("name"))
-    serializer_class = UniversitySerializer
 
-class ProgramViewSet (viewsets.ModelViewSet):
-    authentication_classes = [TokenAuthentication, SessionAuthentication]
-    permission_classes = [IsAdminUser]
-    queryset = Program.objects.prefetch_related("universities__programs").order_by(Lower("name"))
-    serializer_class = ProgramSerializer
 @api_view(["POST"])
 def submit_assessment(request):
     serializer = SubmissionInput(data=request.data)
@@ -576,41 +555,3 @@ def email_result(request, result_id):
         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )
 
-class LoginThrottle(AnonRateThrottle):
-    rate = "10/min"          # slows down password guessing
-
-
-@api_view(["POST"])
-@authentication_classes([])
-@permission_classes([AllowAny])
-@throttle_classes([LoginThrottle])
-def admin_login(request):
-    identifier = str(request.data.get("email", "")).strip()
-    password = str(request.data.get("password", ""))
-    fail = Response({"detail": "Invalid email or password."},
-                    status=status.HTTP_401_UNAUTHORIZED)
-    if not identifier or not password:
-        return fail
-
-    User = get_user_model()
-    user = (
-        User.objects.filter(email__iexact=identifier).first()
-        or User.objects.filter(username__iexact=identifier).first()
-    )
-    if (user is None or not user.is_active or not user.is_staff
-            or not user.check_password(password)):
-        return fail
-
-    token, _ = Token.objects.get_or_create(user=user)
-    return Response({
-        "token": token.key,
-        "user": {"id": user.id, "username": user.username, "email": user.email},
-    })
-
-
-@api_view(["POST"])
-@authentication_classes([TokenAuthentication])
-@permission_classes([IsAuthenticated])
-def admin_logout(request):
-    Token.objects.filter(user=request.user).delete()
-    return Response(status=status.HTTP_204_NO_CONTENT)

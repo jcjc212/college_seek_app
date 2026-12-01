@@ -20,4 +20,6 @@ urlpatterns = [
     "results/<str:result_id>/email/",
     views.email_result,
 ),
+path("admin/login/", views.admin_login),
+path("admin/logout/", views.admin_logout),
 ]

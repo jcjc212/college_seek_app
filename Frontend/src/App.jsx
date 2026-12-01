@@ -24,7 +24,6 @@ import DashboardPage from "./pages/admin/dashboard";
 import SubResults from "./components/admin/SubResults";
 
 function App() {
-
   return (
     <Router>
       <div className="App">
@@ -48,7 +47,7 @@ function App() {
             <Route path="programs" element={<AdminProgramsPage />} />
             <Route path="universities" element={<AdminUniversitiesPage />} />
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="logout" element={<Navigate to="/LogIn" />} />
+            <Route path="logout" element={<Navigate to="/admin/login" />} />
             <Route path="/admin/results/:id" element={<SubResults />} />
           </Route>
         </Routes>

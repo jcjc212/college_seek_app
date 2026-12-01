@@ -49,7 +49,7 @@ function ResultFilter({ startDate, setStartDate, endDate, setEndDate }) {
                 placeholder="end"
                 value={tempEndDate}
                 size="sm"
-                onChange={(event) => setEndDate(event.target.value)}
+                onChange={(event) => setTempEndDate(event.target.value)}
               />
             </div>
           </Form.Group>

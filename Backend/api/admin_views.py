@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.db.models.functions import Lower
 from rest_framework import status, viewsets
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
@@ -13,6 +13,9 @@ from rest_framework.throttling import AnonRateThrottle
 
 from .models import Program, Submission, University
 from .serializers import ProgramSerializer, UniversitySerializer
+from django.utils import timezone
+
+from .models import Program, Recommendation, Submission, University
 
 
 def admin_api(methods):
@@ -94,3 +97,30 @@ def dashboard(request):
             for p in programs
         ],
     })
+
+def local_date(dt):
+    """Date in the project's time zone, as YYYY-MM-DD."""
+    if timezone.is_aware(dt):
+        dt = timezone.localtime(dt)
+    return dt.date().isoformat()
+
+
+@admin_api(["GET"])
+def submission_list(request):
+    recs = Recommendation.objects.select_related("program").order_by("rank")
+    submissions = (
+        Submission.objects
+        .select_related("strand")
+        .prefetch_related(Prefetch("recommendations", queryset=recs))
+        .order_by("-created_at")
+    )
+    data = []
+    for s in submissions:
+        first = next(iter(s.recommendations.all()), None)
+        data.append({
+            "result_id": s.result_id,
+            "date_submitted": local_date(s.created_at),
+            "strand": s.strand.name if s.strand else None,
+            "top_recommendation": first.program.name if first else None,
+        })
+    return Response(data)

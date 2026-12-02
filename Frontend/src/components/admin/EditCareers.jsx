@@ -1,9 +1,6 @@
-import { useState } from "react";
 import { Col, Form, Button } from "react-bootstrap";
 
-function EditCareers({ program }) {
-  const [career, setCareers] = useState(program.careers);
-
+function EditCareers({ careers, setCareers }) {
   const handleChange = (index, value) => {
     setCareers((current) => current.map((c, i) => (i === index ? value : c)));
   };
@@ -15,14 +12,14 @@ function EditCareers({ program }) {
   const handleDelete = (index) => {
     setCareers((prev) => prev.filter((_, i) => i !== index));
   };
+
   return (
     <Col className="d-flex flex-column gap-2">
-      {career.map((career, index) => (
+      {careers.map((career, index) => (
         <div key={index} className="d-flex gap-2">
           <Form.Control
             value={career}
             type="text"
-            defaultValue={career}
             onChange={(e) => handleChange(index, e.target.value)}
             size="sm"
           />

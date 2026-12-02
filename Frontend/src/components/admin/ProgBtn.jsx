@@ -1,10 +1,15 @@
-import { Button, Modal, Form, Row, Col } from "react-bootstrap";
-import { useState } from "react";
-import { universities } from "../../mockData";
-import { Badge } from "react-bootstrap";
+import { Button, Modal, Form, Row, Col, Badge } from "react-bootstrap";
+import { useState, useEffect } from "react";
 import { ViewUni } from "./UniBtn";
 import SearchBar from "../common/SearchBar";
 import EditCareers from "./EditCareers";
+import { adminFetch } from "../../utils/api";
+
+const parseCareers = (careerStr) =>
+  (careerStr || "")
+    .split(/[\n,]/)
+    .map((c) => c.trim())
+    .filter(Boolean);
 
 function ViewProg({ program }) {
   const [show, setShow] = useState(false);
@@ -17,10 +22,8 @@ function ViewProg({ program }) {
       university.name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const careers = (program.career || "")
-    .split(/[\n,]/)
-    .map((c) => c.trim())
-    .filter(Boolean);
+  const careers = parseCareers(program.career);
+
   return (
     <>
       <Button
@@ -28,7 +31,7 @@ function ViewProg({ program }) {
         onClick={handleShow}
         className="table-btn"
       >
-        <i class="bi bi-eye-fill"></i>
+        <i className="bi bi-eye-fill"></i>
       </Button>
 
       <Modal centered scrollable show={show} onHide={handleClose} size="lg">
@@ -44,15 +47,19 @@ function ViewProg({ program }) {
           <div className="rounded">
             <p className="admin-heading text-primary">Possible Careers</p>
             <div className="d-flex flex-wrap gap-2 mt-2 ">
-              {careers.map((career) => (
-                <Badge
-                  key={career}
-                  className="rounded fw-normal text-primary rounded-pill fs-8"
-                  bg="primary-subtle"
-                >
-                  {career}
-                </Badge>
-              ))}
+              {careers.length === 0 ? (
+                <span className="text-muted">No careers listed.</span>
+              ) : (
+                careers.map((career) => (
+                  <Badge
+                    key={career}
+                    className="rounded fw-normal text-primary rounded-pill fs-8"
+                    bg="primary-subtle"
+                  >
+                    {career}
+                  </Badge>
+                ))
+              )}
             </div>
           </div>
           <hr className="w-100 my-0 divider-light" />
@@ -88,14 +95,60 @@ function ViewProg({ program }) {
   );
 }
 
-function EditProg({ program }) {
+function EditProg({ program, onRefresh }) {
   const [show, setShow] = useState(false);
-
-  const handleShow = () => setShow(true);
-  const handleClose = () => setShow(false);
   const [search, setSearch] = useState("");
+  const [allUniversities, setAllUniversities] = useState([]);
+  const [careers, setCareers] = useState(() => parseCareers(program.career));
+  const [selectedUniIds, setSelectedUniIds] = useState(() =>
+    (program.universities || []).map((u) => u.id),
+  );
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const filteredUniversities = universities.filter((university) =>
+  useEffect(() => {
+    if (!show) return;
+    setCareers(parseCareers(program.career));
+    setSelectedUniIds((program.universities || []).map((u) => u.id));
+    setError("");
+
+    adminFetch("/api/admin/universities/")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAllUniversities(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, [show, program]);
+
+  const toggleUniversity = (id) => {
+    setSelectedUniIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError("");
+    try {
+      const cleanedCareers = careers.map((c) => c.trim()).filter(Boolean);
+      const res = await adminFetch(`/api/admin/programs/${program.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          career: cleanedCareers.join(", "),
+          university_ids: selectedUniIds,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to save (${res.status})`);
+      }
+      setShow(false);
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const filteredUniversities = allUniversities.filter((university) =>
     university.name.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -103,7 +156,7 @@ function EditProg({ program }) {
     <>
       <Button
         variant="outline-warning"
-        onClick={handleShow}
+        onClick={() => setShow(true)}
         className="table-btn"
       >
         <i className="bi bi-pencil-fill"></i>
@@ -113,7 +166,7 @@ function EditProg({ program }) {
         centered
         scrollable
         show={show}
-        onHide={handleClose}
+        onHide={() => setShow(false)}
         backdrop="static"
         size="lg"
       >
@@ -138,7 +191,7 @@ function EditProg({ program }) {
               </Row>
 
               <Row>
-                <EditCareers program={program} />
+                <EditCareers careers={careers} setCareers={setCareers} />
               </Row>
             </Form.Group>
           </div>
@@ -164,33 +217,36 @@ function EditProg({ program }) {
                       key={university.id}
                     >
                       <Form.Check
-                        key={university.id}
                         type="checkbox"
                         label={university.name}
-                        value={university.id}
+                        checked={selectedUniIds.includes(university.id)}
+                        onChange={() => toggleUniversity(university.id)}
                         className="d-inline-flex align-items-center gap-2 m-0 ls-1"
-                        defaultChecked={(program.universities || []).some(
-                          (u) => u.name === university.name,
-                        )}
-                      ></Form.Check>
+                      />
                     </div>
                   ))}
                 </Col>
               </Row>
             </Form.Group>
           </div>
+          {error && <p className="text-danger fs-7 mt-2 mb-0">{error}</p>}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="outline-primary" onClick={handleClose}>
+          <Button
+            variant="outline-primary"
+            onClick={() => setShow(false)}
+            disabled={saving}
+          >
             Cancel
           </Button>
 
           <Button
             variant="primary"
-            onClick={handleClose}
+            onClick={handleSave}
+            disabled={saving}
             className="text-white"
           >
-            Save Changes
+            {saving ? "Saving..." : "Save Changes"}
           </Button>
         </Modal.Footer>
       </Modal>

@@ -1,7 +1,7 @@
 import { Container } from "react-bootstrap";
 import "../../admin.css";
 import SearchBar from "../../components/common/SearchBar";
-import ProgTable from "../../components/admin/ProgTable";
+import ProgTable from "../../components/admin/progTable";
 import TablePage from "../../components/admin/TablePage";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";

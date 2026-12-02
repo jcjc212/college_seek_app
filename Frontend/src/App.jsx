@@ -11,6 +11,7 @@ import {
 import StudentLayout from "./layouts/StudentLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import LogIn from "./pages/admin/login";
+import ResetPassword from "./pages/admin/resetPassword";
 import AdminSubmissionsPage from "./pages/admin/submissions";
 import AdminProgramsPage from "./pages/admin/programs";
 import AdminUniversitiesPage from "./pages/admin/universities";
@@ -40,6 +41,10 @@ function App() {
 
           {/* Admin section */}
           <Route path="/admin/login" element={<LogIn />} />
+          <Route
+            path="/admin/reset-password/:uid/:token"
+            element={<ResetPassword />}
+          />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="submissions" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />

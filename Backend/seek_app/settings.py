@@ -146,6 +146,11 @@ DATABASES = {
     }
 }
 
+import certifi
+import os
+
+os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 EMAIL_HOST = "smtp.gmail.com"

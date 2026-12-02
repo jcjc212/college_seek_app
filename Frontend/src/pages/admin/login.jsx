@@ -7,6 +7,8 @@ import { saveSession } from "../../utils/api";
 function LogIn() {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,9 +44,34 @@ function LogIn() {
     }
   };
 
-  const handleForgotPassword = () => {
-    event.preventDefault();
-    setEmailSent(true);
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/forgot-password/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail }),
+        },
+      );
+      if (res.status === 429) {
+        setError("Too many attempts. Please wait a minute and try again.");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      setResetMessage(
+        data.detail ||
+          "If an account with that email exists, password reset instructions have been sent.",
+      );
+      setEmailSent(true);
+    } catch {
+      setError("Could not reach the server.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleBackToLogin = () => {
@@ -151,15 +178,19 @@ function LogIn() {
                   placeholder="Email"
                   size="sm"
                   className="custom-placeholder"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  required
                 />
               </FloatingLabel>
-
+              {error && <p className="text-danger fs-7 mb-2">{error}</p>}
               <Button
                 variant="primary"
                 type="submit"
+                disabled={loading}
                 className="w-100 text-light"
               >
-                Submit
+                {loading ? "Sending..." : "Submit"}
               </Button>
             </Form>
           </Card.Body>
@@ -186,8 +217,8 @@ function LogIn() {
               <h4>Email Sent</h4>
             </div>
             <p>
-              {" "}
-              An email has been sent with instructions to reset your password.
+              {resetMessage ||
+                "An email has been sent with instructions to reset your password."}
             </p>
           </Card.Body>
         </Card>

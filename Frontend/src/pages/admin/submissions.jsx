@@ -8,31 +8,34 @@ import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
 
 function AdminSubmissionsPage() {
+  const [submissions, setSubmissions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
-  const [submissions, setSubmissions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     adminFetch("/api/admin/submissions/")
       .then((res) => {
-        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        if (!res.ok) {
+          throw new Error(`Request failed (${res.status})`);
+        }
         return res.json();
       })
-      .then(setSubmissions)
-      .catch((err) => {
-        console.error("Failed to load submissions:", err);
-        setError("Could not load results.");
-      })
+      .then((data) => setSubmissions(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, startDate, endDate, entriesPerPage]);
+
   const filteredSubmissions = submissions.filter((submission) => {
-    const matchesSearch = submission.result_id
+    const matchesSearch = (submission.result_id || "")
       .toLowerCase()
       .includes(search.toLowerCase());
 
@@ -48,6 +51,23 @@ function AdminSubmissionsPage() {
   const totalEntries = filteredSubmissions.length;
 
   const displayedSubmissions = filteredSubmissions.slice(startIndex, endIndex);
+
+  if (loading) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+        <p className="text-center text-muted my-5">Loading submissions...</p>
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+        <p className="text-center text-danger my-5">Error: {error.message}</p>
+      </Container>
+    );
+  }
+
   return (
     <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
       <div className="d-flex gap-1 flex-column text-start">
@@ -73,8 +93,6 @@ function AdminSubmissionsPage() {
             setEndDate={setEndDate}
           />
         </div>
-        {loading && <p className="text-muted">Loading results...</p>}
-        {error && <p className="text-danger">{error}</p>}
         <SubTable submissions={displayedSubmissions} />
         <TablePage
           entriesPerPage={entriesPerPage}

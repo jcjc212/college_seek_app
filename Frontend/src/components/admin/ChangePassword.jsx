@@ -89,9 +89,9 @@ function ChangePassword({ setChangePassword, onSuccess }) {
       <div className="d-flex justify-content-end gap-2">
         <Button
           variant="outline-primary"
-          className="w-auto text-light"
+          className="w-auto"
           size="sm"
-          onClick={() => setChangePassword(false)}
+          onClick={() => setIsEditing(false)} // or setChangePassword(false)
         >
           Cancel
         </Button>

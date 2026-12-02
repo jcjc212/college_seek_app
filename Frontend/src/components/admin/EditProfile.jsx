@@ -84,9 +84,9 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       <div className="d-flex justify-content-end gap-2">
         <Button
           variant="outline-primary"
-          className="w-auto text-light"
+          className="w-auto"
           size="sm"
-          onClick={() => setIsEditing(false)}
+          onClick={() => setIsEditing(false)} // or setChangePassword(false)
         >
           Cancel
         </Button>

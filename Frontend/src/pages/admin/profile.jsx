@@ -26,9 +26,20 @@ function ProfilePage() {
       });
   }, []);
 
-  if (error) return <p className="text-danger mt-5">{error}</p>;
-  if (!adminProfile)
-    return <p className="text-muted mt-5">Loading profile...</p>;
+  if (error) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
+        <p className="text-center text-danger my-5">{error}</p>
+      </Container>
+    );
+  }
+  if (!adminProfile) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
+        <p className="text-center text-muted my-5">Loading profile...</p>
+      </Container>
+    );
+  }
 
   return (
     <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">

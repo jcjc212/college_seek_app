@@ -225,7 +225,7 @@ def change_password(request):
     return Response({"token": token.key})
 
 
-    class PasswordResetThrottle(AnonRateThrottle):
+class PasswordResetThrottle(AnonRateThrottle):
     rate = "5/min"
 
 

@@ -10,6 +10,8 @@ router.register(r"programs", admin_views.ProgramViewSet, basename="admin-program
 urlpatterns = [
     path("login/", admin_views.admin_login),
     path("logout/", admin_views.admin_logout),
+    path("forgot-password/", admin_views.forgot_password),
+    path("reset-password/", admin_views.reset_password),
     path("dashboard/", admin_views.dashboard),
     path("profile/", admin_views.profile),
     path("profile/password/", admin_views.change_password),

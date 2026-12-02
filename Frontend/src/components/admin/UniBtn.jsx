@@ -188,9 +188,10 @@ function EditUni({ university, onRefresh }) {
   const handleShow = () => {
     setForm(toForm(university));
     setShow(true);
-    fetch(`${import.meta.env.VITE_DJANGO_BASE_URL}/api/programs/`)
-      .then((res) => res.json())
-      .then((data) => setAllPrograms(data));
+    adminFetch("/api/admin/programs/")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
+      .catch(() => {});
   };
   const handleClose = () => setShow(false);
 

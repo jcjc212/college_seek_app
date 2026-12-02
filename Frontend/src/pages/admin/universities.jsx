@@ -16,17 +16,49 @@ function AdminUniversitiesPage() {
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [universities, setUniversities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadUniversities = () => {
+    setLoading(true);
+    setError(null);
     adminFetch("/api/admin/universities/")
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status})`);
+        }
+        return response.json();
+      })
       .then((data) => {
-        setUniversities(data);
-      });
+        setUniversities(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
   };
+
   useEffect(() => {
     loadUniversities();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedLocation, minTuition, maxTuition, entriesPerPage]);
+
+  if (loading) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+        <p className="text-center text-muted my-5">Loading universities...</p>
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+        <p className="text-center text-danger my-5">Error: {error.message}</p>
+      </Container>
+    );
+  }
 
   const filteredUniversities = universities.filter((university) => {
     const matchesSearch = university.name

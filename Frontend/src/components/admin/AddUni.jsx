@@ -36,9 +36,10 @@ function AddUni({ onRefresh }) {
 
   const handleShow = () => {
     setShow(true);
-    fetch(`${import.meta.env.VITE_DJANGO_BASE_URL}/api/programs/`)
-      .then((res) => res.json())
-      .then((data) => setAllPrograms(data));
+    adminFetch("/api/admin/programs/")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
+      .catch(() => {});
   };
   const handleClose = () => {
     setForm(emptyForm);

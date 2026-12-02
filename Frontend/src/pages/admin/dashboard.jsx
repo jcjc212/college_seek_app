@@ -13,6 +13,8 @@ import "../../admin.css";
 
 function DashboardPage() {
   const [showAllPrograms, setShowAllPrograms] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [stats, setStats] = useState({
     totals: { results: 0, programs: 0, universities: 0 },
     programs: [],
@@ -20,17 +22,40 @@ function DashboardPage() {
 
   useEffect(() => {
     adminFetch("/api/admin/dashboard/")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Request failed (${res.status})`);
+        }
+        return res.json();
+      })
       .then(setStats)
-      .catch(() => {});
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
   }, []);
 
-  const programs = stats.programs;
+  if (loading) {
+    return (
+      <Container className="py-4 px-md-5 px-3 d-flex gap-4 flex-column admin-pages bg-light">
+        <p className="text-center text-muted my-5">Loading dashboard...</p>
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-4 px-md-5 px-3 d-flex gap-4 flex-column admin-pages bg-light">
+        <p className="text-center text-danger my-5">Error: {error.message}</p>
+      </Container>
+    );
+  }
+
+  const programs = stats.programs || [];
   const topPrograms = programs.slice(0, 5);
   const maxRecommendations = Math.max(
     1,
     ...programs.map((p) => p.recommendationCount),
   );
+
   return (
     <Container className="py-4 px-md-5 px-3 d-flex gap-4 flex-column admin-pages bg-light">
       <div className="d-flex flex-column gap-1">
@@ -50,7 +75,7 @@ function DashboardPage() {
             bg="primary-subtle"
           >
             <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
-              <i class="bi bi-clipboard-check fs-1"></i>
+              <i className="bi bi-clipboard-check fs-1"></i>
               <div className="text-start">
                 <p className="fs-7">Results</p>
                 <h4 className="fw-bold m-0 text-black">
@@ -66,7 +91,7 @@ function DashboardPage() {
             bg="primary-subtle"
           >
             <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
-              <i class="bi bi-mortarboard fs-1"></i>
+              <i className="bi bi-mortarboard fs-1"></i>
               <div className="text-start">
                 <p className="fs-7">Programs</p>
                 <h4 className="fw-bold m-0 text-black">
@@ -82,7 +107,7 @@ function DashboardPage() {
             bg="primary-subtle"
           >
             <Card.Body className="d-flex gap-3 justify-content-center align-items-center">
-              <i class="bi bi-bank fs-1"></i>
+              <i className="bi bi-bank fs-1"></i>
               <div className="text-start">
                 <p className="fs-7">Universities</p>
                 <h4 className="fw-bold m-0 text-black">
@@ -102,21 +127,27 @@ function DashboardPage() {
             </p>
           </div>
           <div className="d-flex flex-column gap-2">
-            {topPrograms.map((program) => {
-              const percentage =
-                (program.recommendationCount / maxRecommendations) * 100;
-              return (
-                <div key={program.id} className="d-flex flex-column gap-1">
-                  <div className="d-flex justify-content-between">
-                    <span className="text-start fs-7">{program.name}</span>
-                    <span className="text-end fs-7">
-                      {program.recommendationCount} records
-                    </span>
+            {topPrograms.length === 0 ? (
+              <p className="text-muted fs-7 m-0">
+                No program recommendation data available yet.
+              </p>
+            ) : (
+              topPrograms.map((program) => {
+                const percentage =
+                  (program.recommendationCount / maxRecommendations) * 100;
+                return (
+                  <div key={program.id} className="d-flex flex-column gap-1">
+                    <div className="d-flex justify-content-between">
+                      <span className="text-start fs-7">{program.name}</span>
+                      <span className="text-end fs-7">
+                        {program.recommendationCount} records
+                      </span>
+                    </div>
+                    <ProgressBar now={percentage} variant="secondary" />
                   </div>
-                  <ProgressBar now={percentage} variant="secondary" />
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
           <Button
             variant="outline-primary"

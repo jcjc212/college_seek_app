@@ -1,6 +1,6 @@
 import { Button, Form, Container, Card, FloatingLabel } from "react-bootstrap";
 import seek_app_logo from "../../assets/seek_app_logo.png";
-import "../../Admin.css";
+import "../../admin.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { saveSession } from "../../utils/api";

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
-import "../../Admin.css";
+import "../../admin.css";
 import SearchBar from "../common/SearchBar";
+import { adminFetch } from "../../utils/api";
 
 function AddUni({ onRefresh }) {
   const emptyForm = {
@@ -74,14 +75,10 @@ function AddUni({ onRefresh }) {
     };
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/universities/`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
+      const res = await adminFetch("/api/admin/universities/", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
 
       if (res.ok) {
         onRefresh();

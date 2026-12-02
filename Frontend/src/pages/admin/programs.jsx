@@ -1,11 +1,10 @@
 import { Container } from "react-bootstrap";
-import "../../Admin.css";
+import "../../admin.css";
 import SearchBar from "../../components/common/SearchBar";
 import ProgTable from "../../components/admin/ProgTable";
 import TablePage from "../../components/admin/TablePage";
 import { useState, useEffect } from "react";
-
-const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
+import { adminFetch } from "../../utils/api";
 
 function AdminProgramsPage() {
   const [search, setSearch] = useState("");
@@ -14,7 +13,7 @@ function AdminProgramsPage() {
   const [programs, setPrograms] = useState([]);
 
   const loadPrograms = () => {
-    fetch(`${BASE}/api/admin/programs/`)
+    adminFetch("/api/admin/programs/")
       .then((res) => res.json())
       .then((data) => setPrograms(data));
   };

@@ -1,7 +1,7 @@
 import { Table, Button, Row, Col, Card } from "react-bootstrap";
 
 import { ViewProg, EditProg } from "./ProgBtn";
-import "../../Admin.css";
+import "../../admin.css";
 
 function ProgTable({ programs, onRefresh }) {
   return (

@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { getToken } from "../utils/api";
-import NavBar from "../components/admin/NavigationBar";
+import NavBar from "../components/admin/navigationBar";
 import { Container } from "react-bootstrap";
 
 function AdminLayout() {

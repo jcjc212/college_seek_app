@@ -1,4 +1,4 @@
-import "../../Admin.css";
+import "../../admin.css";
 import { useState, useEffect } from "react";
 import { Container, Card, Button, Row, Col } from "react-bootstrap";
 import { adminFetch } from "../../utils/api";

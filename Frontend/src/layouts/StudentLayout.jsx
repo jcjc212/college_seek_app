@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router-dom';
-import NavBarMain from '../components/student/navigationBarMain';
+import { Outlet } from "react-router-dom";
+import NavBarMain from "../components/student/Main";
 
 function StudentLayout() {
   return (

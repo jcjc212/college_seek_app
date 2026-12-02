@@ -6,8 +6,7 @@ import TablePage from "../../components/admin/TablePage";
 import AddUni from "../../components/admin/AddUni";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { useState, useEffect } from "react";
-
-const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
+import { adminFetch } from "../../utils/api";
 
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
@@ -19,7 +18,7 @@ function AdminUniversitiesPage() {
   const [universities, setUniversities] = useState([]);
 
   const loadUniversities = () => {
-    fetch(`${BASE}/api/admin/universities/`)
+    adminFetch("/api/admin/universities/")
       .then((response) => response.json())
       .then((data) => {
         setUniversities(data);

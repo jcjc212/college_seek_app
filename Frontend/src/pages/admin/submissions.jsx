@@ -3,7 +3,7 @@ import SearchBar from "../../components/common/SearchBar";
 import ResultFilter from "../../components/admin/ResultFilter";
 import SubTable from "../../components/admin/SubTable";
 import TablePage from "../../components/admin/TablePage";
-import "../../Admin.css";
+import "../../admin.css";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
 

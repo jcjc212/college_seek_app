@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Container, Nav, Navbar } from "react-bootstrap";
-import "../../Admin.css";
+import "../../admin.css";
 import LogoutModal from "./LogoutModal";
 import { adminFetch, clearSession } from "../../utils/api";
 

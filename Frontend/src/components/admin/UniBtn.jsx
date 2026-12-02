@@ -9,6 +9,7 @@ import {
   Badge,
 } from "react-bootstrap";
 import SearchBar from "../common/SearchBar";
+import { adminFetch } from "../../utils/api";
 
 function ViewUni({ university }) {
   const [show, setShow] = useState(false);
@@ -231,11 +232,10 @@ function EditUni({ university, onRefresh }) {
     };
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/universities/${university.id}/`,
+      const res = await adminFetch(
+        `/api/admin/universities/${university.id}/`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
       );
@@ -541,8 +541,8 @@ function DeleteUni({ university, onRefresh }) {
 
   const handleDelete = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/universities/${university.id}/`,
+      const response = await adminFetch(
+        `/api/admin/universities/${university.id}/`,
         {
           method: "DELETE",
         },

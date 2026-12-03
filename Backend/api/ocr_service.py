@@ -149,21 +149,103 @@ class ReportCardTableParser(HTMLParser):
             self.current_row = None
 
 
-SECTION_HEADERS = {"CORE SUBJECTS", "APPLIED SUBJECTS", "SPECIALIZED SUBJECTS"}
+IGNORED_LABELS = {
+    "CORE",
+    "CARE",
+    "APPLIED",
+    "SPECIALIZED",
+    "CORE SUBJECTS",
+    "APPLIED SUBJECTS",
+    "SPECIALIZED SUBJECTS",
+    "SUBJECTS",
+    "SUBJECT",
+    "QUARTER",
+    "QUARTERS",
+    "FINAL GRADE",
+    "GENERAL AVERAGE",
+    "REMARKS",
+    "PASSED",
+    "FAILED",
+}
 
 
-def _parse_grade_cells(cells):
-    grade_values = []
-    for cell in cells:
-        match = re.fullmatch(r"\s*(\d{1,3}(?:\.\d+)?)\s*", cell)
-        if match:
-            grade = float(match.group(1))
-            if 60 <= grade <= 100:
-                grade_values.append(grade)
-    return grade_values
+def _is_noise_label(text: str) -> bool:
+    cleaned = re.sub(r"[^A-Za-z\s]", "", text).strip().upper()
+    if not cleaned or len(cleaned) < 3:
+        return True
+    if cleaned in IGNORED_LABELS:
+        return True
+    if "AVERAGE" in cleaned or "REMARKS" in cleaned or "SEMESTER" in cleaned:
+        return True
+    return False
 
 
 def extract_subject_rows(pages):
+    extracted_subjects = []
+
+    for idx_page, page in enumerate(pages):
+        raw_text = page.get("text", "")
+        print(f"--- OCR Page {idx_page + 1} Raw Text ---\n{raw_text}\n--- End Page ---", flush=True)
+
+        if "<tr" in raw_text.lower():
+            parser = ReportCardTableParser()
+            parser.feed(raw_text)
+            for row in parser.rows:
+                if len(row) < 2:
+                    continue
+                subject_name = row[0].strip()
+                if _is_noise_label(subject_name):
+                    continue
+                grade_values = _parse_grade_cells(row[1:])
+                if grade_values:
+                    extracted_subjects.append({
+                        "name": subject_name,
+                        "final_grade": grade_values[-1],
+                    })
+            continue
+
+        for line in raw_text.splitlines():
+            clean_line = " ".join(line.strip().split())
+            if not clean_line:
+                continue
+
+            if "\t" in line:
+                parts = [p.strip() for p in line.split("\t") if p.strip()]
+                if len(parts) < 2:
+                    continue
+                subject_name = parts[0]
+                grade_values = _parse_grade_cells(parts[1:])
+            else:
+                tokens = clean_line.split()
+                grade_values = []
+                cutoff = len(tokens)
+
+                for i in range(len(tokens) - 1, -1, -1):
+                    tok = tokens[i].strip("|:,;()[]")
+                    if re.fullmatch(r"\d{2,3}(?:\.\d+)?", tok):
+                        val = float(tok)
+                        if 60 <= val <= 100:
+                            grade_values.insert(0, val)
+                            cutoff = i
+                        else:
+                            break
+                    elif tok.upper() in ("PASSED", "FAILED", "REMARKS", "INC", "DRP"):
+                        cutoff = i
+                    else:
+                        break
+
+                subject_name = " ".join(tokens[:cutoff]).strip(" -:|/\\")
+
+            # Must have a real subject name and at least one valid grade on the line
+            if not grade_values or _is_noise_label(subject_name):
+                continue
+
+            extracted_subjects.append({
+                "name": subject_name,
+                "final_grade": grade_values[-1],
+            })
+
+    return extracted_subjects
     extracted_subjects = []
 
     for page in pages:

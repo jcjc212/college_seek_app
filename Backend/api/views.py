@@ -13,7 +13,20 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework import status
 from .serializers import SubmissionInput, GradeInput, RiasecAnswerInput
-from .models import Program, University, RiasecQuestion, Strand, Subject, StrandSubject,  Submission, RiasecAnswer, AcademicInformation, RiasecScore, Recommendation
+from .models import (
+    Program,
+    University,
+    RiasecQuestion,
+    Strand,
+    Subject,
+    StrandSubject,
+    Submission,
+    RiasecAnswer,
+    AcademicInformation,
+    RiasecScore,
+    Recommendation,
+    categorize_grade,
+)
 from .recommend import rank_programs, compute_grade_averages
 from .ocr_service import (
     extract_document,
@@ -356,10 +369,9 @@ def scan_report_card(request):
         })
 
     except Exception as error:
-        print("OCR processing error:", error)
-
+        print("OCR processing error:", traceback.format_exc(), flush=True)
         return Response(
-            {"error": "Unable to process this document."},
+            {"error": f"Unable to process this document: {error}"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 

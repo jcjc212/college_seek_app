@@ -12,6 +12,37 @@ const gradeOpt = [
   { name: "Grade 12", value: 12 },
 ];
 
+const RANGE_MIDPOINTS = {
+  "90-100": 95,
+  "90 – 100": 95,
+  "85-89": 87,
+  "85 – 89": 87,
+  "80-84": 82,
+  "80 – 84": 82,
+  "75-79": 77,
+  "75 – 79": 77,
+  "below-75": 70,
+  "Below 75": 70,
+};
+
+const getMidpoint = (band) => {
+  if (band === null || band === undefined || band === "") return null;
+  const key = String(band).trim();
+  if (key in RANGE_MIDPOINTS) return RANGE_MIDPOINTS[key];
+  const num = Number(key);
+  if (!Number.isNaN(num) && key !== "") {
+    if (num >= 90) return 95;
+    if (num >= 85) return 87;
+    if (num >= 80) return 82;
+    if (num >= 75) return 77;
+    return 70;
+  }
+  return null;
+};
+
+const hasEnteredGrade = (val) =>
+  val !== undefined && val !== null && String(val).trim() !== "";
+
 function AcademicInformation({
   answers,
   onAnswer,
@@ -22,6 +53,7 @@ function AcademicInformation({
 }) {
   const navigate = useNavigate();
   const [strands, setStrands] = useState([]);
+  const [allStrandSubjects, setAllStrandSubjects] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [selectedGrade, setSelectedGrade] = useState(11);
   const [loading, setLoading] = useState(true);
@@ -31,11 +63,34 @@ function AcademicInformation({
   const [ocrResults, setOcrResults] = useState(null);
   const [ocrError, setOcrError] = useState("");
 
+  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
+  const selectedStrand = answers?.strand ?? null;
+
+  const grade11Subjects = allStrandSubjects.filter(
+    (s) => Number(s.grade_level) === 11,
+  );
+  const missingGrade11 = grade11Subjects.filter(
+    (s) => !hasEnteredGrade(answers?.[`subject-${s.id}`]),
+  );
+  const allGrade11Answered =
+    grade11Subjects.length === 0 || missingGrade11.length === 0;
+
   const handleSubmit = async () => {
+    if (!selectedStrand) {
+      alert("Please select your Senior High School strand.");
+      return;
+    }
+
+    if (missingGrade11.length > 0) {
+      setSelectedGrade(11);
+      alert(
+        `Please enter grades for all Grade 11 subjects (${missingGrade11.length} remaining). Grade 12 grades are optional.`,
+      );
+      return;
+    }
+
     const riasec_answers = Object.entries(answers || {})
-      .filter(
-        ([key, value]) => /^\d+$/.test(key) && value !== "" && value != null,
-      )
+      .filter(([key, value]) => /^\d+$/.test(key) && hasEnteredGrade(value))
       .map(([key, value]) => ({
         question: Number(key),
         value: Number(value),
@@ -50,14 +105,31 @@ function AcademicInformation({
           /^\d+$/.test(rawId) &&
           Number.isSafeInteger(subjectId) &&
           subjectId > 0 &&
-          value !== "" &&
-          value != null
+          hasEnteredGrade(value)
         );
       })
       .map(([key, value]) => ({
         subject: Number(key.slice("subject-".length)),
         grade_band: value,
       }));
+
+    const enteredGrades = grades
+      .map((g) => ({
+        subject: g.subject,
+        grade_band: g.grade_band,
+        midpoint: getMidpoint(g.grade_band),
+      }))
+      .filter((g) => g.midpoint !== null);
+
+    const grade_average =
+      enteredGrades.length > 0
+        ? Number(
+            (
+              enteredGrades.reduce((sum, g) => sum + g.midpoint, 0) /
+              enteredGrades.length
+            ).toFixed(2),
+          )
+        : null;
 
     setSubmitting(true);
 
@@ -66,9 +138,13 @@ function AcademicInformation({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          strand: answers.strand,
+          strand: selectedStrand,
           riasec_answers,
-          grades,
+          grades: enteredGrades.map(({ subject, grade_band }) => ({
+            subject,
+            grade_band,
+          })),
+          grade_average,
         }),
       });
       const data = await res.json();
@@ -86,10 +162,6 @@ function AcademicInformation({
     }
   };
 
-  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
-
-  const selectedStrand = answers.strand ?? null;
-
   useEffect(() => {
     setLoading(true);
     fetch(`${BASEURL}/api/strands/`)
@@ -106,24 +178,35 @@ function AcademicInformation({
 
   useEffect(() => {
     if (!selectedStrand) {
+      setAllStrandSubjects([]);
       setSubjects([]);
       return;
     }
-    fetch(
-      `${BASEURL}/api/subjects/?strand=${selectedStrand}&grade_level=${selectedGrade}`,
-    )
+    fetch(`${BASEURL}/api/subjects/?strand=${selectedStrand}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load subjects");
         }
         return response.json();
       })
-      .then(setSubjects)
+      .then((data) => {
+        setAllStrandSubjects(data);
+        setSubjects(
+          data.filter((s) => Number(s.grade_level) === selectedGrade),
+        );
+      })
       .catch((error) => {
         console.error("Error fetching subjects:", error);
+        setAllStrandSubjects([]);
         setSubjects([]);
       });
-  }, [selectedStrand, selectedGrade]);
+  }, [selectedStrand]);
+
+  useEffect(() => {
+    setSubjects(
+      allStrandSubjects.filter((s) => Number(s.grade_level) === selectedGrade),
+    );
+  }, [allStrandSubjects, selectedGrade]);
 
   const handleScan = async (e) => {
     const file = e.target.files?.[0];
@@ -344,7 +427,7 @@ function AcademicInformation({
           {!isFirstStep && <BackButton onBack={onBack} />}
           <ViewResult
             onNext={handleSubmit}
-            disabled={submitting || !answers.strand}
+            disabled={submitting || !selectedStrand || !allGrade11Answered}
           />
         </div>
       </div>

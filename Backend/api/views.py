@@ -132,11 +132,105 @@ def subject_list(request):
 
 
 
+
+GRADE_RANGE_MIDPOINTS = {
+    "90-100": 95.0,
+    "90 – 100": 95.0,
+    "90–100": 95.0,
+    "85-89": 87.0,
+    "85 – 89": 87.0,
+    "85–89": 87.0,
+    "80-84": 82.0,
+    "80 – 84": 82.0,
+    "80–84": 82.0,
+    "75-79": 77.0,
+    "75 – 79": 77.0,
+    "75–79": 77.0,
+    "below-75": 70.0,
+    "Below 75": 70.0,
+    "below 75": 70.0,
+}
+
+
+def _grade_to_midpoint(grade_band):
+    if grade_band is None:
+        return None
+    text = str(grade_band).strip()
+    if not text:
+        return None
+    if text in GRADE_RANGE_MIDPOINTS:
+        return GRADE_RANGE_MIDPOINTS[text]
+    try:
+        numeric = float(text)
+    except ValueError:
+        return None
+    if numeric >= 90:
+        return 95.0
+    if numeric >= 85:
+        return 87.0
+    if numeric >= 80:
+        return 82.0
+    if numeric >= 75:
+        return 77.0
+    return 70.0
+
+
+def _entered_grade_average(grades_list):
+    midpoints = [
+        mp
+        for g in (grades_list or [])
+        if (mp := _grade_to_midpoint(g.get("grade_band") if isinstance(g, dict) else getattr(g, "grade_band", None))) is not None
+    ]
+    if not midpoints:
+        return None
+    return round(sum(midpoints) / len(midpoints), 2)
+
+
 @api_view(["POST"])
 def submit_assessment(request):
-    serializer = SubmissionInput(data=request.data)
+    raw_data = request.data.copy() if hasattr(request.data, "copy") else dict(request.data)
+    if isinstance(raw_data.get("grades"), list):
+        valid_subject_ids = set(Subject.objects.values_list("id", flat=True))
+        sanitized_grades = []
+        for item in raw_data["grades"]:
+            if not isinstance(item, dict):
+                continue
+            subj_id = item.get("subject")
+            band = item.get("grade_band")
+            if band is None or str(band).strip() == "":
+                continue
+            try:
+                subj_int = int(subj_id)
+            except (TypeError, ValueError):
+                continue
+            if subj_int in valid_subject_ids:
+                sanitized_grades.append({
+                    "subject": subj_int,
+                    "grade_band": str(band).strip(),
+                })
+        raw_data["grades"] = sanitized_grades
+
+    serializer = SubmissionInput(data=raw_data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
+
+    strand = data["strand"]
+    validated_grades = data.get("grades", [])
+    submitted_subject_ids = {g["subject"].id for g in validated_grades}
+
+    required_g11_ids = set(
+        Subject.objects.filter(strands=strand, grade_level=11).values_list("id", flat=True)
+    )
+    missing_g11_ids = required_g11_ids - submitted_subject_ids
+    if missing_g11_ids:
+        return Response(
+            {
+                "grades": [
+                    f"All Grade 11 subjects are required ({len(missing_g11_ids)} missing)."
+                ]
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     try:
         with transaction.atomic():
@@ -146,13 +240,15 @@ def submit_assessment(request):
                 RiasecAnswer(submission=submission, question=a["question"], value=a["value"])
                 for a in data["riasec_answers"]
             ])
+
+            validated_grades = data.get("grades", [])
             AcademicInformation.objects.bulk_create([
                 AcademicInformation(
                     submission=submission,
                     subject=g["subject"],
                     grade=g["grade_band"],
                 )
-                for g in data.get("grades", [])
+                for g in validated_grades
             ])
 
             by_category = {}
@@ -167,7 +263,9 @@ def submit_assessment(request):
                 for c, p in scores.items()
             ])
 
-            grade_avgs = compute_grade_averages(data.get("grades", []))
+            grade_avgs = compute_grade_averages(validated_grades)
+            _ = _entered_grade_average(validated_grades)
+
             ranked_programs = rank_programs(
                 riasec_sums,
                 strand_name=submission.strand.name if submission.strand else "",

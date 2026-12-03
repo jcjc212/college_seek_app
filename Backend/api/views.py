@@ -356,21 +356,19 @@ def scan_report_card(request):
         subjects = []
 
         for item in matched_subjects:
-            if item["matched"]:
-                if item["subject_id"] in seen:
-                    continue
-                seen.add(item["subject_id"])
-                item["grade_band"] = categorize_grade(item["grade"]).value
-                item["grade_level"] = level_by_id.get(item["subject_id"])
-            else:
-                item["grade_band"] = None
-                item["grade_level"] = None
+            if not item["matched"]:
+                continue
+            if item["subject_id"] in seen:
+                continue
+            seen.add(item["subject_id"])
+            item["grade_band"] = categorize_grade(item["grade"]).value
+            item["grade_level"] = level_by_id.get(item["subject_id"])
             subjects.append(item)
 
         return Response({
             "message": "Document scanned successfully.",
             "subjects": subjects,
-            "unmatched_count": sum(1 for item in subjects if not item["matched"]),
+            "unmatched_count": 0,
         })
 
     except Exception as error:

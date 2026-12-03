@@ -266,7 +266,6 @@ def submit_assessment(request):
             ])
 
             grade_avgs = compute_grade_averages(validated_grades)
-            _ = _entered_grade_average(validated_grades)
 
             ranked_programs = rank_programs(
                 riasec_sums,

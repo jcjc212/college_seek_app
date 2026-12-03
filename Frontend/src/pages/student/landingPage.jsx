@@ -274,7 +274,7 @@ function LandingPage() {
         </Row>
       </div>
 
-      <div>
+      <div className="text-center mt-5" size="lg">
         <image src="Frontend/src/assets/Sprite 1.png" alt="arrow" className="mb-3" /> 
       </div>
       

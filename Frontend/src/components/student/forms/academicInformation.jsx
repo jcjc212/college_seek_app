@@ -32,14 +32,30 @@ function AcademicInformation({
   const [ocrError, setOcrError] = useState("");
 
   const handleSubmit = async () => {
-    const riasec_answers = Object.entries(answers)
-      .filter(([key]) => /^\d+$/.test(key))
-      .map(([key, value]) => ({ question: Number(key), value }));
-
-    const grades = Object.entries(answers)
-      .filter(([key, value]) => key.startsWith("subject-") && value !== "")
+    const riasec_answers = Object.entries(answers || {})
+      .filter(
+        ([key, value]) => /^\d+$/.test(key) && value !== "" && value != null,
+      )
       .map(([key, value]) => ({
-        subject: Number(key.replace("subject-", "")),
+        question: Number(key),
+        value: Number(value),
+      }));
+
+    const grades = Object.entries(answers || {})
+      .filter(([key, value]) => {
+        if (!key.startsWith("subject-")) return false;
+        const rawId = key.slice("subject-".length);
+        const subjectId = Number(rawId);
+        return (
+          /^\d+$/.test(rawId) &&
+          Number.isSafeInteger(subjectId) &&
+          subjectId > 0 &&
+          value !== "" &&
+          value != null
+        );
+      })
+      .map(([key, value]) => ({
+        subject: Number(key.slice("subject-".length)),
         grade_band: value,
       }));
 
@@ -150,7 +166,9 @@ function AcademicInformation({
         throw new Error(data.error || "Scan failed. Please try again.");
 
       data.subjects.forEach((s) => {
-        if (s.matched) onAnswer(`subject-${s.subject_id}`, s.grade_band);
+        if (s.matched && s.subject_id != null && s.grade_band) {
+          onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
+        }
       });
       setOcrResults(data.subjects);
     } catch (err) {

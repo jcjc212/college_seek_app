@@ -30,16 +30,15 @@ def shrink_image(path):
 _ocr_lock = threading.Lock()
 
 @lru_cache(maxsize=1)
+@lru_cache(maxsize=1)
 def get_ocr_pipeline():
-    print("Initializing PaddleOCR pipeline...")
+    print("Initializing PaddleOCR pipeline...", flush=True)
 
     pipeline = PPStructureV3(
         lang="en",
         device="cpu",
-
-        enable_mkldnn=True,
-        cpu_threads=4,
-
+        enable_mkldnn=False,
+        cpu_threads=2,
         use_doc_orientation_classify=False,
         use_doc_unwarping=False,
         use_textline_orientation=False,
@@ -48,12 +47,43 @@ def get_ocr_pipeline():
         use_chart_recognition=False,
     )
 
-    print("PaddleOCR pipeline initialized.")
-
+    print("PaddleOCR pipeline initialized.", flush=True)
     return pipeline
 
 
 def extract_document(file_path):
+    start = time.perf_counter()
+
+    preprocess_start = time.perf_counter()
+    shrink_image(file_path)
+    preprocess_time = time.perf_counter() - preprocess_start
+
+    pipeline_start = time.perf_counter()
+    pipeline = get_ocr_pipeline()
+    pipeline_time = time.perf_counter() - pipeline_start
+
+    with _ocr_lock:
+        ocr_start = time.perf_counter()
+        results = list(pipeline.predict(input=file_path))
+        ocr_time = time.perf_counter() - ocr_start
+
+        extracted_pages = []
+        for result in results:
+            markdown = getattr(result, "markdown", None) or {}
+            if isinstance(markdown, dict):
+                text = markdown.get("markdown_texts", "")
+            else:
+                text = str(markdown)
+            extracted_pages.append({"text": text})
+
+    total_time = time.perf_counter() - start
+    print(
+        f"OCR timings -> prep: {preprocess_time:.2f}s | init: {pipeline_time:.2f}s | "
+        f"predict: {ocr_time:.2f}s | total: {total_time:.2f}s",
+        flush=True,
+    )
+
+    return extracted_pages
     start = time.perf_counter()
 
     preprocess_start = time.perf_counter()

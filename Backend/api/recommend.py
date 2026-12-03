@@ -1,5 +1,4 @@
 import math
-import os
 import sys
 from pathlib import Path
 import joblib
@@ -29,12 +28,16 @@ def _load_ml_model():
         return _CACHED_MODEL
     _MODEL_LOADED = True
     if not MODEL_PATH.exists():
+        print(f"ML_MODEL_MISSING: {MODEL_PATH}", flush=True)
         return None
     if str(ML_DIR) not in sys.path:
         sys.path.insert(0, str(ML_DIR))
     try:
+        import nb_model
+        sys.modules.setdefault("nb_model", nb_model)
         _CACHED_MODEL = joblib.load(MODEL_PATH)
-    except Exception:
+    except Exception as exc:
+        print(f"ML_MODEL_LOAD_ERROR: {exc}", flush=True)
         _CACHED_MODEL = None
     return _CACHED_MODEL
 
@@ -110,7 +113,7 @@ def rank_programs(scores, strand_name="", grade_averages=None, limit=5):
                         seen_ids.add(prog.id)
                         matched.append(prog)
                 return matched[:limit]
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"ML_RECOMMEND_ERROR: {exc}", flush=True)
 
     return _rank_by_riasec_cosine(scores, limit=limit)

@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from .serializers import SubmissionInput, GradeInput, RiasecAnswerInput
 from .models import Program, University, RiasecQuestion, Strand, Subject, StrandSubject,  Submission, RiasecAnswer, AcademicInformation, RiasecScore, Recommendation
-from .recommend import rank_programs
+from .recommend import rank_programs, compute_grade_averages
 from .ocr_service import (
     extract_document,
     extract_subject_rows,
@@ -118,52 +118,59 @@ def subject_list(request):
 
 
 @api_view(["POST"])
+@api_view(["POST"])
 def submit_assessment(request):
     serializer = SubmissionInput(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
 
-    with transaction.atomic():
-        submission = Submission.objects.create(strand=data["strand"])
+    try:
+        with transaction.atomic():
+            submission = Submission.objects.create(strand=data["strand"])
 
-        RiasecAnswer.objects.bulk_create([
-            RiasecAnswer(submission=submission, question=a["question"], value=a["value"])
-            for a in data["riasec_answers"]
-        ])
-        AcademicInformation.objects.bulk_create([
-            AcademicInformation(
-                submission=submission,
-                subject=g["subject"],
-                 grade=g["grade_band"],
+            RiasecAnswer.objects.bulk_create([
+                RiasecAnswer(submission=submission, question=a["question"], value=a["value"])
+                for a in data["riasec_answers"]
+            ])
+            AcademicInformation.objects.bulk_create([
+                AcademicInformation(
+                    submission=submission,
+                    subject=g["subject"],
+                    grade=g["grade_band"],
+                )
+                for g in data.get("grades", [])
+            ])
+
+            by_category = {}
+            for a in data["riasec_answers"]:
+                by_category.setdefault(a["question"].category, []).append(a["value"])
+
+            scores = {c: round(sum(v) / (len(v) * 5) * 100) for c, v in by_category.items()}
+            riasec_sums = {c: sum(v) for c, v in by_category.items()}
+
+            RiasecScore.objects.bulk_create([
+                RiasecScore(submission=submission, category=c, percentage=p)
+                for c, p in scores.items()
+            ])
+
+            grade_avgs = compute_grade_averages(data.get("grades", []))
+            ranked_programs = rank_programs(
+                riasec_sums,
+                strand_name=submission.strand.name if submission.strand else "",
+                grade_averages=grade_avgs,
             )
-            for g in data.get("grades", [])
-        ])
+            Recommendation.objects.bulk_create([
+                Recommendation(submission=submission, program=p, rank=i)
+                for i, p in enumerate(ranked_programs, start=1)
+            ])
 
-        by_category = {}
-        for a in data["riasec_answers"]:
-            by_category.setdefault(a["question"].category, []).append(a["value"])
-
-        scores = {c: round(sum(v) / (len(v) * 5) * 100) for c, v in by_category.items()}
-        riasec_sums = {c: sum(v) for c, v in by_category.items()}
-
-        RiasecScore.objects.bulk_create([
-            RiasecScore(submission=submission, category=c, percentage=p)
-            for c, p in scores.items()
-        ])
-
-        grade_avgs = compute_grade_averages(data.get("grades", []))
-        ranked_programs = rank_programs(
-            riasec_sums,
-            strand_name=submission.strand.name if submission.strand else "",
-            grade_averages=grade_avgs,
+        return Response({"result_id": submission.result_id}, status=status.HTTP_201_CREATED)
+    except Exception as exc:
+        print("SUBMIT_ASSESSMENT_ERROR:", traceback.format_exc(), flush=True)
+        return Response(
+            {"error": str(exc)},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
-        Recommendation.objects.bulk_create([
-            Recommendation(submission=submission, program=p, rank=i)
-            for i, p in enumerate(ranked_programs, start=1)
-        ])
-
-    return Response({"result_id": submission.result_id}, status=status.HTTP_201_CREATED)
-
 LETTER_ORDER = ["R", "I", "A", "S", "E", "C"]
 
 CATEGORY_NAMES = {

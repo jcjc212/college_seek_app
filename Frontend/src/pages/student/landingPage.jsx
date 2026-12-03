@@ -276,7 +276,12 @@ function LandingPage() {
       </div>
 
       <div className="text-center mt-5" size="lg">
-        <img src={landingIllustration} alt="Seek-App illustration" className="mb-3" />
+        <img
+          src={landingIllustration}
+          alt="Seek-App illustration"
+          width="400"
+          className="img-fluid mb-3 bg-transparent"
+        />
       </div>
       
       <div className="text-center">

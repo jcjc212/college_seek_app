@@ -142,16 +142,24 @@ def submit_assessment(request):
         by_category = {}
         for a in data["riasec_answers"]:
             by_category.setdefault(a["question"].category, []).append(a["value"])
+
         scores = {c: round(sum(v) / (len(v) * 5) * 100) for c, v in by_category.items()}
+        riasec_sums = {c: sum(v) for c, v in by_category.items()}
 
         RiasecScore.objects.bulk_create([
             RiasecScore(submission=submission, category=c, percentage=p)
             for c, p in scores.items()
         ])
 
+        grade_avgs = compute_grade_averages(data.get("grades", []))
+        ranked_programs = rank_programs(
+            riasec_sums,
+            strand_name=submission.strand.name if submission.strand else "",
+            grade_averages=grade_avgs,
+        )
         Recommendation.objects.bulk_create([
             Recommendation(submission=submission, program=p, rank=i)
-            for i, p in enumerate(rank_programs(scores), start=1)
+            for i, p in enumerate(ranked_programs, start=1)
         ])
 
     return Response({"result_id": submission.result_id}, status=status.HTTP_201_CREATED)

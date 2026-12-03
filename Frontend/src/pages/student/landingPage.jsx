@@ -1,5 +1,5 @@
 import { Row, Col, Button, Container, Form } from "react-bootstrap";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WhatPage from "../../components/student/whatPage";
 import HowPage from "../../components/student/howPage";
@@ -14,8 +14,18 @@ function LandingPage() {
     navigate("/seek-my-college");
   };
 
-  const handleViewResults = () => {
-    navigate("/results");
+  const [resultIdInput, setResultIdInput] = useState("");
+  const [resultLookupError, setResultLookupError] = useState("");
+
+  const handleViewResults = (e) => {
+    e.preventDefault();
+    const trimmed = resultIdInput.trim();
+    if (!trimmed) {
+      setResultLookupError("Please enter your Result ID.");
+      return;
+    }
+    setResultLookupError("");
+    navigate(`/results/${encodeURIComponent(trimmed)}`);
   };
 
   const ScrollSeek = () => {
@@ -228,12 +238,17 @@ function LandingPage() {
 
               <br></br>
 
-              <form>
+              <form onSubmit={handleViewResults}>
                 <Row className="g-2 flex-nowrap align-items-end">
                   <Col xs="auto" md={10}>
                     <Form.Control
                       type="text"
                       size="14"
+                      value={resultIdInput}
+                      onChange={(e) => {
+                        setResultIdInput(e.target.value);
+                        if (resultLookupError) setResultLookupError("");
+                      }}
                       placeholder="Enter Result ID"
                       className="p-2 rounded border border-primary-subtle bg-white text-primary custom-placeholder"
                     />
@@ -243,12 +258,16 @@ function LandingPage() {
                       type="submit"
                       variant="brand"
                       className="fs-6 fw-bold p-2 w-100 text-white"
-                      onClick={handleViewResults}
                     >
                       <i className="bi bi-search"></i>
                     </Button>
                   </Col>
                 </Row>
+                {resultLookupError && (
+                  <p className="text-danger small mt-2 mb-0 text-start">
+                    {resultLookupError}
+                  </p>
+                )}
               </form>
             </div>
           </Col>

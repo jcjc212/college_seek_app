@@ -117,7 +117,7 @@ def subject_list(request):
     )
 
 
-@api_view(["POST"])
+
 @api_view(["POST"])
 def submit_assessment(request):
     serializer = SubmissionInput(data=request.data)
@@ -165,6 +165,7 @@ def submit_assessment(request):
             ])
 
         return Response({"result_id": submission.result_id}, status=status.HTTP_201_CREATED)
+
     except Exception as exc:
         print("SUBMIT_ASSESSMENT_ERROR:", traceback.format_exc(), flush=True)
         return Response(
@@ -562,11 +563,9 @@ def email_result(request, result_id):
         )
 
     except Exception as error:
-
-     traceback.print_exc()
-
-    return Response(
-        {"error": "Unable to send your results. Please try again later."},
-        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-    )
+        traceback.print_exc()
+        return Response(
+            {"error": "Unable to send your results. Please try again later."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
 

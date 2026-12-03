@@ -2,8 +2,9 @@ import math
 import sys
 from pathlib import Path
 import joblib
-from .models import Program, GradeBand
+
 import re
+from .models import Program, GradeBand, Subject
 
 LETTERS = ["R", "I", "A", "S", "E", "C"]
 
@@ -12,8 +13,92 @@ GRADE_BAND_MIDPOINTS = {
     GradeBand.VERY_SATISFACTORY: 87.0,
     GradeBand.SATISFACTORY: 82.0,
     GradeBand.FAIRLY_SATISFACTORY: 77.0,
-    GradeBand.BELOW_75: 72.0,
+    GradeBand.BELOW_75: 70.0,
 }
+
+_STRING_TO_BAND = {
+    "90-100": GradeBand.OUTSTANDING,
+    "90 – 100": GradeBand.OUTSTANDING,
+    "90–100": GradeBand.OUTSTANDING,
+    "85-89": GradeBand.VERY_SATISFACTORY,
+    "85 – 89": GradeBand.VERY_SATISFACTORY,
+    "85–89": GradeBand.VERY_SATISFACTORY,
+    "80-84": GradeBand.SATISFACTORY,
+    "80 – 84": GradeBand.SATISFACTORY,
+    "80–84": GradeBand.SATISFACTORY,
+    "75-79": GradeBand.FAIRLY_SATISFACTORY,
+    "75 – 79": GradeBand.FAIRLY_SATISFACTORY,
+    "75–79": GradeBand.FAIRLY_SATISFACTORY,
+    "below-75": GradeBand.BELOW_75,
+    "Below 75": GradeBand.BELOW_75,
+    "below 75": GradeBand.BELOW_75,
+}
+
+
+def _resolve_grade_band(raw_value):
+    if raw_value is None:
+        return None
+    if raw_value in GRADE_BAND_MIDPOINTS:
+        return raw_value
+    key = str(raw_value).strip()
+    if key in _STRING_TO_BAND:
+        return _STRING_TO_BAND[key]
+    try:
+        score = float(key)
+    except ValueError:
+        return None
+    if score >= 90:
+        return GradeBand.OUTSTANDING
+    if score >= 85:
+        return GradeBand.VERY_SATISFACTORY
+    if score >= 80:
+        return GradeBand.SATISFACTORY
+    if score >= 75:
+        return GradeBand.FAIRLY_SATISFACTORY
+    return GradeBand.BELOW_75
+
+
+def compute_grade_averages(grade_entries):
+    """Map entered grade bands to midpoints and compute (core_avg, applied_avg, specialized_avg)."""
+    buckets = {"core": [], "applied": [], "specialized": []}
+    subject_cache = {}
+
+    for entry in grade_entries or []:
+        if isinstance(entry, dict):
+            subj = entry.get("subject")
+            raw_band = entry.get("grade_band", entry.get("grade"))
+        else:
+            subj = getattr(entry, "subject", None)
+            raw_band = getattr(entry, "grade", getattr(entry, "grade_band", None))
+
+        band = _resolve_grade_band(raw_band)
+        if band is None or subj is None:
+            continue
+
+        if isinstance(subj, Subject):
+            cat = (subj.category or "").lower()
+        else:
+            try:
+                subj_id = int(subj)
+            except (TypeError, ValueError):
+                continue
+            if subj_id not in subject_cache:
+                subject_cache[subj_id] = Subject.objects.filter(pk=subj_id).values_list("category", flat=True).first()
+            cat = (subject_cache[subj_id] or "").lower()
+
+        midpoint = GRADE_BAND_MIDPOINTS[band]
+        if cat in buckets:
+            buckets[cat].append(midpoint)
+
+    entered_midpoints = [m for vals in buckets.values() for m in vals]
+    if not entered_midpoints:
+        return (85.0, 85.0, 85.0)
+
+    overall_avg = sum(entered_midpoints) / len(entered_midpoints)
+    return tuple(
+        round(sum(buckets[k]) / len(buckets[k]), 2) if buckets[k] else round(overall_avg, 2)
+        for k in ("core", "applied", "specialized")
+    )
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 ML_DIR = BASE_DIR / "ML"
@@ -60,28 +145,8 @@ def _rank_by_riasec_cosine(scores, limit=5):
     return [program for _, program in ranked[:limit]]
 
 
-def compute_grade_averages(grade_entries):
-    """Map grade bands to midpoints and compute (core_avg, applied_avg, specialized_avg)."""
-    buckets = {"core": [], "applied": [], "specialized": []}
-    for entry in grade_entries or []:
-        if isinstance(entry, dict):
-            subject = entry.get("subject")
-            grade_band = entry.get("grade_band", entry.get("grade"))
-        else:
-            subject = getattr(entry, "subject", None)
-            grade_band = getattr(entry, "grade", None)
-        if subject is None or grade_band not in GRADE_BAND_MIDPOINTS:
-            continue
-        cat = (getattr(subject, "category", "") or "").lower()
-        if cat in buckets:
-            buckets[cat].append(GRADE_BAND_MIDPOINTS[grade_band])
 
-    overall = [val for vals in buckets.values() for val in vals]
-    fallback_avg = sum(overall) / len(overall) if overall else 85.0
-    return tuple(
-        sum(buckets[k]) / len(buckets[k]) if buckets[k] else fallback_avg
-        for k in ("core", "applied", "specialized")
-    )
+
 
 MODEL_STRANDS = {"ABM", "HE", "HUMSS", "IA", "ICT", "STEM"}
 
@@ -139,3 +204,4 @@ def rank_programs(scores, strand_name="", grade_averages=None, limit=5):
             print(f"ML_RECOMMEND_ERROR: {exc}", flush=True)
 
     return _rank_by_riasec_cosine(scores, limit=limit)
+

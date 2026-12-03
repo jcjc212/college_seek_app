@@ -1,127 +1,126 @@
+import io
+import json
+import os
 import re
 import time
-from html.parser import HTMLParser
-from functools import lru_cache
-from paddleocr import PPStructureV3
+import urllib.error
+import urllib.request
+import uuid
 from difflib import SequenceMatcher
+from html.parser import HTMLParser
 from PIL import Image, ImageOps
-import threading
 
 MAX_SIDE = 1600
+MAX_OCR_BYTES = 950 * 1024  # Stay safely under OCR.space 1 MB free-tier limit
+OCR_SPACE_URL = "https://api.ocr.space/parse/image"
 
-def shrink_image(path):
-    if not path.lower().endswith((".jpg", ".jpeg", ".png")):
-        return
 
-    with Image.open(path) as img:
+def prepare_upload_bytes(file_path):
+    """Resize and compress images under 1 MB so large student uploads succeed."""
+    ext = os.path.splitext(file_path)[1].lower()
+    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+        with open(file_path, "rb") as f:
+            return os.path.basename(file_path), f.read(), "application/pdf"
+
+    with Image.open(file_path) as img:
         img = ImageOps.exif_transpose(img)
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
 
-        if max(img.size) <= MAX_SIDE:
-            return
+        if max(img.size) > MAX_SIDE:
+            img.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
 
-        img.thumbnail(
-            (MAX_SIDE, MAX_SIDE),
-            Image.Resampling.LANCZOS
+        for quality in (88, 78, 68, 58, 48):
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=quality, optimize=True)
+            data = buf.getvalue()
+            if len(data) <= MAX_OCR_BYTES:
+                return "report_card.jpg", data, "image/jpeg"
+
+        # Final fallback if still over 950 KB: scale dimensions down further
+        img.thumbnail((1100, 1100), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=55, optimize=True)
+        return "report_card.jpg", buf.getvalue(), "image/jpeg"
+
+
+def _encode_multipart(fields, file_field):
+    boundary = f"----WebKitFormBoundary{uuid.uuid4().hex}"
+    body = bytearray()
+
+    for key, value in fields.items():
+        body.extend(f"--{boundary}\r\n".encode("utf-8"))
+        body.extend(
+            f'Content-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode("utf-8")
         )
 
-        img.save(path)
-
-
-_ocr_lock = threading.Lock()
-
-@lru_cache(maxsize=1)
-@lru_cache(maxsize=1)
-def get_ocr_pipeline():
-    print("Initializing PaddleOCR pipeline...", flush=True)
-
-    pipeline = PPStructureV3(
-        lang="en",
-        device="cpu",
-        enable_mkldnn=False,
-        cpu_threads=2,
-        use_doc_orientation_classify=False,
-        use_doc_unwarping=False,
-        use_textline_orientation=False,
-        use_seal_recognition=False,
-        use_formula_recognition=False,
-        use_chart_recognition=False,
+    field_name, filename, file_bytes, content_type = file_field
+    body.extend(f"--{boundary}\r\n".encode("utf-8"))
+    body.extend(
+        f'Content-Disposition: form-data; name="{field_name}"; filename="{filename}"\r\n'.encode(
+            "utf-8"
+        )
     )
+    body.extend(f"Content-Type: {content_type}\r\n\r\n".encode("utf-8"))
+    body.extend(file_bytes)
+    body.extend(f"\r\n--{boundary}--\r\n".encode("utf-8"))
 
-    print("PaddleOCR pipeline initialized.", flush=True)
-    return pipeline
+    return bytes(body), f"multipart/form-data; boundary={boundary}"
 
 
 def extract_document(file_path):
     start = time.perf_counter()
+    api_key = os.environ.get("OCR_SPACE_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("OCR_SPACE_API_KEY is not configured on the server.")
 
-    preprocess_start = time.perf_counter()
-    shrink_image(file_path)
-    preprocess_time = time.perf_counter() - preprocess_start
+    filename, file_bytes, content_type = prepare_upload_bytes(file_path)
 
-    pipeline_start = time.perf_counter()
-    pipeline = get_ocr_pipeline()
-    pipeline_time = time.perf_counter() - pipeline_start
-
-    with _ocr_lock:
-        ocr_start = time.perf_counter()
-        results = list(pipeline.predict(input=file_path))
-        ocr_time = time.perf_counter() - ocr_start
-
-        extracted_pages = []
-        for result in results:
-            markdown = getattr(result, "markdown", None) or {}
-            if isinstance(markdown, dict):
-                text = markdown.get("markdown_texts", "")
-            else:
-                text = str(markdown)
-            extracted_pages.append({"text": text})
-
-    total_time = time.perf_counter() - start
-    print(
-        f"OCR timings -> prep: {preprocess_time:.2f}s | init: {pipeline_time:.2f}s | "
-        f"predict: {ocr_time:.2f}s | total: {total_time:.2f}s",
-        flush=True,
+    payload, content_header = _encode_multipart(
+        fields={
+            "language": "eng",
+            "isTable": "true",
+            "scale": "true",
+            "detectOrientation": "true",
+            "OCREngine": "2",
+        },
+        file_field=("file", filename, file_bytes, content_type),
     )
 
-    return extracted_pages
-    start = time.perf_counter()
+    req = urllib.request.Request(
+        OCR_SPACE_URL,
+        data=payload,
+        headers={
+            "apikey": api_key,
+            "Content-Type": content_header,
+        },
+        method="POST",
+    )
 
-    preprocess_start = time.perf_counter()
-    shrink_image(file_path)
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"OCR.space HTTP {exc.code}: {err_body}") from exc
 
-    preprocess_time = time.perf_counter() - preprocess_start
+    data = json.loads(raw)
+    if data.get("IsErroredOnProcessing"):
+        err_msg = data.get("ErrorMessage") or data.get("ErrorDetails") or "OCR processing failed."
+        if isinstance(err_msg, list):
+            err_msg = "; ".join(str(m) for m in err_msg)
+        raise RuntimeError(f"OCR.space error: {err_msg}")
 
-    pipeline_start = time.perf_counter()
-    pipeline = get_ocr_pipeline()
-
-    pipeline_time = time.perf_counter() - pipeline_start
-
-    with _ocr_lock:
-        ocr_start = time.perf_counter()
-
-        results = pipeline.predict(input=file_path)
-
-        ocr_time = time.perf_counter() - ocr_start
-
-        extracted_pages = []
-
-        for result in results:
-            markdown = result.markdown or {}
-
-            extracted_pages.append({
-                "text": markdown.get("markdown_texts", ""),
-            })
+    parsed_results = data.get("ParsedResults") or []
+    extracted_pages = [
+        {"text": page.get("ParsedText", "")}
+        for page in parsed_results
+    ]
 
     total_time = time.perf_counter() - start
-
-    print("\n========== OCR PERFORMANCE ==========")
-    print(f"Preprocessing: {preprocess_time:.2f}s")
-    print(f"Pipeline initialization/cache: {pipeline_time:.2f}s")
-    print(f"OCR prediction: {ocr_time:.2f}s")
-    print(f"Total processing: {total_time:.2f}s")
-    print("=====================================\n")
-
+    print(f"OCR.space completed in {total_time:.2f}s ({len(extracted_pages)} page(s))", flush=True)
     return extracted_pages
+
 
 class ReportCardTableParser(HTMLParser):
     def __init__(self):
@@ -133,7 +132,6 @@ class ReportCardTableParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == "tr":
             self.current_row = []
-
         elif tag in ("td", "th") and self.current_row is not None:
             self.current_cell = []
 
@@ -146,45 +144,86 @@ class ReportCardTableParser(HTMLParser):
             cell_text = " ".join("".join(self.current_cell).split())
             self.current_row.append(cell_text)
             self.current_cell = None
-
         elif tag == "tr" and self.current_row is not None:
             self.rows.append(self.current_row)
             self.current_row = None
 
+
 SECTION_HEADERS = {"CORE SUBJECTS", "APPLIED SUBJECTS", "SPECIALIZED SUBJECTS"}
+
+
+def _parse_grade_cells(cells):
+    grade_values = []
+    for cell in cells:
+        match = re.fullmatch(r"\s*(\d{1,3}(?:\.\d+)?)\s*", cell)
+        if match:
+            grade = float(match.group(1))
+            if 60 <= grade <= 100:
+                grade_values.append(grade)
+    return grade_values
 
 
 def extract_subject_rows(pages):
     extracted_subjects = []
 
     for page in pages:
-        parser = ReportCardTableParser()
-        parser.feed(page.get("text", ""))
+        raw_text = page.get("text", "")
 
-        for row in parser.rows:
-            if len(row) < 2:
+        # 1. HTML table parsing (if HTML tags are present)
+        if "<tr" in raw_text.lower():
+            parser = ReportCardTableParser()
+            parser.feed(raw_text)
+            for row in parser.rows:
+                if len(row) < 2:
+                    continue
+                subject_name = row[0].strip()
+                if not subject_name or subject_name.upper() in SECTION_HEADERS or "average" in subject_name.lower():
+                    continue
+                grade_values = _parse_grade_cells(row[1:])
+                if grade_values:
+                    extracted_subjects.append({
+                        "name": subject_name,
+                        "final_grade": grade_values[-1],
+                    })
+            continue
+
+        # 2. Line-by-line parsing from OCR.space (isTable=true returns tab/space-separated rows)
+        for line in raw_text.splitlines():
+            clean_line = line.strip()
+            if not clean_line:
                 continue
 
-            subject_name = row[0].strip()
+            # Split on tabs first if present, otherwise isolate trailing numeric tokens
+            if "\t" in clean_line:
+                parts = [p.strip() for p in clean_line.split("\t") if p.strip()]
+                if len(parts) < 2:
+                    continue
+                subject_name = parts[0]
+                grade_values = _parse_grade_cells(parts[1:])
+            else:
+                tokens = clean_line.split()
+                grade_values = []
+                cutoff = len(tokens)
+                for idx in range(len(tokens) - 1, 0, -1):
+                    tok = tokens[idx].strip("|:,;")
+                    if re.fullmatch(r"\d{1,3}(?:\.\d+)?", tok):
+                        val = float(tok)
+                        if 60 <= val <= 100:
+                            grade_values.insert(0, val)
+                            cutoff = idx
+                        elif val in (1, 2, 3, 4):
+                            # Quarter numbers / remarks columns
+                            cutoff = idx
+                        else:
+                            break
+                    elif tok.upper() in ("PASSED", "FAILED", "REMARKS"):
+                        cutoff = idx
+                    else:
+                        break
+                subject_name = " ".join(tokens[:cutoff]).strip(" -:|")
 
-            if not subject_name:
+            if not subject_name or subject_name.upper() in SECTION_HEADERS or "average" in subject_name.lower():
                 continue
-            if subject_name.upper() in SECTION_HEADERS:
-                continue
-            if "average" in subject_name.lower():
-                continue  # "General Average for the Semester"
-
-            grade_values = []
-
-            for cell in row[1:]:
-                match = re.fullmatch(r"\s*(\d{1,3}(?:\.\d+)?)\s*", cell)
-
-                if match:
-                    grade = float(match.group(1))
-
-                    if 60 <= grade <= 100:
-                        grade_values.append(grade)
-
             if not grade_values:
                 continue
 

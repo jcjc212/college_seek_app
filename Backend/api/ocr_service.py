@@ -179,6 +179,15 @@ def _is_noise_label(text: str) -> bool:
         return True
     return False
 
+def _parse_grade_cells(cells):
+    grade_values = []
+    for cell in cells:
+        match = re.fullmatch(r"\s*(\d{1,3}(?:\.\d+)?)\s*", str(cell))
+        if match:
+            grade = float(match.group(1))
+            if 60 <= grade <= 100:
+                grade_values.append(grade)
+    return grade_values
 
 def extract_subject_rows(pages):
     extracted_subjects = []
@@ -419,3 +428,4 @@ def match_subjects(extracted_subjects, database_subjects):
             })
 
     return matched_results
+

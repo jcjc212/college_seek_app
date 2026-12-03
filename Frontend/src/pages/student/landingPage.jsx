@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WhatPage from "../../components/student/whatPage";
 import HowPage from "../../components/student/howPage";
+import landingIllustration from "../../assets/Sprite 1.png";
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -275,7 +276,7 @@ function LandingPage() {
       </div>
 
       <div className="text-center mt-5" size="lg">
-        <image src="Frontend/src/assets/Sprite 1.png" alt="arrow" className="mb-3" /> 
+        <img src={landingIllustration} alt="Seek-App illustration" className="mb-3" />
       </div>
       
       <div className="text-center">

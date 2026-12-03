@@ -16,3 +16,5 @@ scikit-learn==1.9.1
 numpy==2.3.5
 certifi
 Pillow
+
+

@@ -35,6 +35,7 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+import re
 
 @api_view(["GET"])
 def program_list(request):
@@ -187,9 +188,13 @@ CATEGORY_NAMES = {
 def split_lines(text):
     return [l.strip() for l in (text or "").splitlines() if l.strip()]
 
+def _normalize_result_id(raw_id):
+    cleaned = re.sub(r"^result\s*id\s*:?\s*", "", (raw_id or "").strip(), flags=re.IGNORECASE)
+    return cleaned.strip().upper()
 
 def result_detail(request, result_id):
-    submission = get_object_or_404(Submission, result_id=result_id)
+    normalized_id = _normalize_result_id(result_id)
+    submission = get_object_or_404(Submission, result_id__iexact=normalized_id)
 
     score_rows = sorted(
         submission.riasec_scores.all(),
@@ -527,10 +532,8 @@ def email_result(request, result_id):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    submission = get_object_or_404(
-        Submission,
-        result_id=result_id,
-    )
+    normalized_id = _normalize_result_id(result_id)
+    submission = get_object_or_404(Submission, result_id__iexact=normalized_id)
 
     try:
         pdf_file = generate_result_pdf(submission)

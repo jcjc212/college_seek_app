@@ -171,37 +171,21 @@ def _to_model_strand(strand_name: str) -> str:
 
 def rank_programs(scores, strand_name="", grade_averages=None, limit=5):
     model = _load_ml_model()
-    if model is not None and hasattr(model, "recommend"):
-        core_avg, applied_avg, specialized_avg = grade_averages or (85.0, 85.0, 85.0)
-        numeric_values = [
-            core_avg,
-            applied_avg,
-            specialized_avg,
-            *[float(scores.get(l, 0)) for l in LETTERS],
-        ]
-        try:
-            model_strand = _to_model_strand(strand_name)
-            predictions = model.recommend(numeric_values, model_strand, k=limit)
-            programs_by_lower = {
-                p.name.strip().lower(): p for p in Program.objects.all()
-            }
-            matched = []
-            seen_ids = set()
-            for prog_name, _prob in predictions:
-                prog = programs_by_lower.get(str(prog_name).strip().lower())
-                if prog and prog.id not in seen_ids:
-                    seen_ids.add(prog.id)
-                    matched.append(prog)
-            if matched:
-                for prog in _rank_by_riasec_cosine(scores, limit=limit):
-                    if len(matched) >= limit:
-                        break
-                    if prog.id not in seen_ids:
-                        seen_ids.add(prog.id)
-                        matched.append(prog)
-                return matched[:limit]
-        except Exception as exc:
-            print(f"ML_RECOMMEND_ERROR: {exc}", flush=True)
+    if model is None or not hasattr(model, "recommend"):
+        raise RuntimeError("The recommendation model is not available.")
 
-    return _rank_by_riasec_cosine(scores, limit=limit)
+    core_avg, applied_avg, specialized_avg = grade_averages or (85.0, 85.0, 85.0)
+    numeric_values = [
+        core_avg, applied_avg, specialized_avg,
+        *[float(scores.get(l, 0)) for l in LETTERS],
+    ]
+    predictions = model.recommend(numeric_values, _to_model_strand(strand_name), k=limit)
 
+    programs_by_name = {p.name.strip().lower(): p for p in Program.objects.all()}
+    ranked = []
+    for name, _prob in predictions:
+        program = programs_by_name.get(str(name).strip().lower())
+        if program is None:
+            raise RuntimeError(f"Model program not found in database: {name}")
+        ranked.append(program)
+    return ranked

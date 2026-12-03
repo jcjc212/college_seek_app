@@ -241,7 +241,6 @@ def submit_assessment(request):
                 for a in data["riasec_answers"]
             ])
 
-            validated_grades = data.get("grades", [])
             AcademicInformation.objects.bulk_create([
                 AcademicInformation(
                     submission=submission,
@@ -255,7 +254,10 @@ def submit_assessment(request):
             for a in data["riasec_answers"]:
                 by_category.setdefault(a["question"].category, []).append(a["value"])
 
-            scores = {c: round(sum(v) / (len(v) * 5) * 100) for c, v in by_category.items()}
+            scores = {
+                c: round(sum(v) / (len(v) * 4) * 100) if v else 0
+                for c, v in by_category.items()
+            }
             riasec_sums = {c: sum(v) for c, v in by_category.items()}
 
             RiasecScore.objects.bulk_create([

@@ -58,7 +58,7 @@ class ProgramSerializer(serializers.ModelSerializer):
 
 class RiasecAnswerInput(serializers.Serializer):
     question = serializers.PrimaryKeyRelatedField(queryset=RiasecQuestion.objects.all())
-    value = serializers.IntegerField(min_value=1, max_value=5)
+    value = serializers.IntegerField(min_value=0, max_value=4)
 
 
 class GradeInput(serializers.Serializer):

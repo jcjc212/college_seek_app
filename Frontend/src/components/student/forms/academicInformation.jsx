@@ -12,8 +12,14 @@ const gradeOpt = [
   { name: "Grade 12", value: 12 },
 ];
 
-
-function AcademicInformation({answers, onAnswer, onNext, onBack, isFirstStep, isLastStep }) {
+function AcademicInformation({
+  answers,
+  onAnswer,
+  onNext,
+  onBack,
+  isFirstStep,
+  isLastStep,
+}) {
   const navigate = useNavigate();
   const [strands, setStrands] = useState([]);
   const [subjects, setSubjects] = useState([]);
@@ -35,58 +41,61 @@ function AcademicInformation({answers, onAnswer, onNext, onBack, isFirstStep, is
       .map(([key, value]) => ({
         subject: Number(key.replace("subject-", "")),
         grade_band: value,
-    }));
+      }));
 
     setSubmitting(true);
-  
+
     try {
       const res = await fetch(`${BASEURL}/api/submissions/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strand: answers.strand, riasec_answers, grades }),
+        body: JSON.stringify({
+          strand: answers.strand,
+          riasec_answers,
+          grades,
+        }),
       });
       const data = await res.json();
 
       if (!res.ok) {
         console.error("Backend validation errors:", data);
-        throw new Error(
-          JSON.stringify(data, null, 2)
-        );
+        throw new Error(JSON.stringify(data, null, 2));
       }
 
       navigate(`/results/${data.result_id}`);
-
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        setSubmitting(false);
-      }
-    };
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   const selectedStrand = answers.strand ?? null;
-  
+
   useEffect(() => {
     setLoading(true);
-      fetch(`${BASEURL}/api/strands/`)
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Failed to load strands");
-          }
-            return response.json();
-          })
-            .then(setStrands)
-            .catch(setError)
-            .finally(() => setLoading(false));
-        }, []);
+    fetch(`${BASEURL}/api/strands/`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load strands");
+        }
+        return response.json();
+      })
+      .then(setStrands)
+      .catch(setError)
+      .finally(() => setLoading(false));
+  }, []);
 
   useEffect(() => {
     if (!selectedStrand) {
       setSubjects([]);
       return;
     }
-    fetch(`${BASEURL}/api/subjects/?strand=${selectedStrand}&grade_level=${selectedGrade}`)
+    fetch(
+      `${BASEURL}/api/subjects/?strand=${selectedStrand}&grade_level=${selectedGrade}`,
+    )
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load subjects");
@@ -100,80 +109,88 @@ function AcademicInformation({answers, onAnswer, onNext, onBack, isFirstStep, is
       });
   }, [selectedStrand, selectedGrade]);
 
-const handleScan = async (e) => {
-  const file = e.target.files?.[0];
-  e.target.value = "";
-  if (!file) return;
+  const handleScan = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
 
-  setScanning(true);
-  setOcrError("");
-  setOcrResults(null);
-  const controller = new AbortController();
-  abortRef.current = controller;
+    setScanning(true);
+    setOcrError("");
+    setOcrResults(null);
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-  try {
-    const upload = await shrinkImage(file);
-    const formData = new FormData();
-    formData.append(
-      "file",
-      upload,
-      file.type.startsWith("image/") ? "report-card.jpg" : file.name
-    );
-    formData.append("strand", selectedStrand);
-
-    const res = await fetch(`${BASEURL}/api/scan-report-card/`, {
-      method: "POST",
-      body: formData,
-      signal: controller.signal,
-    });
-
-    const text = await res.text();
-    let data;
     try {
-      data = JSON.parse(text);
-    } catch {
-      console.error("Server sent non-JSON:", res.status, text.slice(0, 500));
-      throw new Error(`Server error (${res.status}). Check the Django terminal.`);
+      const upload = await shrinkImage(file);
+      const formData = new FormData();
+      formData.append(
+        "file",
+        upload,
+        file.type.startsWith("image/") ? "report-card.jpg" : file.name,
+      );
+      formData.append("strand", selectedStrand);
+
+      const res = await fetch(`${BASEURL}/api/scan-report-card/`, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal,
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        console.error("Server sent non-JSON:", res.status, text.slice(0, 500));
+        throw new Error(
+          `Server error (${res.status}). Check the Django terminal.`,
+        );
+      }
+      if (!res.ok)
+        throw new Error(data.error || "Scan failed. Please try again.");
+
+      data.subjects.forEach((s) => {
+        if (s.matched) onAnswer(`subject-${s.subject_id}`, s.grade_band);
+      });
+      setOcrResults(data.subjects);
+    } catch (err) {
+      setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
+    } finally {
+      setScanning(false);
+      abortRef.current = null;
     }
-    if (!res.ok) throw new Error(data.error || "Scan failed. Please try again.");
+  };
 
-    data.subjects.forEach((s) => {
-      if (s.matched) onAnswer(`subject-${s.subject_id}`, s.grade_band);
+  const abortRef = useRef(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!scanning) {
+      setElapsed(0);
+      return;
+    }
+    const timer = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [scanning]);
+
+  const shrinkImage = (file, maxSide = 1600) =>
+    new Promise((resolve) => {
+      if (!file.type.startsWith("image/")) return resolve(file); // PDFs pass through
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas
+          .getContext("2d")
+          .drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(img.src);
+        canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.85);
+      };
+      img.onerror = () => resolve(file);
+      img.src = URL.createObjectURL(file);
     });
-    setOcrResults(data.subjects);
-  } catch (err) {
-    setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
-  } finally {
-    setScanning(false);
-    abortRef.current = null;
-  }
-};
-
-const abortRef = useRef(null);
-const [elapsed, setElapsed] = useState(0);
-
-useEffect(() => {
-  if (!scanning) { setElapsed(0); return; }
-  const timer = setInterval(() => setElapsed((s) => s + 1), 1000);
-  return () => clearInterval(timer);
-}, [scanning]);
-
-const shrinkImage = (file, maxSide = 1600) =>
-  new Promise((resolve) => {
-    if (!file.type.startsWith("image/")) return resolve(file); // PDFs pass through
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(img.src);
-      canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.85);
-    };
-    img.onerror = () => resolve(file);
-    img.src = URL.createObjectURL(file);
-  });
 
   return (
     <Container className="px-4 px-md-0">
@@ -216,13 +233,11 @@ const shrinkImage = (file, maxSide = 1600) =>
             onClick={() => document.getElementById("reportCard").click()}
             disabled={scanning || !selectedStrand}
           >
-            {scanning ? "Scanning..." : "Upload / Take Photo"}
+            {scanning ? "Scanning..." : "Upload Report Card"}
           </Button>
         </div>
 
-        {ocrError && (
-          <p className="text-danger">{ocrError}</p>
-        )}
+        {ocrError && <p className="text-danger">{ocrError}</p>}
 
         {ocrResults && (
           <div className="border border-success rounded p-3 my-3">
@@ -233,41 +248,40 @@ const shrinkImage = (file, maxSide = 1600) =>
                 No subjects or grades were recognized.
               </p>
             ) : (
-            ocrResults.map((item, index) => (
-              <div
-                key={index}
-                className="d-flex justify-content-between align-items-center border-bottom py-2"
-              >
-                <div>
-                  <p className="mb-0">{item.extracted_name}</p>
+              ocrResults.map((item, index) => (
+                <div
+                  key={index}
+                  className="d-flex justify-content-between align-items-center border-bottom py-2"
+                >
+                  <div>
+                    <p className="mb-0">{item.extracted_name}</p>
 
-                  {item.matched && (
-                    <small className="text-success">
-                      Matched: {item.subject_name}
-                    </small>
-                  )}
+                    {item.matched && (
+                      <small className="text-success">
+                        Matched: {item.subject_name}
+                      </small>
+                    )}
 
-                  {!item.matched && (
-                    <small className="text-danger">
-                      No matching subject found
-                    </small>
-                  )}
+                    {!item.matched && (
+                      <small className="text-danger">
+                        No matching subject found
+                      </small>
+                    )}
+                  </div>
+
+                  <div className="text-end">
+                    <strong>{item.grade}</strong>
+                    {item.matched && (
+                      <small className="d-block text-success">Populated</small>
+                    )}
+                  </div>
                 </div>
-
-                <div className="text-end">
-                  <strong>{item.grade}</strong>
-                  {item.matched && (
-                    <small className="d-block text-success">
-                      Populated
-                    </small>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
+              ))
+            )}
 
             <p className="text-muted mt-3 mb-0">
-              Please review the populated grades and correct any errors before submitting.
+              Please review the populated grades and correct any errors before
+              submitting.
             </p>
           </div>
         )}
@@ -294,9 +308,11 @@ const shrinkImage = (file, maxSide = 1600) =>
               ))}
             </ButtonGroup>
           </div>
-          
+
           {!selectedStrand ? (
-            <p className="text-muted">Select your strand to see your subjects.</p>
+            <p className="text-muted">
+              Select your strand to see your subjects.
+            </p>
           ) : (
             <ShsSubject
               subjects={subjects}
@@ -308,7 +324,10 @@ const shrinkImage = (file, maxSide = 1600) =>
 
         <div className="d-flex justify-content-end m-2">
           {!isFirstStep && <BackButton onBack={onBack} />}
-          <ViewResult onNext={handleSubmit} disabled={submitting || !answers.strand} />
+          <ViewResult
+            onNext={handleSubmit}
+            disabled={submitting || !answers.strand}
+          />
         </div>
       </div>
     </Container>

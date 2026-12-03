@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import joblib
 from .models import Program, GradeBand
+import re
 
 LETTERS = ["R", "I", "A", "S", "E", "C"]
 
@@ -60,7 +61,7 @@ def _rank_by_riasec_cosine(scores, limit=5):
 
 
 def compute_grade_averages(grade_entries):
-    """Compute (core_avg, applied_avg, specialized_avg) from grade rows/dicts."""
+    """Map grade bands to midpoints and compute (core_avg, applied_avg, specialized_avg)."""
     buckets = {"core": [], "applied": [], "specialized": []}
     for entry in grade_entries or []:
         if isinstance(entry, dict):
@@ -82,6 +83,26 @@ def compute_grade_averages(grade_entries):
         for k in ("core", "applied", "specialized")
     )
 
+MODEL_STRANDS = {"ABM", "HE", "HUMSS", "IA", "ICT", "STEM"}
+
+
+def _to_model_strand(strand_name: str) -> str:
+    text = (strand_name or "").strip()
+    if not text:
+        return ""
+
+   
+    match = re.search(r"\(([A-Za-z]+)\)\s*$", text)
+    if match:
+        code = match.group(1).upper()
+        if code in MODEL_STRANDS:
+            return code
+
+    upper = text.upper()
+    if upper in MODEL_STRANDS:
+        return upper
+
+    return text
 
 def rank_programs(scores, strand_name="", grade_averages=None, limit=5):
     model = _load_ml_model()
@@ -94,7 +115,8 @@ def rank_programs(scores, strand_name="", grade_averages=None, limit=5):
             *[float(scores.get(l, 0)) for l in LETTERS],
         ]
         try:
-            predictions = model.recommend(numeric_values, strand_name or "", k=limit)
+            model_strand = _to_model_strand(strand_name)
+            predictions = model.recommend(numeric_values, model_strand, k=limit)
             programs_by_lower = {
                 p.name.strip().lower(): p for p in Program.objects.all()
             }

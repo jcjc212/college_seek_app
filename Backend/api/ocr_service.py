@@ -313,8 +313,10 @@ def extract_subject_rows(pages):
 
 
 def normalize_subject_name(name):
-    name = name.lower()
-    name = re.sub(r"/.*$", "", name)  # Strip bilingual slash suffix (e.g., "/Pansariling Kaunlaran")
+    name = (name or "").lower()
+    name = re.sub(r"\([^)]*\)", "", name) 
+    name = re.sub(r"/.*$", "", name)  
+    name = re.sub(r":.*$", "", name)
     name = name.replace("&", "and")
     name = name.replace("physical education and health", "physical education")
     name = re.sub(r"\bgeneral\b", "", name)

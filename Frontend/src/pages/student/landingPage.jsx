@@ -275,6 +275,7 @@ function LandingPage() {
       </div>
 
       <div className="text-center">
+        <image src="Frontend/src/assets/Sprite 1.png" alt="arrow" className="mb-3" /> 
         <Button
           variant="brand"
           className=" text-decoration-underline p-4 text-white"

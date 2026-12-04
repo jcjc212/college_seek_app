@@ -22,7 +22,7 @@ function AdminUniversitiesPage() {
   const loadUniversities = () => {
     setLoading(true);
     setError(null);
-    adminFetch("/api/admin/universities/")
+    adminFetch("/admin/universities/")
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Request failed (${response.status})`);

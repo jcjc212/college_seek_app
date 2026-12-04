@@ -21,7 +21,7 @@ function LogIn() {
     setLoading(true);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/login/`,
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/admin/login/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -50,7 +50,7 @@ function LogIn() {
     setLoading(true);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/forgot-password/`,
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/admin/forgot-password/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -36,7 +36,7 @@ function AddUni({ onRefresh }) {
 
   const handleShow = () => {
     setShow(true);
-    adminFetch("/api/admin/programs/")
+    adminFetch("/admin/programs/")
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
       .catch(() => {});
@@ -76,7 +76,7 @@ function AddUni({ onRefresh }) {
     };
 
     try {
-      const res = await adminFetch("/api/admin/universities/", {
+      const res = await adminFetch("/admin/universities/", {
         method: "POST",
         body: JSON.stringify(payload),
       });

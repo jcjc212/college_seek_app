@@ -21,7 +21,7 @@ function DashboardPage() {
   });
 
   useEffect(() => {
-    adminFetch("/api/admin/dashboard/")
+    adminFetch("/admin/dashboard/")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Request failed (${res.status})`);

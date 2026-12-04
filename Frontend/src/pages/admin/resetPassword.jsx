@@ -25,7 +25,7 @@ function ResetPassword() {
     setLoading(true);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/reset-password/`,
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/admin/reset-password/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

@@ -18,7 +18,7 @@ function AdminSubmissionsPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    adminFetch("/api/admin/submissions/")
+    adminFetch("/admin/submissions/")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Request failed (${res.status})`);

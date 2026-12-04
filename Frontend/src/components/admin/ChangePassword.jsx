@@ -20,7 +20,7 @@ function ChangePassword({ setChangePassword, onSuccess }) {
     setSaving(true);
     setErrors({});
     try {
-      const res = await adminFetch("/api/admin/profile/password/", {
+      const res = await adminFetch("/admin/profile/password/", {
         method: "POST",
         body: JSON.stringify({
           current_password: form.current,

@@ -188,7 +188,7 @@ function EditUni({ university, onRefresh }) {
   const handleShow = () => {
     setForm(toForm(university));
     setShow(true);
-    adminFetch("/api/admin/programs/")
+    adminFetch("/admin/programs/")
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
       .catch(() => {});
@@ -234,7 +234,7 @@ function EditUni({ university, onRefresh }) {
 
     try {
       const res = await adminFetch(
-        `/api/admin/universities/${university.id}/`,
+        `/admin/universities/${university.id}/`,
         {
           method: "PATCH",
           body: JSON.stringify(payload),
@@ -543,7 +543,7 @@ function DeleteUni({ university, onRefresh }) {
   const handleDelete = async () => {
     try {
       const response = await adminFetch(
-        `/api/admin/universities/${university.id}/`,
+        `/admin/universities/${university.id}/`,
         {
           method: "DELETE",
         },

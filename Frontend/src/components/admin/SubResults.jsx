@@ -34,7 +34,7 @@ function SubResults() {
     setSelectedProgram(null);
 
     Promise.all([
-      adminFetch(`/api/admin/submissions/${id}/`),
+      adminFetch(`/admin/submissions/${id}/`),
       fetch(`${BASE}/api/results/${id}/`),
     ])
       .then(async ([metaRes, resultRes]) => {

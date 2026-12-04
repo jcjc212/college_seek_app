@@ -20,7 +20,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
     setSaving(true);
     setErrors({});
     try {
-      const res = await adminFetch("/api/admin/profile/", {
+      const res = await adminFetch("/admin/profile/", {
         method: "PATCH",
         body: JSON.stringify(form),
       });

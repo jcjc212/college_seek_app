@@ -105,7 +105,7 @@ function EditProg({ program, onRefresh }) {
     setSelectedIds((program.universities || []).map((u) => u.id));
     setSearch("");
     setShow(true);
-    adminFetch("/api/admin/universities/")
+    adminFetch("/admin/universities/")
       .then((res) => res.json())
       .then((data) => setAllUniversities(data));
   };
@@ -121,7 +121,7 @@ function EditProg({ program, onRefresh }) {
   const handleSave = async () => {
     const career = toLines(careersText).join("\n");
     try {
-      const res = await adminFetch(`/api/admin/programs/${program.id}/`, {
+      const res = await adminFetch(`/admin/programs/${program.id}/`, {
         method: "PATCH",
         body: JSON.stringify({ career, university_ids: selectedIds }),
       });

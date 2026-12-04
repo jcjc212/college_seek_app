@@ -12,7 +12,7 @@ function NavBar() {
 
   const handleLogout = async () => {
     try {
-      await adminFetch("/api/admin/logout/", { method: "POST" });
+      await adminFetch("/admin/logout/", { method: "POST" });
     } catch (error) {
       console.error("Logout request failed:", error);
     } finally {

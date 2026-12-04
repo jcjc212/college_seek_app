@@ -17,7 +17,7 @@ function AdminProgramsPage() {
   const loadPrograms = () => {
     setLoading(true);
     setError(null);
-    adminFetch("/api/admin/programs/")
+    adminFetch("/admin/programs/")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Request failed (${res.status})`);

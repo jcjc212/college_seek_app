@@ -270,4 +270,12 @@ li:last-child {
   .small-btn {
     height: 32px;
   }
+  .program-card {
+    height: 360px;
+  }
+}
+
+.program-card {
+  display: flex;
+  flex-direction: column;
 }

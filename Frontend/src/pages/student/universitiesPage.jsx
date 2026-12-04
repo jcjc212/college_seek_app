@@ -4,10 +4,11 @@ import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
 import { useState } from "react";
 import SearchBar from "../../components/common/SearchBar";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function StudUniv() {
   const [search, setSearch] = useState("");
-  const [universities, setUniversities] = useState([]);  
+  const [universities, setUniversities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
@@ -17,27 +18,27 @@ function StudUniv() {
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   useEffect(() => {
-      fetch(`${BASEURL}/universities/`)
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Network response was not ok");
-          }
-          return response.json();
-        })
-        .then((data) => setUniversities(data))
-        .catch((err) => setError(err))
-        .finally(() => setLoading(false));
-    }, [BASEURL]);
+    fetch(`${BASEURL}/universities/`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => setUniversities(data))
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  }, [BASEURL]);
 
-    
-    if (loading) {
-      return <p className="text-center text-muted">Loading universities...</p>;
-    }
+  if (loading) {
+    return (
+      <LoadingSpinner message="Loading universities..." fullScreen={false} />
+    );
+  }
 
-    if (error) {
-      return <p className="text-center text-danger">Error: {error.message}</p>;
-    }
-
+  if (error) {
+    return <p className="text-center text-danger">Error: {error.message}</p>;
+  }
 
   const filteredUniversities = universities.filter((university) => {
     const matchesSearch = (university.name || "")
@@ -51,7 +52,9 @@ function StudUniv() {
       (min_tuition !== ""
         ? university.min_tuition >= Number(min_tuition)
         : true) &&
-      (max_tuition !== "" ? university.max_tuition <= Number(max_tuition) : true);
+      (max_tuition !== ""
+        ? university.max_tuition <= Number(max_tuition)
+        : true);
 
     return matchesSearch && matchesLocation && matchesTuition;
   });

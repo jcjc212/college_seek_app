@@ -9,6 +9,7 @@ import UniversityResult from "../../components/student/universityResult";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { RetakeButton } from "../../components/common/seekappButton";
 import { RiasecGraph } from "../../components/common/RiasecInfo";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -20,7 +21,7 @@ function ResultPage() {
   const [maxTuition, setMaxTuition] = useState("");
   const [currentStep, setCurrentStep] = useState(0);
   const [showUniversities, setShowUniversities] = useState(false);
-  const {resultId} = useParams();
+  const { resultId } = useParams();
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [email, setEmail] = useState("");
@@ -43,9 +44,7 @@ function ResultPage() {
   useEffect(() => {
     const fetchResult = async () => {
       try {
-        const response = await fetch(
-          `${BASEURL}/results/${resultId}/`
-        );
+        const response = await fetch(`${BASEURL}/results/${resultId}/`);
 
         const contentType = response.headers.get("content-type");
 
@@ -63,84 +62,89 @@ function ResultPage() {
 
         const data = await response.json();
         setResult(data);
-
       } catch (error) {
         console.error("Failed to fetch result:", error);
         setError(error);
       }
     };
 
-      fetchResult();
-    }, [resultId]);
+    fetchResult();
+  }, [resultId]);
 
   const handleSendEmail = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const trimmed = email.trim();
-  if (!trimmed) {
-    setEmailMessage({ type: "danger", text: "Please enter your email address." });
-    return;
-  }
-
-  setSendingEmail(true);
-  setEmailMessage({
-    type: "muted",
-    text: "Sending... this can take up to a minute the first time.",
-  });
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
-
-  try {
-    const response = await fetch(`${BASEURL}/results/${resultId}/email/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: trimmed }),
-      signal: controller.signal,
-    });
-
-    const text = await response.text();
-    let data = {};
-    try {
-      data = JSON.parse(text);
-    } catch {
-      // the server sent something that isn't JSON, handled below
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setEmailMessage({
+        type: "danger",
+        text: "Please enter your email address.",
+      });
+      return;
     }
 
-    if (!response.ok) {
-      throw new Error(
-        data.error || `Unable to send your results (error ${response.status}).`
-      );
-    }
-
-    setEmailMessage({ type: "success", text: "Your results have been sent to your email!" });
-    setEmail("");
-  } catch (error) {
-    console.error("Email sending error:", error);
+    setSendingEmail(true);
     setEmailMessage({
-      type: "danger",
-      text:
-        error.name === "AbortError"
-          ? "Sending is taking too long. Please try again."
-          : error.message === "Failed to fetch"
-          ? "Couldn't reach the server. Please try again in a moment."
-          : error.message,
+      type: "muted",
+      text: "Sending... this can take up to a minute the first time.",
     });
-  } finally {
-    clearTimeout(timer);
-    setSendingEmail(false);
-  }
-};
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+
+    try {
+      const response = await fetch(`${BASEURL}/results/${resultId}/email/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+        signal: controller.signal,
+      });
+
+      const text = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(text);
+      } catch {
+        // the server sent something that isn't JSON, handled below
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+            `Unable to send your results (error ${response.status}).`,
+        );
+      }
+
+      setEmailMessage({
+        type: "success",
+        text: "Your results have been sent to your email!",
+      });
+      setEmail("");
+    } catch (error) {
+      console.error("Email sending error:", error);
+      setEmailMessage({
+        type: "danger",
+        text:
+          error.name === "AbortError"
+            ? "Sending is taking too long. Please try again."
+            : error.message === "Failed to fetch"
+              ? "Couldn't reach the server. Please try again in a moment."
+              : error.message,
+      });
+    } finally {
+      clearTimeout(timer);
+      setSendingEmail(false);
+    }
+  };
 
   const handleRetakeAssessment = () => {
     localStorage.removeItem("collegeSeekAssessmentDraft");
-  navigate("/seek-my-college");
+    navigate("/seek-my-college");
   };
 
-  if (error) 
-    return <p className="text-center text-danger">{error.message}</p>;
-  if (!result) 
-    return <p className="text-center text-muted">Loading results...</p>;
+  if (error) return <p className="text-center text-danger">{error.message}</p>;
+  if (!result)
+    return <LoadingSpinner message="Loading results..." fullScreen={false} />;
 
   return (
     <Container className="vh-100">
@@ -180,14 +184,9 @@ function ResultPage() {
             <br></br>
             <Form onSubmit={handleSendEmail}>
               <div className="d-flex justify-content-center gap-2">
-                <EmailAddress
-                  email={email}
-                  setEmail={setEmail}
-                />
+                <EmailAddress email={email} setEmail={setEmail} />
 
-                <SendButton
-                  disabled={sendingEmail}
-                />
+                <SendButton disabled={sendingEmail} />
               </div>
 
               {emailMessage && (

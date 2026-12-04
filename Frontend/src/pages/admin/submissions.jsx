@@ -6,6 +6,7 @@ import TablePage from "../../components/admin/TablePage";
 import "../../admin.css";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function AdminSubmissionsPage() {
   const [submissions, setSubmissions] = useState([]);
@@ -55,7 +56,7 @@ function AdminSubmissionsPage() {
   if (loading) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
-        <p className="text-center text-muted my-5">Loading submissions...</p>
+        <LoadingSpinner message="Loading submissions..." fullScreen={true} />;
       </Container>
     );
   }

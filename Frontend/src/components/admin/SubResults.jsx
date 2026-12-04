@@ -7,6 +7,7 @@ import ProgramResult from "../student/programResult";
 import UniversityResult from "../student/universityResult";
 import UniversityFilter from "../common/UniversityFilter";
 import { RiasecGraph } from "../common/RiasecInfo";
+import LoadingSpinner from "../common/LoadingSpinner";
 
 const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -35,7 +36,7 @@ function SubResults() {
 
     Promise.all([
       adminFetch(`/admin/submissions/${id}/`),
-      fetch(`${BASE}/api/results/${id}/`),
+      fetch(`${BASE}/results/${id}/`),
     ])
       .then(async ([metaRes, resultRes]) => {
         if (metaRes.status === 404 || resultRes.status === 404) {
@@ -55,7 +56,7 @@ function SubResults() {
 
   if (error) return <p className="text-center text-danger mt-5">{error}</p>;
   if (!meta || !result)
-    return <p className="text-center text-muted mt-5">Loading result...</p>;
+    return <LoadingSpinner message="Loading results..." fullScreen={true} />;
 
   return (
     <Container className="py-4 px-md-5 px-3 vh-100 overflow-scroll">

@@ -2,6 +2,9 @@ import os
 import tempfile
 import time
 import traceback
+import base64
+import requests
+from django.conf import settings
 from io import BytesIO
 from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404
@@ -33,7 +36,6 @@ from .ocr_service import (
     extract_subject_rows,
     match_subjects,
 )
-from django.core.mail import EmailMessage
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from reportlab.lib import colors
@@ -623,7 +625,41 @@ def generate_result_pdf(submission):
 
     return pdf
 
+def send_result_email(to_email, result_id, pdf_bytes):
+    payload = {
+        "sender": {"name": "College Seek-App", "email": settings.BREVO_SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": "Your College Seek-App Assessment Results",
+        "textContent": (
+            "Hello!\n\n"
+            "Thank you for using College Seek-App.\n"
+            "Attached is a PDF copy of your assessment results.\n\n"
+            f"Result ID: {result_id}\n\n"
+            "Best regards,\n"
+            "College Seek-App"
+        ),
+        "attachment": [{
+            "name": f"College_Seek_Results_{result_id}.pdf",
+            "content": base64.b64encode(pdf_bytes).decode("ascii"),
+        }],
+    }
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        json=payload,
+        headers={"api-key": settings.BREVO_API_KEY, "accept": "application/json"},
+        timeout=15,
+    )
+    if not response.ok:
+        print("Brevo error:", response.status_code, response.text, flush=True)
+    response.raise_for_status()
+
+
+class EmailThrottle(AnonRateThrottle):
+    rate = "5/hour"
+
+
 @api_view(["POST"])
+@throttle_classes([EmailThrottle])
 def email_result(request, result_id):
     email = request.data.get("email", "").strip()
 
@@ -646,38 +682,22 @@ def email_result(request, result_id):
 
     try:
         pdf_file = generate_result_pdf(submission)
-
-        message = EmailMessage(
-            subject="Your College Seek-App Assessment Results",
-            body=(
-                "Hello!\n\n"
-                "Thank you for using College Seek-App.\n"
-                "Attached is a PDF copy of your assessment results.\n\n"
-                f"Result ID: {submission.result_id}\n\n"
-                "Best regards,\n"
-                "College Seek-App"
-            ),
-            from_email=None,
-            to=[email],
-        )
-
-        message.attach(
-            f"College_Seek_Results_{submission.result_id}.pdf",
-            pdf_file,
-            "application/pdf",
-        )
-
-        message.send(fail_silently=False)
+        send_result_email(email, submission.result_id, pdf_file)
 
         return Response(
             {"message": "Your results have been sent successfully."},
             status=status.HTTP_200_OK,
         )
 
-    except Exception as error:
+    except requests.RequestException:
+        traceback.print_exc()
+        return Response(
+            {"error": "Unable to send your results. Please try again later."},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    except Exception:
         traceback.print_exc()
         return Response(
             {"error": "Unable to send your results. Please try again later."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
-

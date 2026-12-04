@@ -1,32 +1,26 @@
-"""
-URL configuration for seek_app project.
 
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-
-from django.contrib import admin
 from django.urls import path, include
 from django.http import JsonResponse
 
+from api import views
 
 def health_check(request):
     return JsonResponse({"status": "healthy"})
 
 
 urlpatterns = [
-    path('health/', health_check, name='health_check'),
-    path('admin/', admin.site.urls),
-    path('api/', include('api.urls')),
+    path("health/", health_check, name="health_check"),
+    path("programs/", views.program_list),
+    path("universities/", views.university_list),
+    path("riasecquestion/", views.riasec_question_list),
+    path("strands/", views.strand_list),
+    path("subjects/", views.subject_list),
+    path("submissions/", views.submit_assessment),
+    path("results/<str:result_id>/", views.result_detail),
+    path("scan-report-card/", views.scan_report_card),
+    path(
+        "results/<str:result_id>/email/",
+        views.email_result,
+    ),
+    path("admin/", include("api.admin_urls")),
 ]
-

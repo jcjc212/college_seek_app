@@ -1,61 +1,89 @@
 import React from "react";
 import "../../Student.css";
-import { Form, Row, Col } from "react-bootstrap";
+import { Row, Col } from "react-bootstrap";
 
 function UniversitiesList({ universities, programs }) {
-
   return (
     <div className="mt-3">
       {universities.map((university) => {
-         const requirements = (university.admission_requirements || "")
-          .split("\n")
-          .map((r) => r.trim())
-          .filter(Boolean);
+        const fullAddress = [
+          university.address,
+          university.barangay,
+          university.city,
+          university.province,
+        ]
+          .filter(Boolean)
+          .join(", ");
 
+        const hasMinTuition =
+          university.min_tuition !== null &&
+          university.min_tuition !== undefined &&
+          university.min_tuition !== "";
+        const hasMaxTuition =
+          university.max_tuition !== null &&
+          university.max_tuition !== undefined &&
+          university.max_tuition !== "";
 
         return (
           <div
             key={university.id}
-            className="mb-3 border border-primary-subtle bg-white rounded text-start p-4"
+            className="mb-3 border border-primary-subtle bg-white rounded text-start p-4 university-card"
           >
-            <Row>
-              <Col sm={12} md={6}>
-                <h3 className="text-primary fw-bold">{university.name}</h3>
-                <p className="fs-7">
-                  {university.address}, {university.barangay},{" "}
-                  {university.city}
-                </p>
-                <p className="fs-7">
-                  Tuition Fee: {university.min_tuition} -{" "}
-                  {university.max_tuition}
-                </p>
-                <hr></hr>
+            <Row className="h-100">
+              <Col sm={12} md={5}>
+                <h4 className="text-primary fw-bold mb-3">{university.name}</h4>
 
-                <p className="fw-bold fs-7">Admission Requirements:</p>
-                {requirements.length > 0 ? (
-                  <ul className="fs-7">
-                    {requirements.map((req, index) => (
-                      <li key={index}>{req}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="fs-7">No admission requirements specified.</p>
+                {fullAddress && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-geo-alt-fill text-primary flex-shrink-0 mt-1" />
+                    <span>{fullAddress}</span>
+                  </p>
                 )}
 
-                <p className="fs-7">
-                  <b className="fs-7">Scholarships: </b>
-                  {university.scholarship_available ? "✓" : "X"}
-                </p>
+                {(hasMinTuition || hasMaxTuition) && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-cash-stack text-primary flex-shrink-0" />
+                    <span>
+                      {hasMinTuition && hasMaxTuition
+                        ? `${university.min_tuition} - ${university.max_tuition}`
+                        : hasMinTuition
+                          ? university.min_tuition
+                          : university.max_tuition}
+                    </span>
+                  </p>
+                )}
+
+                {university.contact?.trim() && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-telephone-fill text-primary flex-shrink-0" />
+                    <span>{university.contact}</span>
+                  </p>
+                )}
+
+                {university.website?.trim() && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-globe text-primary flex-shrink-0" />
+                    <span>{university.website}</span>
+                  </p>
+                )}
+
+                {university.facebook?.trim() && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-facebook text-primary flex-shrink-0" />
+                    <span>{university.facebook}</span>
+                  </p>
+                )}
               </Col>
 
-              <Col className="ms-md-5 mt-4">
+              <Col className="ms-md-5 h-100" sm={12} md={4}>
                 <p className="fw-bold fs-7">Programs Offered:</p>
+                <div className="rounded p-2 h-75 overflow-auto bg-light">
                   <ul className="fs-7">
                     {university.programs?.map((program, index) => (
-
                       <li key={index}>{program}</li>
                     ))}
                   </ul>
+                </div>
               </Col>
             </Row>
           </div>

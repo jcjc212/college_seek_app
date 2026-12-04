@@ -432,9 +432,18 @@ li:last-child {
   .program-card {
     height: 360px;
   }
+
+  .university-card {
+    height: 272px;
+  }
 }
 
 .program-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.university-card {
   display: flex;
   flex-direction: column;
 }

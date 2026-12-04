@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WhatPage from "../../components/student/whatPage";
 import HowPage from "../../components/student/howPage";
-import landingIllustration from "../../assets/Sprite 1.png";
+import Sprite1 from "../../assets/Sprite 1.png";
 
 function LandingPage() {
   const navigate = useNavigate();
@@ -277,7 +277,7 @@ function LandingPage() {
 
       <div className="text-center mt-5" size="lg">
         <img
-          src={landingIllustration}
+          src={Sprite1}
           alt="Seek-App illustration"
           width="400"
           className="img-fluid mb-3 bg-transparent"
@@ -287,7 +287,7 @@ function LandingPage() {
       <div className="text-center">
         <Button
           variant="brand"
-          className=" text-decoration-underline p-4 text-white"
+          className="rounded p-3 border text-white"
           onClick={ScrollWhat}
         >
           WHAT IS SEEK-APP?

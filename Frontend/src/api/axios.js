@@ -1,8 +1,9 @@
+
 import axios from "axios";
 import { getToken } from "../utils/api";
 
 const api = axios.create({
-  baseURL: `${import.meta.env.VITE_DJANGO_BASE_URL}/api/`,
+  baseURL: `${import.meta.env.VITE_DJANGO_BASE_URL}/`,
   headers: {
     "Content-Type": "application/json",
   },

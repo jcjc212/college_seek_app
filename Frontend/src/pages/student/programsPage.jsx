@@ -14,7 +14,7 @@ function StudProgram() {
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   useEffect(() => {
-    fetch(`${BASEURL}/api/programs/`)
+    fetch(`${BASEURL}/programs/`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Network response was not ok");

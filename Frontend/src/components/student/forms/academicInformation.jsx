@@ -134,7 +134,7 @@ function AcademicInformation({
     setSubmitting(true);
 
     try {
-      const res = await fetch(`${BASEURL}/api/submissions/`, {
+      const res = await fetch(`${BASEURL}/submissions/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -164,7 +164,7 @@ function AcademicInformation({
 
   useEffect(() => {
     setLoading(true);
-    fetch(`${BASEURL}/api/strands/`)
+    fetch(`${BASEURL}/strands/`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load strands");
@@ -182,7 +182,7 @@ function AcademicInformation({
       setSubjects([]);
       return;
     }
-    fetch(`${BASEURL}/api/subjects/?strand=${selectedStrand}`)
+    fetch(`${BASEURL}/subjects/?strand=${selectedStrand}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to load subjects");
@@ -229,7 +229,7 @@ function AcademicInformation({
       );
       formData.append("strand", selectedStrand);
 
-      const res = await fetch(`${BASEURL}/api/scan-report-card/`, {
+      const res = await fetch(`${BASEURL}/scan-report-card/`, {
         method: "POST",
         body: formData,
         signal: controller.signal,

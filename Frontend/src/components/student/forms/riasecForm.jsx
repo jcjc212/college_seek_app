@@ -14,7 +14,7 @@ function RiasecForm({ category, answers, onAnswer, onNext, onBack, isFirstStep, 
 
     useEffect(() => {
         setLoading(true);
-        fetch(`${BASEURL}/api/riasecquestion/?category=${category}`)
+        fetch(`${BASEURL}/riasecquestion/?category=${category}`)
           .then((response) => {
             if (!response.ok) {
               throw new Error("Failed to load questions");

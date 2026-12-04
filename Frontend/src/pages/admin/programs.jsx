@@ -5,6 +5,7 @@ import ProgTable from "../../components/admin/progTable";
 import TablePage from "../../components/admin/TablePage";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function AdminProgramsPage() {
   const [search, setSearch] = useState("");
@@ -40,7 +41,7 @@ function AdminProgramsPage() {
   if (loading) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column">
-        <p className="text-center text-muted my-5">Loading programs...</p>
+        <LoadingSpinner message="Loading programs..." fullScreen={true} />;
       </Container>
     );
   }

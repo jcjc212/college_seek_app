@@ -15,16 +15,12 @@ function UniversityFilter({
   const [tempLocation, setTempLocation] = useState(selectedLocation);
   const [tempMinTuition, setTempMinTuition] = useState(minTuition);
   const [tempMaxTuition, setTempMaxTuition] = useState(maxTuition);
-  const [tempShowClosed, setTempShowClosed] = useState(showClosed);
-  const [tempShowOpen, setTempShowOpen] = useState(showOpen);
 
   useEffect(() => {
     setTempLocation(selectedLocation);
     setTempMinTuition(minTuition);
     setTempMaxTuition(maxTuition);
-    setTempShowOpen(showOpen);
-    setTempShowClosed(showClosed);
-  }, [selectedLocation, minTuition, maxTuition, showOpen, showClosed]);
+  }, [selectedLocation, minTuition, maxTuition]);
 
   const handleLocationChange = (event) => {
     if (event.target.checked) {
@@ -40,22 +36,16 @@ function UniversityFilter({
     setSelectedLocation(tempLocation);
     setMinTuition(tempMinTuition);
     setMaxTuition(tempMaxTuition);
-    setShowOpen(tempShowOpen);
-    setShowClosed(tempShowClosed);
   };
 
   const handleClear = () => {
     setTempLocation([]);
     setTempMinTuition("");
     setTempMaxTuition("");
-    setTempShowOpen(false);
-    setTempShowClosed(false);
 
     setSelectedLocation([]);
     setMinTuition("");
     setMaxTuition("");
-    setShowOpen(false);
-    setShowClosed(false);
   };
   return (
     <Dropdown>
@@ -64,7 +54,6 @@ function UniversityFilter({
         Filter
       </Dropdown.Toggle>
       <Dropdown.Menu className=" filter-menu p-3">
-        {/* di pa tapos*/}
         <Form className="d-flex flex-column gap-3">
           <Form.Group>
             <Form.Label>Location</Form.Label>
@@ -120,21 +109,6 @@ function UniversityFilter({
                 onChange={(event) => setTempMaxTuition(event.target.value)}
               />
             </div>
-          </Form.Group>
-          <Form.Group>
-            <Form.Label>Admission Status</Form.Label>
-            <Form.Check
-              type="checkbox"
-              label="Open"
-              checked={tempShowOpen}
-              onChange={(event) => setTempShowOpen(event.target.checked)}
-            />
-            <Form.Check
-              type="checkbox"
-              label="Closed"
-              checked={tempShowClosed}
-              onChange={(event) => setTempShowClosed(event.target.checked)}
-            />
           </Form.Group>
         </Form>
         <div className="d-flex gap-2 mt-3">

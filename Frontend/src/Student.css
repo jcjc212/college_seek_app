@@ -239,12 +239,25 @@ li:last-child {
     row-gap: 0.35rem;
   }
 
-  .riasec-label { grid-column: 1; grid-row: 1; }
-  .riasec-score { grid-column: 2; grid-row: 1; }
-  .riasec-bar   { grid-column: 1 / -1; grid-row: 2; }
+  .riasec-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .riasec-score {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .riasec-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 
-  .riasec-card .card-body { padding: 0.5rem; }
-  .riasec-arrow { font-size: 1.25rem !important; }
+  .riasec-card .card-body {
+    padding: 0.5rem;
+  }
+  .riasec-arrow {
+    font-size: 1.25rem !important;
+  }
 }
 
 @media (max-width: 767.98px) {

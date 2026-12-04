@@ -7,6 +7,7 @@ import AddUni from "../../components/admin/AddUni";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
@@ -47,7 +48,7 @@ function AdminUniversitiesPage() {
   if (loading) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
-        <p className="text-center text-muted my-5">Loading universities...</p>
+        <LoadingSpinner message="Loading universities..." fullScreen={true} />;
       </Container>
     );
   }

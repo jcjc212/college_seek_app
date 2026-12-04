@@ -5,6 +5,7 @@ import { adminFetch } from "../../utils/api";
 import EditProfile from "../../components/admin/EditProfile";
 import ViewProfile from "../../components/admin/ViewProfile";
 import ChangePassword from "../../components/admin/ChangePassword";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
@@ -36,7 +37,7 @@ function ProfilePage() {
   if (!adminProfile) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
-        <p className="text-center text-muted my-5">Loading profile...</p>
+        <LoadingSpinner message="Loading profile..." fullScreen={true} />
       </Container>
     );
   }

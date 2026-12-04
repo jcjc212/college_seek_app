@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { ViewResult, BackButton } from "../../common/seekappButton";
 import StrandForm from "../strandForm";
 import ShsSubject from "../shsSubject";
+import LoadingSpinner from "../../common/LoadingSpinner";
 
 const gradeOpt = [
   { name: "Grade 11", value: 11 },

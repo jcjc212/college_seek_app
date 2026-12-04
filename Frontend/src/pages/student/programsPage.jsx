@@ -4,6 +4,7 @@ import "../../Student.css";
 import { Row, Col, Container } from "react-bootstrap";
 import ProgramsList from "../../components/student/programsList";
 import SearchBar from "../../components/common/SearchBar";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function StudProgram() {
   const [programs, setPrograms] = useState([]);
@@ -26,13 +27,13 @@ function StudProgram() {
       .finally(() => setLoading(false));
   }, [BASEURL]);
 
-    if (loading) {
-      return <p className="text-center text-muted">Loading programs...</p>;
-    }
+  if (loading) {
+    return <LoadingSpinner message="Loading programs..." fullScreen={false} />;
+  }
 
-    if (error) {
-      return <p className="text-center text-danger">Error: {error.message}</p>;
-    }
+  if (error) {
+    return <p className="text-center text-danger">Error: {error.message}</p>;
+  }
 
   const filteredProgram = programs.filter((program) => {
     const matchesSearch = program.name
@@ -41,7 +42,6 @@ function StudProgram() {
 
     return matchesSearch;
   });
-
 
   return (
     <Container className="vh-100 px-md-0 px-4">

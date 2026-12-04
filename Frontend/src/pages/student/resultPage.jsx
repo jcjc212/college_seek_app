@@ -25,7 +25,7 @@ function ResultPage() {
   const [error, setError] = useState(null);
   const [email, setEmail] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
-  const [emailMessage, setEmailMessage] = useState("");
+  const [emailMessage, setEmailMessage] = useState(null);
 
   const handleSelectProgram = (program) => {
     setSelectedProgram(program);
@@ -74,45 +74,63 @@ function ResultPage() {
     }, [resultId]);
 
   const handleSendEmail = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!email.trim()) {
-      setEmailMessage("Please enter your email address.");
-      return;
-    }
+  const trimmed = email.trim();
+  if (!trimmed) {
+    setEmailMessage({ type: "danger", text: "Please enter your email address." });
+    return;
+  }
 
-    setSendingEmail(true);
-    setEmailMessage("");
+  setSendingEmail(true);
+  setEmailMessage({
+    type: "muted",
+    text: "Sending... this can take up to a minute the first time.",
+  });
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+
+  try {
+    const response = await fetch(`${BASEURL}/api/results/${resultId}/email/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: trimmed }),
+      signal: controller.signal,
+    });
+
+    const text = await response.text();
+    let data = {};
     try {
-      const response = await fetch(
-        `${BASEURL}/api/results/${resultId}/email/`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-          }),
-        }
-    );
-
-    const data = await response.json();
+      data = JSON.parse(text);
+    } catch {
+      // the server sent something that isn't JSON, handled below
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || "Unable to send your results.");
+      throw new Error(
+        data.error || `Unable to send your results (error ${response.status}).`
+      );
     }
 
-    setEmailMessage("Your results have been sent to your email!");
+    setEmailMessage({ type: "success", text: "Your results have been sent to your email!" });
     setEmail("");
   } catch (error) {
     console.error("Email sending error:", error);
-    setEmailMessage(error.message);
+    setEmailMessage({
+      type: "danger",
+      text:
+        error.name === "AbortError"
+          ? "Sending is taking too long. Please try again."
+          : error.message === "Failed to fetch"
+          ? "Couldn't reach the server. Please try again in a moment."
+          : error.message,
+    });
   } finally {
+    clearTimeout(timer);
     setSendingEmail(false);
   }
-  };
+};
 
   const handleRetakeAssessment = () => {
     localStorage.removeItem("collegeSeekAssessmentDraft");
@@ -173,8 +191,8 @@ function ResultPage() {
               </div>
 
               {emailMessage && (
-                <p className="small mt-2 mb-0">
-                  {emailMessage}
+                <p className={`small mt-2 mb-0 text-${emailMessage.type}`}>
+                  {emailMessage.text}
                 </p>
               )}
             </Form>

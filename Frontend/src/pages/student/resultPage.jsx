@@ -44,7 +44,7 @@ function ResultPage() {
     const fetchResult = async () => {
       try {
         const response = await fetch(
-          `${BASEURL}/api/results/${resultId}/`
+          `${BASEURL}/results/${resultId}/`
         );
 
         const contentType = response.headers.get("content-type");

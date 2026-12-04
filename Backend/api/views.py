@@ -627,34 +627,6 @@ def generate_result_pdf(submission):
 
 def send_result_email(to_email, result_id, pdf_bytes):
     payload = {
-        "sender": {"name": "College Seek-App", "email": settings.BREVO_SENDER_EMAIL},
-        "to": [{"email": to_email}],
-        "subject": "Your College Seek-App Assessment Results",
-        "textContent": (
-            "Hello!\n\n"
-            "Thank you for using College Seek-App.\n"
-            "Attached is a PDF copy of your assessment results.\n\n"
-            f"Result ID: {result_id}\n\n"
-            "Best regards,\n"
-            "College Seek-App"
-        ),
-        "attachment": [{
-            "name": f"College_Seek_Results_{result_id}.pdf",
-            "content": base64.b64encode(pdf_bytes).decode("ascii"),
-        }],
-    }
-    response = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
-        json=payload,
-        headers={"api-key": settings.BREVO_API_KEY, "accept": "application/json"},
-        timeout=15,
-    )
-    if not response.ok:
-        print("Brevo error:", response.status_code, response.text, flush=True)
-    response.raise_for_status()
-
-def send_result_email(to_email, result_id, pdf_bytes):
-    payload = {
         "sender": {
             "name": "College Seek-App",
             "email": settings.BREVO_SENDER_EMAIL,
@@ -751,7 +723,13 @@ def email_result(request, result_id):
         )
 
     except requests.exceptions.HTTPError as error:
+        response = error.response
+
         print("BREVO HTTP ERROR:", str(error), flush=True)
+
+        if response is not None:
+            print("BREVO STATUS:", response.status_code, flush=True)
+            print("BREVO RESPONSE:", response.text, flush=True)
 
         return Response(
             {"error": "Unable to send your results. Please try again later."},

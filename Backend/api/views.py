@@ -653,6 +653,46 @@ def send_result_email(to_email, result_id, pdf_bytes):
         print("Brevo error:", response.status_code, response.text, flush=True)
     response.raise_for_status()
 
+def send_result_email(to_email, result_id, pdf_bytes):
+    payload = {
+        "sender": {
+            "name": "College Seek-App",
+            "email": settings.BREVO_SENDER_EMAIL,
+        },
+        "to": [{"email": to_email}],
+        "subject": "Your College Seek-App Assessment Results",
+        "textContent": (
+            "Hello!\n\n"
+            "Thank you for using College Seek-App.\n"
+            "Attached is a PDF copy of your assessment results.\n\n"
+            f"Result ID: {result_id}\n\n"
+            "Best regards,\n"
+            "College Seek-App"
+        ),
+        "attachment": [{
+            "name": f"College_Seek_Results_{result_id}.pdf",
+            "content": base64.b64encode(pdf_bytes).decode("ascii"),
+        }],
+    }
+
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        json=payload,
+        headers={
+            "api-key": settings.BREVO_API_KEY,
+            "accept": "application/json",
+            "content-type": "application/json",
+        },
+        timeout=30,
+    )
+
+    print("BREVO STATUS:", response.status_code, flush=True)
+    print("BREVO RESPONSE:", response.text, flush=True)
+
+    response.raise_for_status()
+
+    return response.json() if response.content else {}
+
 
 class EmailThrottle(AnonRateThrottle):
     rate = "5/hour"
@@ -661,43 +701,83 @@ class EmailThrottle(AnonRateThrottle):
 @api_view(["POST"])
 @throttle_classes([EmailThrottle])
 def email_result(request, result_id):
-    email = request.data.get("email", "").strip()
 
-    if not email:
+    # Check Brevo configuration
+    if not getattr(settings, "BREVO_API_KEY", None):
         return Response(
-            {"error": "Email address is required."},
-            status=status.HTTP_400_BAD_REQUEST,
+            {"error": "BREVO_API_KEY is not configured."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
+    if not getattr(settings, "BREVO_SENDER_EMAIL", None):
+        return Response(
+            {"error": "BREVO_SENDER_EMAIL is not configured."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    # Validate recipient email
+    to_email = request.data.get("email", "").strip()
+
     try:
-        validate_email(email)
+        validate_email(to_email)
     except ValidationError:
         return Response(
             {"error": "Please provide a valid email address."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    normalized_id = _normalize_result_id(result_id)
-    submission = get_object_or_404(Submission, result_id__iexact=normalized_id)
-
     try:
-        pdf_file = generate_result_pdf(submission)
-        send_result_email(email, submission.result_id, pdf_file)
+        # Find the assessment
+        normalized_id = _normalize_result_id(result_id)
+
+        submission = get_object_or_404(
+            Submission,
+            result_id__iexact=normalized_id,
+        )
+
+        # Generate PDF
+        pdf_bytes = generate_result_pdf(submission)
+
+        # Send through Brevo
+        send_result_email(
+            to_email=to_email,
+            result_id=submission.result_id,
+            pdf_bytes=pdf_bytes,
+        )
 
         return Response(
             {"message": "Your results have been sent successfully."},
             status=status.HTTP_200_OK,
         )
 
-    except requests.RequestException:
-        traceback.print_exc()
+    except requests.exceptions.HTTPError as error:
+        print("BREVO HTTP ERROR:", str(error), flush=True)
+
         return Response(
             {"error": "Unable to send your results. Please try again later."},
             status=status.HTTP_502_BAD_GATEWAY,
         )
-    except Exception:
-        traceback.print_exc()
+
+    except requests.exceptions.Timeout:
+        print("BREVO TIMEOUT: Request timed out.", flush=True)
+
         return Response(
-            {"error": "Unable to send your results. Please try again later."},
+            {"error": "Brevo took too long to respond. Please try again."},
+            status=status.HTTP_504_GATEWAY_TIMEOUT,
+        )
+
+    except requests.exceptions.RequestException:
+        print("BREVO CONNECTION ERROR:", traceback.format_exc(), flush=True)
+
+        return Response(
+            {"error": "Could not connect to Brevo."},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+
+    except Exception:
+        print("EMAIL RESULT ERROR:", traceback.format_exc(), flush=True)
+
+        return Response(
+            {"error": "An unexpected error occurred while sending your results."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )

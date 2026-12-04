@@ -44,7 +44,7 @@ function StudProgram() {
   });
 
   return (
-    <Container className="vh-100 px-md-0 px-4">
+    <Container className="px-md-0 px-4">
       <div className="bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
         <Row className="align-items-center g-3">
           <Col xs={"auto"}>

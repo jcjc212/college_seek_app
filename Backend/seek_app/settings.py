@@ -45,20 +45,31 @@ else:
     ]
 
 # CORS: local development + deployed frontend
-CORS_ALLOWED_ORIGINS = []
-if DEBUG:
-    CORS_ALLOWED_ORIGINS += [
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "https://college-seek-app-frontend.onrender.com",
-    ]
-
-CORS_ALLOWED_ORIGINS += [
-    origin.strip()
-    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
-    if origin.strip()
+LOCAL_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:5174",
 ]
+
+PRODUCTION_ORIGINS = [
+    "https://college-seek-app-frontend.onrender.com",
+]
+
+CORS_ALLOWED_ORIGINS = []
+
+if DEBUG:
+    CORS_ALLOWED_ORIGINS.extend(LOCAL_ORIGINS)
+
+CORS_ALLOWED_ORIGINS.extend(PRODUCTION_ORIGINS)
+
+CORS_ALLOWED_ORIGINS.extend(
+    origin.strip().rstrip("/")
+    for origin in os.environ.get(
+        "CORS_ALLOWED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+)
+
 
 # CSRF trusted origins
 CSRF_TRUSTED_ORIGINS = [

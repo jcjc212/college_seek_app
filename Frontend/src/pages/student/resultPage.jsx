@@ -92,7 +92,7 @@ function ResultPage() {
   const timer = setTimeout(() => controller.abort(), 60000);
 
   try {
-    const response = await fetch(`${BASEURL}/api/results/${resultId}/email/`, {
+    const response = await fetch(`${BASEURL}/results/${resultId}/email/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: trimmed }),

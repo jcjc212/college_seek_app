@@ -24,13 +24,172 @@
   --bs-body-font-family: "Archivo", sans-serif;
 }
 
+
 .student-layout {
-  background-image: url("assets/bg-grass.jpeg");
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.student-layout::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(253, 246, 227, 0.35),
+      rgba(253, 246, 227, 0.55)
+    ),
+    url("assets/bg-grass.jpeg");
+
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+.student-layout .puzzle-background {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.student-content {
+  position: relative;
+  z-index: 2;
   min-height: 100vh;
-  overflow-x: hidden;
+}
+
+.landing-page {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  color: var(--color-brand-darker);
+  background-color: var(--color-brand-lighter);
+}
+
+.landing-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 65px 0 150px;
+  isolation: isolate;
+}
+
+.landing-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(253, 246, 227, 0.12),
+      rgba(253, 246, 227, 0.30) 65%,
+      rgba(253, 246, 227, 0.45)
+    ),
+    url("assets/bg-grass.jpeg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.landing-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-heading {
+  text-align: center;
+  margin: 0 auto 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-heading h1 {
+  color: var(--color-brand-darker);
+}
+
+.hero-heading p {
+  color: var(--color-brand-darker);
+}
+
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 135px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.wave-divider {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wave-divider svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.landing-intro {
+  position: relative;
+  background-color: var(--color-brand-lighter);
+  min-height: 100vh;
+  z-index: 2;
+}
+
+@media (max-width: 767.98px) {
+  .wave-divider {
+    height: 100px;
+    bottom: -1px;
+  }
+
+  .wave-divider svg {
+    width: 120%;
+    height: 100%;
+  }
+
+  .hero-scroll-indicator {
+    bottom: 115px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 375px) {
+  .wave-divider {
+    height: 85px;
+  }
+
+  .hero-scroll-indicator {
+    bottom: 65px;
+    font-size: 0.65rem;
+  }
 }
 
 .btn-brand {

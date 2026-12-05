@@ -71,14 +71,14 @@ function UniversitiesList({ universities, programs }) {
                 {university.website?.trim() && (
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-globe text-primary flex-shrink-0" />
-                    <span>{university.website}</span>
+                    <span>{university.facebook}</span>
                   </p>
                 )}
 
                 {university.facebook?.trim() && (
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-facebook text-primary flex-shrink-0" />
-                    <span>{university.facebook}</span>
+                    <span>{university.website}</span>
                   </p>
                 )}
 

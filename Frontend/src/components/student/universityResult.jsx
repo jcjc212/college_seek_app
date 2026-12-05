@@ -81,19 +81,6 @@ function UniversityResult({
                 xs="auto"
                 className="d-none d-lg-flex gap-2 align-items-center mb-1 mb-lg-0"
               >
-                {university.facebook && (
-                  <Button
-                    href={university.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="outline-primary"
-                    size="sm"
-                    className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
-                  >
-                    Facebook
-                  </Button>
-                )}
-
                 {university.website && (
                   <Button
                     href={university.website}
@@ -104,6 +91,19 @@ function UniversityResult({
                     className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
                   >
                     Website
+                  </Button>
+                )}
+
+                {university.facebook && (
+                  <Button
+                    href={university.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outline-primary"
+                    size="sm"
+                    className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
+                  >
+                    Facebook
                   </Button>
                 )}
               </Col>

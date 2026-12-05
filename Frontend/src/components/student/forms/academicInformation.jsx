@@ -411,8 +411,7 @@ function AcademicInformation({
             )}
 
             <p className="text-muted mt-3 mb-0">
-              You can upload another photo anytime to scan more subjects, and
-              review or edit any populated grades before submitting.
+              Review or edit your grades before submitting.
             </p>
           </div>
         )}

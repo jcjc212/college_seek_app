@@ -60,7 +60,7 @@ function UniversityResult({
             key={university.id}
             className="mb-3 border border-secondary-subtle rounded p-3 bg-primary-subtle"
           >
-            <Row className="d-flex flex-lg-nowrap justify-content-between gap-lg-2 gap-1 align-items-start mb-2">
+            <Row className="d-flex flex-lg-nowrap justify-content-between gap-lg-2 gap-1 align-items-start">
               <Col xs={12} lg style={{ minWidth: 0 }}>
                 <p className="fw-bold fs-5 mb-0">{university.name}</p>
               </Col>
@@ -96,8 +96,8 @@ function UniversityResult({
               </Col>
             </Row>
 
-            <p className="fs-7 text-break mb-2">
-              <span className="fw-bold text-primary">Address:</span>{" "}
+            <p className="fs-8 text-break mb-2 text-primary">
+              <i className="bi bi-geo-alt-fill me-2"></i>
               {address || "Not specified"}
             </p>
 

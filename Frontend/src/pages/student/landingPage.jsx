@@ -60,16 +60,17 @@ function LandingPage() {
 
           <div>
             <Row className="d-flex justify-content-center align-items-stretch m-1 p-md-5">
+              {/*seek my college card*/}
               <Col className="bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded landing-card">
                 <div>
                   <Row className="g-2 text-start">
                     {" "}
-                    <Col sm={12} lg={6}>
+                    <Col sm={12} md={6} lg={5}>
                       <div>
                         <svg
                           xmlns="../../assets/Sprite 0 a.svg"
-                          width="100"
-                          height="100"
+                          width="120"
+                          height="120"
                           viewBox="0 0 140 140"
                         >
                           <rect
@@ -167,12 +168,12 @@ function LandingPage() {
               <Col className="bg-white bg-opacity-50 border border-primary-subtle rounded m-3 p-5 landing-card">
                 <div>
                   <Row>
-                    <Col sm={12} lg={6} className="text-start">
+                    <Col sm={12} md={6} lg={5} className="text-start">
                       <div>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          width="110"
-                          height="110"
+                          width="140"
+                          height="140"
                           viewBox="15 0 140 140"
                         >
                           <path

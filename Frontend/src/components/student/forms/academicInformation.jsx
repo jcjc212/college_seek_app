@@ -63,9 +63,13 @@ function AcademicInformation({
   const [scanning, setScanning] = useState(false);
   const [ocrResults, setOcrResults] = useState(null);
   const [ocrError, setOcrError] = useState("");
+  const [scannedCards, setScannedCards] = useState({ 11: null, 12: null });
+  const [activeCardTarget, setActiveCardTarget] = useState(null);
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
   const selectedStrand = answers?.strand ?? null;
+  const g11InputRef = useRef(null);
+  const g12InputRef = useRef(null);
 
   const grade11Subjects = allStrandSubjects.filter(
     (s) => Number(s.grade_level) === 11,
@@ -209,67 +213,61 @@ function AcademicInformation({
     );
   }, [allStrandSubjects, selectedGrade]);
 
-  const handleScan = async (e) => {
-    const files = Array.from(e.target.files || []);
+  const handleScan = async (e, gradeLevel = null) => {
+    const file = e.target.files?.[0];
     e.target.value = "";
-    if (files.length === 0) return;
+    if (!file) return;
 
     setScanning(true);
+    setActiveCardTarget(gradeLevel);
     setOcrError("");
     const controller = new AbortController();
     abortRef.current = controller;
 
-    const aggregatedResults = [];
-
     try {
-      for (const file of files) {
-        const upload = await shrinkImage(file);
-        const formData = new FormData();
-        formData.append(
-          "file",
-          upload,
-          file.type.startsWith("image/") ? "report-card.jpg" : file.name,
+      const upload = await shrinkImage(file);
+      const formData = new FormData();
+      formData.append(
+        "file",
+        upload,
+        file.type.startsWith("image/") ? "report-card.jpg" : file.name,
+      );
+      formData.append("strand", selectedStrand);
+
+      const res = await fetch(`${BASEURL}/scan-report-card/`, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal,
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        console.error("Server sent non-JSON:", res.status, text.slice(0, 500));
+        throw new Error(
+          `Server error (${res.status}). Check the Django terminal.`,
         );
-        formData.append("strand", selectedStrand);
-
-        const res = await fetch(`${BASEURL}/scan-report-card/`, {
-          method: "POST",
-          body: formData,
-          signal: controller.signal,
-        });
-
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
-          console.error(
-            "Server sent non-JSON:",
-            res.status,
-            text.slice(0, 500),
-          );
-          throw new Error(
-            `Server error (${res.status}). Check the Django terminal.`,
-          );
-        }
-        if (!res.ok) {
-          throw new Error(data.error || "Scan failed. Please try again.");
-        }
-
-        const subjectsFromFile = data.subjects || [];
-        subjectsFromFile.forEach((s) => {
-          if (s.matched && s.subject_id != null && s.grade_band) {
-            onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
-          }
-        });
-        aggregatedResults.push(...subjectsFromFile);
       }
+      if (!res.ok)
+        throw new Error(data.error || "Scan failed. Please try again.");
 
-      setOcrResults((prev) => [...(prev || []), ...aggregatedResults]);
+      data.subjects.forEach((s) => {
+        if (s.matched && s.subject_id != null && s.grade_band) {
+          onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
+        }
+      });
+      setOcrResults(data.subjects);
+      if (gradeLevel) {
+        setScannedCards((prev) => ({ ...prev, [gradeLevel]: file.name }));
+        setSelectedGrade(gradeLevel);
+      }
     } catch (err) {
       setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
     } finally {
       setScanning(false);
+      setActiveCardTarget(null);
       abortRef.current = null;
     }
   };
@@ -319,35 +317,103 @@ function AcademicInformation({
           />
         </div>
 
-        <div className="d-flex justify-content-end align-items-center gap-2">
-          {scanning && (
-            <>
-              <small className="text-muted">
-                Scanning... {elapsed}s (this can take up to a minute)
+        <div className="border border-primary-subtle p-3 rounded">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <p className="fw-bold text-primary-emphasis mb-1">
+                Report Card Scan{" "}
+                <span className="fw-normal text-muted small">(Optional)</span>
+              </p>
+              <small className="text-muted d-block">
+                Upload Grade 11, Grade 12, or both to auto-fill grades—or skip
+                and enter grades manually below. You can also re-upload anytime.
               </small>
-              <Button
-                variant="outline-secondary"
-                size="sm"
-                onClick={() => abortRef.current?.abort()}
-              >
-                Cancel
-              </Button>
-            </>
-          )}
+            </div>
+
+            {scanning && (
+              <div className="d-flex align-items-center gap-2">
+                <small className="text-muted">
+                  Scanning{activeCardTarget ? ` G${activeCardTarget}` : ""}...{" "}
+                  {elapsed}s (this can take up to a minute)
+                </small>
+                <Button
+                  variant="outline-secondary"
+                  size="sm"
+                  onClick={() => abortRef.current?.abort()}
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
+          </div>
+
           <input
+            ref={g11InputRef}
             type="file"
-            id="reportCard"
+            id="reportCardG11"
             accept="image/jpeg,image/png,application/pdf"
             hidden
-            onChange={handleScan}
+            onChange={(e) => handleScan(e, 11)}
+          />
+          <input
+            ref={g12InputRef}
+            type="file"
+            id="reportCardG12"
+            accept="image/jpeg,image/png,application/pdf"
+            hidden
+            onChange={(e) => handleScan(e, 12)}
           />
 
-          <Button
-            onClick={() => document.getElementById("reportCard").click()}
-            disabled={scanning || !selectedStrand}
-          >
-            {scanning ? "Scanning..." : "Upload Report Card"}
-          </Button>
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div className="small text-muted">
+              <div>
+                Grade 11:{" "}
+                {scannedCards[11] ? (
+                  <span className="text-success fw-semibold">
+                    Scanned ({scannedCards[11]})
+                  </span>
+                ) : (
+                  <span>Optional / Not uploaded</span>
+                )}
+              </div>
+              <div>
+                Grade 12:{" "}
+                {scannedCards[12] ? (
+                  <span className="text-success fw-semibold">
+                    Scanned ({scannedCards[12]})
+                  </span>
+                ) : (
+                  <span>Optional / Not uploaded</span>
+                )}
+              </div>
+            </div>
+
+            <div className="d-flex flex-wrap gap-2 ms-auto">
+              <Button
+                variant={scannedCards[11] ? "outline-secondary" : "brand"}
+                size="sm"
+                className={scannedCards[11] ? "" : "text-white"}
+                onClick={() => g11InputRef.current?.click()}
+                disabled={scanning || !selectedStrand}
+              >
+                {scannedCards[11]
+                  ? "Re-upload Grade 11 Card"
+                  : "Upload Grade 11 Card"}
+              </Button>
+
+              <Button
+                variant={scannedCards[12] ? "outline-secondary" : "brand"}
+                size="sm"
+                className={scannedCards[12] ? "" : "text-white"}
+                onClick={() => g12InputRef.current?.click()}
+                disabled={scanning || !selectedStrand}
+              >
+                {scannedCards[12]
+                  ? "Re-upload Grade 12 Card"
+                  : "Upload Grade 12 Card"}
+              </Button>
+            </div>
+          </div>
         </div>
 
         {ocrError && <p className="text-danger">{ocrError}</p>}

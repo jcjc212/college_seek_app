@@ -184,7 +184,7 @@ function ResultPage() {
               <Button
                 variant={copied ? "primary" : "outline-primary"}
                 size="sm"
-                className="d-inline-flex align-items-center gap-1"
+                className="d-inline-flex align-items-center gap-1 fs-8 rounded-pill"
                 onClick={handleCopyId}
               >
                 <i className={`bi ${copied ? "bi-check2" : "bi-clipboard"}`} />
@@ -303,12 +303,14 @@ function ResultPage() {
       </Row>
 
       <div
-        className={`d-flex flex-wrap justify-content-center align-items-center mt-5 text-white ${showUniversities ? "d-none d-lg-flex" : ""}`}
+        className={`d-flex flex-wrap justify-content-center align-items-center mt-2 px-4 text-white ${showUniversities ? "d-none d-lg-flex" : ""}`}
       >
-        <h6>
-          <b>Disclaimer:</b> The information provided in this result is for
-          informational purposes only and does not constitute a guarantee of
-          admission or any other commitment by the universities.
+        <h6 className="fs-7">
+          <b>Disclaimer:</b> University information is gathered from publicly
+          available university websites and official pages and may change
+          without prior notice. SEEK-APP's recommendations are intended only to
+          guide students in making informed college decisions and do not
+          guarantee admission to any university or program.
         </h6>
         <RetakeButton handleRetakeAssessment={handleRetakeAssessment} />
       </div>

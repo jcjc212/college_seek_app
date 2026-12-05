@@ -12,13 +12,13 @@ function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
           <h3 className="text-primary-emphasis">Personal Interest</h3>
         </div>
         <div>
-          <p>
+          <p className="fs-7 md-fs-6">
             Select the response that best describes how you feel about doing it,
             ranging from "Strongly Dislike" to "Strongly Like"
           </p>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 fs-7 md-fs-6">
           <ul>
             <li>Realistic</li>
             <li>Investigative</li>

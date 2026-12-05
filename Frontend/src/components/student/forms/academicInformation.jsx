@@ -210,51 +210,62 @@ function AcademicInformation({
   }, [allStrandSubjects, selectedGrade]);
 
   const handleScan = async (e) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
-    if (!file) return;
+    if (files.length === 0) return;
 
     setScanning(true);
     setOcrError("");
-    setOcrResults(null);
     const controller = new AbortController();
     abortRef.current = controller;
 
+    const aggregatedResults = [];
+
     try {
-      const upload = await shrinkImage(file);
-      const formData = new FormData();
-      formData.append(
-        "file",
-        upload,
-        file.type.startsWith("image/") ? "report-card.jpg" : file.name,
-      );
-      formData.append("strand", selectedStrand);
-
-      const res = await fetch(`${BASEURL}/scan-report-card/`, {
-        method: "POST",
-        body: formData,
-        signal: controller.signal,
-      });
-
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        console.error("Server sent non-JSON:", res.status, text.slice(0, 500));
-        throw new Error(
-          `Server error (${res.status}). Check the Django terminal.`,
+      for (const file of files) {
+        const upload = await shrinkImage(file);
+        const formData = new FormData();
+        formData.append(
+          "file",
+          upload,
+          file.type.startsWith("image/") ? "report-card.jpg" : file.name,
         );
-      }
-      if (!res.ok)
-        throw new Error(data.error || "Scan failed. Please try again.");
+        formData.append("strand", selectedStrand);
 
-      data.subjects.forEach((s) => {
-        if (s.matched && s.subject_id != null && s.grade_band) {
-          onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
+        const res = await fetch(`${BASEURL}/scan-report-card/`, {
+          method: "POST",
+          body: formData,
+          signal: controller.signal,
+        });
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          console.error(
+            "Server sent non-JSON:",
+            res.status,
+            text.slice(0, 500),
+          );
+          throw new Error(
+            `Server error (${res.status}). Check the Django terminal.`,
+          );
         }
-      });
-      setOcrResults(data.subjects);
+        if (!res.ok) {
+          throw new Error(data.error || "Scan failed. Please try again.");
+        }
+
+        const subjectsFromFile = data.subjects || [];
+        subjectsFromFile.forEach((s) => {
+          if (s.matched && s.subject_id != null && s.grade_band) {
+            onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
+          }
+        });
+        aggregatedResults.push(...subjectsFromFile);
+      }
+
+      setOcrResults((prev) => [...(prev || []), ...aggregatedResults]);
     } catch (err) {
       setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
     } finally {

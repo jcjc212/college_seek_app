@@ -55,7 +55,7 @@ function RiasecForm({
               key={questions.id}
               className={`border border-primary-subtle rounded p-3 ${index > 0 ? "mt-3" : ""}`}
             >
-              <h5 className="text-primary-emphasis fw-bold">
+              <h5 className="text-primary-emphasis mb-1 fw-bold">
                 {questions.question}
               </h5>
 

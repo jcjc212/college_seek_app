@@ -3,8 +3,8 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WhatPage from "../../components/student/whatPage";
 import HowPage from "../../components/student/howPage";
-import Sprite0a from "../../assets/Sprite 0 a.png";
-import Sprite0b from "../../assets/Sprite 0 b.png";
+import Sprite0a from "../../assets/Sprite 0 a.svg";
+import Sprite0b from "../../assets/Sprite 0 b.svg";
 import Sprite1 from "../../assets/Sprite 1.png";
 import ScrollReveal from "../../components/common/ScrollReveal";
 
@@ -69,7 +69,7 @@ function LandingPage() {
                     <Col sm={12} lg={6}>
                       <div>
                         <svg
-                          xmlns="http://www.w3.org/2000/svg"
+                          xmlns="../../assets/Sprite 0 a.svg"
                           width="100"
                           height="100"
                           viewBox="0 0 140 140"

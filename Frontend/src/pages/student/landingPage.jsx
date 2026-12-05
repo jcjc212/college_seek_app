@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WhatPage from "../../components/student/whatPage";
 import HowPage from "../../components/student/howPage";
+import Sprite0a from "../../assets/Sprite 0 a.png";
+import Sprite0b from "../../assets/Sprite 0 b.png";
 import Sprite1 from "../../assets/Sprite 1.png";
 import ScrollReveal from "../../components/common/ScrollReveal";
 
@@ -308,7 +310,8 @@ function LandingPage() {
 
       
       <div className="hero-scroll-indicator">
-        <span>SCROLL TO EXPLORE</span>
+            <i className="bi bi-arrow-down"></i>
+        <span>SEEK WHAT SEEK-APP HAS FOR YOU</span>
             <i className="bi bi-arrow-down"></i>
       </div>
     </section>

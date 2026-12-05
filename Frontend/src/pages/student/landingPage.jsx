@@ -45,10 +45,8 @@ function LandingPage() {
   };
 
   return (
-     <main className="landing-page">
-   
+    <main className="landing-page">
       <section className="landing-hero" ref={seekRef}>
-
         <Container className="landing-hero-content">
           <ScrollReveal className="hero-heading">
             <h1 className="fw-bold text-primary-emphasis display-3">
@@ -90,7 +88,12 @@ function LandingPage() {
                             rx="6"
                             fill="var(--color-white)"
                           />
-                          <circle cx="30" cy="57" r="6" fill="var(--color-white)" />
+                          <circle
+                            cx="30"
+                            cy="57"
+                            r="6"
+                            fill="var(--color-white)"
+                          />
                           <rect
                             x="42"
                             y="52"
@@ -99,7 +102,12 @@ function LandingPage() {
                             rx="6"
                             fill="var(--color-white)"
                           />
-                          <circle cx="30" cy="81" r="6" fill="var(--color-white)" />
+                          <circle
+                            cx="30"
+                            cy="81"
+                            r="6"
+                            fill="var(--color-white)"
+                          />
                           <rect
                             x="42"
                             y="76"
@@ -239,8 +247,8 @@ function LandingPage() {
                       </Row>
                       <Row>
                         <p className="text-primary-emphasis fs-6 text-start">
-                          Already took the asssessment? <br></br>Enter your Result
-                          ID to view result{" "}
+                          Already took the asssessment? <br></br>Enter your
+                          Result ID to view result{" "}
                         </p>
                       </Row>
                     </Col>
@@ -284,7 +292,7 @@ function LandingPage() {
             </Row>
           </div>
         </Container>
-        
+
         <div className="wave-divider">
           <svg
             viewBox="0 0 1440 150"
@@ -306,43 +314,39 @@ function LandingPage() {
               fill="#fdf6e3"
             />
           </svg>
+        </div>
+
+        <div className="hero-scroll-indicator">
+          <i className="bi bi-arrow-down"></i>
+          <span>SEEK WHAT SEEK-APP HAS FOR YOU</span>
+          <i className="bi bi-arrow-down"></i>
+        </div>
+      </section>
+
+      <div className="landing-intro">
+        <div className="text-center mt-5">
+          <img
+            src={Sprite1}
+            alt="Sprite 1"
+            width="400"
+            className="img-fluid mb-3 bg-transparent"
+          />
+        </div>
+
+        <div className="text-center">
+          <Button
+            variant="brand"
+            className="rounded-pill p-3 border text-white"
+            onClick={ScrollWhat}
+          >
+            WHAT IS SEEK-APP?
+          </Button>
+        </div>
+
+        <WhatPage targetRef={whatRef} onHowClick={ScrollHow} />
+        <HowPage targetRef={howRef} onSeekClick={ScrollSeek} />
       </div>
-
-      
-      <div className="hero-scroll-indicator">
-            <i className="bi bi-arrow-down"></i>
-        <span>SEEK WHAT SEEK-APP HAS FOR YOU</span>
-            <i className="bi bi-arrow-down"></i>
-      </div>
-    </section>
- 
-    <div className="landing-intro">
-
-      <div className="text-center mt-5">
-        <img
-          src={Sprite1}
-          alt="Sprite 1"
-          width="400"
-          className="img-fluid mb-3 bg-transparent"
-        />
-      </div>
-
-      <div className="text-center">
-        <Button
-          variant="brand"
-          className="rounded p-3 border text-white"
-          onClick={ScrollWhat}
-        >
-          WHAT IS SEEK-APP?
-        </Button>
-      </div>
-
-      <WhatPage targetRef={whatRef} onHowClick={ScrollHow} />
-      <HowPage targetRef={howRef} onSeekClick={ScrollSeek} />
-
-    </div>
-
-  </main>
+    </main>
   );
 }
 

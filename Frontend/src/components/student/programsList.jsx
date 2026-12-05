@@ -10,7 +10,7 @@ function ProgramsList({ programs }) {
           key={program.id}
           className="mb-3 border border-primary-subtle text-start p-4 rounded bg-white program-card"
         >
-          <Row className="h-100">
+          <Row className="flex-grow-1 min-h-0">
             <Col sm={12} md={4} className="d-flex flex-column min-h-0">
               <div>
                 <h4 className="fw-bold text-primary">{program.name}</h4>
@@ -34,7 +34,8 @@ function ProgramsList({ programs }) {
               <p className="fw-bold fs-8 mt-3 mt-md-0 mb-2">
                 Universities Offering This Program:
               </p>
-              <div className="rounded p-2 fs-7 h-100 bg-light overflow-auto">
+
+              <div className="rounded p-2 fs-7 h-100 bg-light overflow-auto program-universities-list">
                 <ul className="mb-0">
                   {(program.universities ?? []).map((university) => (
                     <li key={university.id}>

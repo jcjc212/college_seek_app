@@ -1,13 +1,14 @@
 import { Row, Col, Container, Form, Button } from "react-bootstrap";
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import EmailAddress from "../../components/common/EmailAddress";
-import { SendButton } from "../../components/common/seekappButton";
+import {
+  SendButton,
+  RetakeButton,
+} from "../../components/common/seekappButton";
 import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
 import UniversityFilter from "../../components/common/UniversityFilter";
-import { RetakeButton } from "../../components/common/seekappButton";
 import { RiasecGraph } from "../../components/common/RiasecInfo";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 
@@ -19,7 +20,6 @@ function ResultPage() {
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [minTuition, setMinTuition] = useState("");
   const [maxTuition, setMaxTuition] = useState("");
-  const [currentStep, setCurrentStep] = useState(0);
   const [showUniversities, setShowUniversities] = useState(false);
   const { resultId } = useParams();
   const [result, setResult] = useState(null);
@@ -27,11 +27,32 @@ function ResultPage() {
   const [email, setEmail] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailMessage, setEmailMessage] = useState(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyId = async () => {
+    if (!result?.result_id) return;
+    try {
+      await navigator.clipboard.writeText(String(result.result_id));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = String(result.result_id);
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const handleSelectProgram = (program) => {
     setSelectedProgram(program);
     setShowUniversities(true);
-    window.scrollTo(0, 0);
+    if (window.innerWidth < 992) {
+      window.scrollTo(0, 0);
+    }
   };
 
   const handleBack = () => {
@@ -39,13 +60,12 @@ function ResultPage() {
     window.scrollTo(0, 0);
   };
 
-  const hideOnMobileUniView = showUniversities ? "d-none d-md-flex" : "";
+  const hideOnMobileUniView = showUniversities ? "d-none d-lg-flex" : "";
 
   useEffect(() => {
     const fetchResult = async () => {
       try {
         const response = await fetch(`${BASEURL}/results/${resultId}/`);
-
         const contentType = response.headers.get("content-type");
 
         if (!response.ok) {
@@ -105,7 +125,7 @@ function ResultPage() {
       try {
         data = JSON.parse(text);
       } catch {
-        // the server sent something that isn't JSON, handled below
+        // non-JSON response handled below
       }
 
       if (!response.ok) {
@@ -147,26 +167,39 @@ function ResultPage() {
     return <LoadingSpinner message="Loading results..." fullScreen={false} />;
 
   return (
-    <Container className="vh-100">
+    <Container className="min-vh-100 pb-5">
       <Row
         className={`gap-4 d-flex justify-content-center align-items-stretch py-3 px-md-5 px-4 ${hideOnMobileUniView}`}
       >
         <Col
-          className="bg-secondary-subtle text-white border border-primary-subtle rounded text-start"
+          className="bg-primary-subtle border border-primary-subtle rounded text-start"
           xs={12}
           md={5}
         >
           <div className="p-3 h-100">
-            <p className="fw-bold">Result ID : {result.result_id}</p>
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <p className="fw-bold text-primary mb-0">
+                Result ID : {result.result_id}
+              </p>
+              <Button
+                variant={copied ? "primary" : "outline-primary"}
+                size="sm"
+                className="d-inline-flex align-items-center gap-1"
+                onClick={handleCopyId}
+              >
+                <i className={`bi ${copied ? "bi-check2" : "bi-clipboard"}`} />
+                <span>{copied ? "Copied!" : "Copy ID"}</span>
+              </Button>
+            </div>
 
-            <p>
+            <p className="small text-primary">
               Please take note of this Result ID. You will need it to access
               your results in the future.
             </p>
 
-            <p>
+            <p className="small mb-0 text-primary">
               You may also share this ID with your guidance advocate if you
-              would like additional guidance{" "}
+              would like additional guidance.
             </p>
           </div>
         </Col>
@@ -181,11 +214,10 @@ function ResultPage() {
             <p className="text-muted small">
               Enter your email address to receive a copy of your results
             </p>
-            <br></br>
+            <br />
             <Form onSubmit={handleSendEmail}>
               <div className="d-flex justify-content-center gap-2">
                 <EmailAddress email={email} setEmail={setEmail} />
-
                 <SendButton disabled={sendingEmail} />
               </div>
 
@@ -198,14 +230,22 @@ function ResultPage() {
           </div>
         </Col>
       </Row>
+
       <Row className={`px-md-5 px-2 ${hideOnMobileUniView}`}>
         <RiasecGraph results={result.riasec} />
       </Row>
 
-      <Row className="d-flex justify-content-center align-items-stretch p-md-5 p-2 text-start h-90">
-        <Col className={`h-100 ${showUniversities ? "d-none d-md-block" : ""}`}>
+      <Row className="d-flex justify-content-center align-items-stretch p-md-5 p-2 text-start h-90 results-split-row">
+        <Col
+          xs={12}
+          lg={4}
+          className={`h-100 ${showUniversities ? "d-none d-lg-block" : ""}`}
+        >
           <div className="mb-3 px-2">
             <h3>Programs</h3>
+            <p className="text-muted small mb-0 d-lg-none">
+              Tap a program to view universities offering it.
+            </p>
           </div>
           <div className="h-100 overflow-scroll px-1">
             <ProgramResult
@@ -216,19 +256,30 @@ function ResultPage() {
           </div>
         </Col>
         <Col
-          md={8}
-          className={`h-100 ${showUniversities ? "" : "d-none d-md-block"}`}
+          xs={12}
+          lg={8}
+          className={`h-100 ${showUniversities ? "" : "d-none d-lg-block"}`}
         >
           <Button
             variant="outline-primary"
             size="sm"
-            className="d-md-none mb-3 border-0"
+            className="d-lg-none mb-3 border-0"
             onClick={handleBack}
           >
             ← Back to Programs
           </Button>
           <div className="d-flex justify-content-between align-items-center mb-3 px-2">
-            <h3>Universities</h3>
+            <div>
+              <h3 className="mb-0">Universities</h3>
+              {selectedProgram && (
+                <p className="text-muted small mb-0 mt-2 d-lg-none">
+                  Showing schools offering{" "}
+                  <span className="fw-semibold text-primary">
+                    {selectedProgram.name || selectedProgram.program_name}
+                  </span>
+                </p>
+              )}
+            </div>
             <UniversityFilter
               selectedLocation={selectedLocation}
               setSelectedLocation={setSelectedLocation}
@@ -252,7 +303,7 @@ function ResultPage() {
       </Row>
 
       <div
-        className={`d-flex flex-wrap justify-content-center align-items-center mt-5 text-white ${showUniversities ? "d-none d-md-flex" : ""}`}
+        className={`d-flex flex-wrap justify-content-center align-items-center mt-5 text-white ${showUniversities ? "d-none d-lg-flex" : ""}`}
       >
         <h6>
           <b>Disclaimer:</b> The information provided in this result is for

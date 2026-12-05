@@ -10,7 +10,7 @@ function ProgramsList({ programs }) {
           key={program.id}
           className="mb-3 border border-primary-subtle text-start p-4 rounded bg-white program-card"
         >
-          <Row className="flex-grow-1 min-h-0">
+          <Row className="h-100">
             <Col sm={12} md={4} className="d-flex flex-column min-h-0">
               <div>
                 <h4 className="fw-bold text-primary">{program.name}</h4>

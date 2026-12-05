@@ -1,11 +1,17 @@
 import React from "react";
 import "../../Student.css";
-import { Row, Col } from "react-bootstrap";
+import { Row, Col, Button } from "react-bootstrap";
 
 function UniversitiesList({ universities, programs }) {
+  const sortedUniversities = [...universities].sort((a, b) =>
+    (a.name || "").localeCompare(b.name || "", undefined, {
+      sensitivity: "base",
+    }),
+  );
+
   return (
     <div className="mt-3">
-      {universities.map((university) => {
+      {sortedUniversities.map((university) => {
         const fullAddress = [
           university.address,
           university.barangay,
@@ -23,6 +29,8 @@ function UniversitiesList({ universities, programs }) {
           university.max_tuition !== null &&
           university.max_tuition !== undefined &&
           university.max_tuition !== "";
+
+        const admissionLink = university.admission_requirements?.trim() || "";
 
         return (
           <div
@@ -73,6 +81,20 @@ function UniversitiesList({ universities, programs }) {
                     <span>{university.facebook}</span>
                   </p>
                 )}
+
+                {admissionLink && (
+                  <div className="mt-3">
+                    <Button
+                      href={admissionLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="outline-primary"
+                      size="sm"
+                    >
+                      Admission Details
+                    </Button>
+                  </div>
+                )}
               </Col>
 
               <Col className="ms-md-5 h-100" sm={12} md={4}>
@@ -90,7 +112,7 @@ function UniversitiesList({ universities, programs }) {
         );
       })}
 
-      {universities.length === 0 && (
+      {sortedUniversities.length === 0 && (
         <p className="text-center text-muted">No universities found.</p>
       )}
     </div>

@@ -8,7 +8,7 @@ const formatTuitionRange = (min, max) => {
   const hasMin = hasTuitionValue(min);
   const hasMax = hasTuitionValue(max);
 
-  if (!hasMin && !hasMax) return "Not specified";
+  if (!hasMin && !hasMax) return null;
   if (hasMin && hasMax) return `₱${min} - ₱${max}`;
   if (hasMin) return `₱${min}`;
   return `₱${max}`;
@@ -55,6 +55,19 @@ function UniversityResult({
           .filter(Boolean)
           .join(", ");
 
+        const tuitionRange = formatTuitionRange(
+          university.min_tuition,
+          university.max_tuition,
+        );
+
+        const rawAdmission = university.admission_requirements;
+        const admissionLink =
+          typeof rawAdmission === "string"
+            ? rawAdmission.trim()
+            : rawAdmission && typeof rawAdmission !== "boolean"
+              ? String(rawAdmission).trim()
+              : "";
+
         return (
           <div
             key={university.id}
@@ -66,7 +79,7 @@ function UniversityResult({
               </Col>
               <Col
                 xs="auto"
-                className="d-flex gap-2 align-items-center mb-1 mb-lg-0"
+                className="d-none d-lg-flex gap-2 align-items-center mb-1 mb-lg-0"
               >
                 {university.facebook && (
                   <Button
@@ -101,13 +114,12 @@ function UniversityResult({
               {address || "Not specified"}
             </p>
 
-            <p className="fs-7 text-break mb-2">
-              <span className="fw-bold text-primary">Tuition Fee:</span>{" "}
-              {formatTuitionRange(
-                university.min_tuition,
-                university.max_tuition,
-              )}
-            </p>
+            {tuitionRange && (
+              <p className="fs-7 text-break mb-2">
+                <span className="fw-bold text-primary">Tuition Fee:</span>{" "}
+                {tuitionRange}
+              </p>
+            )}
 
             {university.email && (
               <p className="fs-7 text-break mb-2">
@@ -121,6 +133,51 @@ function UniversityResult({
                 <span className="fw-bold text-primary">Phone:</span>{" "}
                 {university.phone}
               </p>
+            )}
+
+            {(university.facebook || university.website) && (
+              <div className="d-flex d-lg-none flex-column gap-2 mt-3">
+                {university.facebook && (
+                  <Button
+                    href={university.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outline-primary"
+                    size="sm"
+                    className="w-100 rounded-pill py-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
+                  >
+                    Facebook
+                  </Button>
+                )}
+
+                {university.website && (
+                  <Button
+                    href={university.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outline-primary"
+                    size="sm"
+                    className="w-100 rounded-pill py-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
+                  >
+                    Website
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {admissionLink && (
+              <div className="mt-2">
+                <Button
+                  href={admissionLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outline-primary"
+                  size="sm"
+                  className="w-100 rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
+                >
+                  Admission Details
+                </Button>
+              </div>
             )}
           </div>
         );

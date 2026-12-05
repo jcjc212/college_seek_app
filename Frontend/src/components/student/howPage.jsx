@@ -24,12 +24,25 @@ function HowPage({ targetRef, onSeekClick }) {
             </div>
             <div className="mt-2 text-start">
               <ol>
-                <li>Enter the information being asked</li>
-                <li>The website will evaluate your response</li>
                 <li>
-                  Ideal programs and universities will be presented to you
+                  Enter your SHS academic information and answer the interest
+                  assessment.
+                </li>
+                <li>
+                  SEEK-APP analyzes your grades, SHS strand, and RIASEC interest
+                  profile.
+                </li>
+                <li>
+                  View your five recommended college programs and explore
+                  universities that offer them.
                 </li>
               </ol>
+
+              <p className="text-muted small mt-3">
+                Note: Recommendations are limited to 10 available college
+                programs. University information currently covers institutions
+                in Biñan, Santa Rosa, Cabuyao, and Calamba only.
+              </p>
             </div>
             <Button
               variant="brand"

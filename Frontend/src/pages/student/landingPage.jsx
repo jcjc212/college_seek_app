@@ -259,7 +259,7 @@ function LandingPage() {
 
                   <form onSubmit={handleViewResults}>
                     <Row className="g-2 flex-nowrap align-items-end">
-                      <Col xs="auto" md={10}>
+                      <Col xs={9} md={9}>
                         <Form.Control
                           type="text"
                           size="14"
@@ -272,7 +272,7 @@ function LandingPage() {
                           className="p-2 rounded border border-primary-subtle bg-white text-primary custom-placeholder"
                         />
                       </Col>
-                      <Col>
+                      <Col xs={3} md={3}>
                         <Button
                           type="submit"
                           variant="brand"

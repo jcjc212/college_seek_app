@@ -15,15 +15,17 @@ function WhatPage({ targetRef, onHowClick }) {
           <div className="text-md-start text-center text-white p-5 text-primary rounded">
             <h2>What is SEEK-APP?</h2>
             <p className="mt-2">
-              SEEK-APP helps you seek your ideal college by curating a list of
-              five programs that best matches your interests and your
-              background. The results are personalized based on your interests,
-              location, financial capacity, SHS strand, and grades.
+              SEEK-APP helps you discover college programs that align with your
+              interests and academic background. Using your SHS grades, strand,
+              and RIASEC interest profile, it generates a personalized list of
+              five recommended programs to help guide your college journey.
               <br></br>
-              <br></br>Already have a program in mind? Check the list of
-              universities that offers your chosen program with SEEK-APP.
+              <br></br>Already have a program in mind? Explore the list of
+              universities that offer your chosen program, along with essential
+              information to help you compare your options
               <br></br>
-              <br></br>Seek an informed decision-planning for your college now!
+              <br></br>Make informed decisions and take the next step toward
+              your future with SEEK-APP!
             </p>
             <Button
               variant="brand"

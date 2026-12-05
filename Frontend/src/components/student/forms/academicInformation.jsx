@@ -451,6 +451,11 @@ function AcademicInformation({
             />
           )}
         </div>
+        <p className="text-muted small mt-3">
+          Note: Recommendations are limited to 10 available college programs.
+          University currently covers institutions in Biñan, Santa Rosa,
+          Cabuyao, and Calamba only.
+        </p>
 
         <div className="d-flex justify-content-end m-2">
           {!isFirstStep && <BackButton onBack={onBack} />}

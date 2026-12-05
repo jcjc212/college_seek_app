@@ -429,6 +429,18 @@ li:last-child {
   overflow-y: auto;
 }
 
+.landing-sprite-1 {
+  max-width: 240px;
+}
+
+.landing-sprite-2 {
+  max-width: 280px;
+}
+
+.landing-sprite-3 {
+  max-width: 280px;
+}
+
 @media (min-width: 768px) {
   .small-btn {
     height: 32px;
@@ -470,6 +482,17 @@ li:last-child {
 
   .program-universities-list {
     max-height: none;
+  }
+  .landing-sprite-1 {
+    max-width: 400px;
+  }
+
+  .landing-sprite-2 {
+    max-width: 560px;
+  }
+
+  .landing-sprite-3 {
+    max-width: 500px;
   }
 }
 

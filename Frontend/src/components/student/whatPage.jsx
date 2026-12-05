@@ -27,7 +27,7 @@ function WhatPage({ targetRef, onHowClick }) {
             </p>
             <Button
               variant="brand"
-              className="rounded p-3 border text-white mt-5 rounded-pill"
+              className="px-3 py-2 px-md-4 py-md-3 border text-white mt-5 rounded-pill"
               onClick={onHowClick}
             >
               HOW DOES IT WORK?
@@ -40,11 +40,10 @@ function WhatPage({ targetRef, onHowClick }) {
           md={6}
           className="d-flex align-items-center justify-content-center order-1 order-md-2"
         >
-          <div className="text-center mt-5" size="lg">
+          <div className="text-center mt-5 landing-sprite-2" size="lg">
             <img
               src={Sprite2}
               alt="Sprite 2"
-              width="500"
               className="img-fluid mb-3 bg-transparent"
             />
           </div>

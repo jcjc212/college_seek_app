@@ -315,32 +315,27 @@ function LandingPage() {
             />
           </svg>
         </div>
-
-        <div className="hero-scroll-indicator">
-          <i className="bi bi-arrow-down"></i>
-          <span>SEEK WHAT SEEK-APP HAS FOR YOU</span>
-          <i className="bi bi-arrow-down"></i>
-        </div>
       </section>
 
       <div className="landing-intro">
-        <div className="text-center mt-5">
-          <img
-            src={Sprite1}
-            alt="Sprite 1"
-            width="400"
-            className="img-fluid mb-3 bg-transparent"
-          />
-        </div>
+        <div className="d-none d-md-flex flex-column justify-content-center align-items-center px-3 py-5">
+          <div className="text-center mt-5">
+            <img
+              src={Sprite1}
+              alt="Sprite 1"
+              className="img-fluid mb-3 bg-transparent landing-sprite-1"
+            />
+          </div>
 
-        <div className="text-center">
-          <Button
-            variant="brand"
-            className="rounded-pill p-3 border text-white"
-            onClick={ScrollWhat}
-          >
-            WHAT IS SEEK-APP?
-          </Button>
+          <div className="text-center">
+            <Button
+              variant="brand"
+              className="rounded-pill px-3 py-2 px-md-4 py-md-3 border text-white"
+              onClick={ScrollWhat}
+            >
+              WHAT IS SEEK-APP?
+            </Button>
+          </div>
         </div>
 
         <WhatPage targetRef={whatRef} onHowClick={ScrollHow} />

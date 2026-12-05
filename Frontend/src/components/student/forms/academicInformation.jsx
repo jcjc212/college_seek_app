@@ -61,15 +61,11 @@ function AcademicInformation({
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [ocrResultsByGrade, setOcrResultsByGrade] = useState({
-    11: null,
-    12: null,
-  });
+  const [ocrResults, setOcrResults] = useState(null);
   const [ocrError, setOcrError] = useState("");
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
   const selectedStrand = answers?.strand ?? null;
-  const activeOcrResults = ocrResultsByGrade[selectedGrade];
 
   const grade11Subjects = allStrandSubjects.filter(
     (s) => Number(s.grade_level) === 11,
@@ -218,16 +214,8 @@ function AcademicInformation({
     e.target.value = "";
     if (!file) return;
 
-    const targetGrade = selectedGrade;
-    const validSubjectIdsForGrade = new Set(
-      allStrandSubjects
-        .filter((s) => Number(s.grade_level) === targetGrade)
-        .map((s) => Number(s.id)),
-    );
-
     setScanning(true);
     setOcrError("");
-    setOcrResultsByGrade((prev) => ({ ...prev, [targetGrade]: null }));
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -240,7 +228,6 @@ function AcademicInformation({
         file.type.startsWith("image/") ? "report-card.jpg" : file.name,
       );
       formData.append("strand", selectedStrand);
-      formData.append("grade_level", String(targetGrade));
 
       const res = await fetch(`${BASEURL}/scan-report-card/`, {
         method: "POST",
@@ -261,30 +248,30 @@ function AcademicInformation({
       if (!res.ok)
         throw new Error(data.error || "Scan failed. Please try again.");
 
-      const filteredSubjects = (data.subjects || []).filter((s) => {
-        if (s.grade_level != null) {
-          return Number(s.grade_level) === targetGrade;
-        }
-        if (
-          s.matched &&
-          s.subject_id != null &&
-          validSubjectIdsForGrade.size > 0
-        ) {
-          return validSubjectIdsForGrade.has(Number(s.subject_id));
-        }
-        return true;
-      });
-
-      filteredSubjects.forEach((s) => {
+      const incoming = data.subjects || [];
+      incoming.forEach((s) => {
         if (s.matched && s.subject_id != null && s.grade_band) {
           onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
         }
       });
 
-      setOcrResultsByGrade((prev) => ({
-        ...prev,
-        [targetGrade]: filteredSubjects,
-      }));
+      setOcrResults((prev) => {
+        const existing = prev ?? [];
+        const incomingMatchedIds = new Set(
+          incoming
+            .filter((s) => s.matched && s.subject_id != null)
+            .map((s) => Number(s.subject_id)),
+        );
+        const kept = existing.filter(
+          (item) =>
+            !(
+              item.matched &&
+              item.subject_id != null &&
+              incomingMatchedIds.has(Number(item.subject_id))
+            ),
+        );
+        return [...kept, ...incoming];
+      });
     } catch (err) {
       setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
     } finally {
@@ -324,8 +311,10 @@ function AcademicInformation({
       img.src = URL.createObjectURL(file);
     });
 
-  const uploadButtonLabel =
-    selectedGrade === 11 ? "Upload G11 Grades" : "Upload G12 Card";
+  const hasScannedBefore = Array.isArray(ocrResults) && ocrResults.length > 0;
+  const uploadButtonLabel = hasScannedBefore
+    ? "Upload Another G11/G12 Card"
+    : "Upload G11/G12 Card";
 
   return (
     <Container className="px-4 px-md-0">
@@ -341,52 +330,56 @@ function AcademicInformation({
           />
         </div>
 
-        <div className="d-flex justify-content-end align-items-center gap-2">
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
           <small className="text-muted">
-            Optional - upload a photo of your report card
+            Optional — upload photo/s of your report card to automatically scan
+            your subjects and grades
           </small>
-          {scanning && (
-            <>
-              <small className="text-muted">
-                Scanning... {elapsed}s (this can take up to a minute)
-              </small>
-              <Button
-                variant="outline-secondary"
-                size="sm"
-                onClick={() => abortRef.current?.abort()}
-              >
-                Cancel
-              </Button>
-            </>
-          )}
-          <input
-            type="file"
-            id="reportCard"
-            accept="image/jpeg,image/png,application/pdf"
-            hidden
-            onChange={handleScan}
-          />
 
-          <Button
-            onClick={() => document.getElementById("reportCard").click()}
-            disabled={scanning || !selectedStrand}
-          >
-            {scanning ? "Scanning..." : uploadButtonLabel}
-          </Button>
+          <div className="d-flex align-items-center gap-2 ms-auto">
+            {scanning && (
+              <>
+                <small className="text-muted">
+                  Scanning... {elapsed}s (this can take up to a minute)
+                </small>
+                <Button
+                  variant="outline-secondary"
+                  size="sm"
+                  onClick={() => abortRef.current?.abort()}
+                >
+                  Cancel
+                </Button>
+              </>
+            )}
+            <input
+              type="file"
+              id="reportCard"
+              accept="image/jpeg,image/png,application/pdf"
+              hidden
+              onChange={handleScan}
+            />
+
+            <Button
+              onClick={() => document.getElementById("reportCard").click()}
+              disabled={scanning || !selectedStrand}
+            >
+              {scanning ? "Scanning..." : uploadButtonLabel}
+            </Button>
+          </div>
         </div>
 
         {ocrError && <p className="text-danger">{ocrError}</p>}
 
-        {activeOcrResults && (
+        {ocrResults && (
           <div className="border border-success rounded p-3 my-3">
             <h5>Recognized Subjects and Grades</h5>
 
-            {activeOcrResults.length === 0 ? (
+            {ocrResults.length === 0 ? (
               <p className="text-muted">
                 No subjects or grades were recognized.
               </p>
             ) : (
-              activeOcrResults.map((item, index) => (
+              ocrResults.map((item, index) => (
                 <div
                   key={index}
                   className="d-flex justify-content-between align-items-center border-bottom py-2"
@@ -418,8 +411,8 @@ function AcademicInformation({
             )}
 
             <p className="text-muted mt-3 mb-0">
-              Please review the populated grades and correct any errors before
-              submitting.
+              You can upload another photo anytime to scan more subjects, and
+              review or edit any populated grades before submitting.
             </p>
           </div>
         )}

@@ -473,3 +473,9 @@ li:last-child {
   display: flex;
   flex-direction: column;
 }
+
+@media (min-width: 992px) {
+  .results-split-row {
+    height: 85vh;
+  }
+}

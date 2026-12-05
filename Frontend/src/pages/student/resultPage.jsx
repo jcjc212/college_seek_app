@@ -262,18 +262,20 @@ function ResultPage() {
         >
           <Button
             variant="outline-primary"
-            size="sm"
+            size="md"
             className="d-lg-none mb-3 border-0"
             onClick={handleBack}
           >
-            ← Back to Programs
+            <span>
+              <i class="bi bi-chevron-left"></i>
+            </span>
+            Back to Programs
           </Button>
-          <div className="d-flex justify-content-between align-items-center mb-3 px-2">
+          <div className="d-flex justify-content-between align-items-end mb-3 px-2">
             <div>
               <h3 className="mb-0">Universities</h3>
               {selectedProgram && (
                 <p className="text-muted small mb-0 mt-2 d-lg-none">
-                  Showing schools offering{" "}
                   <span className="fw-semibold text-primary">
                     {selectedProgram.name || selectedProgram.program_name}
                   </span>

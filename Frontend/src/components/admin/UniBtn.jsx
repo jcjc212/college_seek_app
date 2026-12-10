@@ -80,12 +80,8 @@ function ViewUni({ university }) {
           <div className=" p-1 rounded d-flex flex-column gap-4">
             <Row className="gap-2 gap-md-0">
               <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
-                <span className="fw-semibold fs-8 text-primary">
-                  Tuition Range
-                </span>
-                <span>
-                  ₱{university.min_tuition} - ₱{university.max_tuition}
-                </span>
+                <span className="fw-semibold fs-8 text-primary">Type</span>
+                <span>{university.type || "Not specified"}</span>
               </Col>
               <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
                 <span className="fw-semibold fs-8 text-primary">Phone</span>
@@ -94,19 +90,6 @@ function ViewUni({ university }) {
               <Col className="d-flex flex-column gap-1">
                 <span className="fw-semibold fs-8 text-primary">Email</span>
                 <span className="text-break">{university.email}</span>
-              </Col>
-            </Row>
-            <hr className="my-0 divider-light" />
-            <Row className="gap-2 gap-md-0">
-              <Col className="d-flex flex-column gap-1">
-                <span className="fw-semibold fs-8 text-primary">
-                  University Scholarship
-                </span>
-                {university.scholarship_available ? (
-                  <span>Available for eligible students</span>
-                ) : (
-                  <span> No scholarship available</span>
-                )}
               </Col>
             </Row>
             <hr className="my-0 divider-light" />
@@ -169,6 +152,7 @@ function EditUni({ university, onRefresh }) {
     website: u.website ?? "",
     facebook: u.facebook ?? "",
     address: u.address ?? "",
+    type: u.type ?? "",
     barangay: u.barangay ?? "",
     city: u.city ?? "",
     province: u.province ?? "",
@@ -227,19 +211,17 @@ function EditUni({ university, onRefresh }) {
       email: empty(form.email),
       min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
       max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
+      type: form.type === "" ? null : form.type,
       scholarship_available: form.scholarship_available,
       admission_requirements: form.admission_requirements,
       program_ids: form.program_ids,
     };
 
     try {
-      const res = await adminFetch(
-        `/admin/universities/${university.id}/`,
-        {
-          method: "PATCH",
-          body: JSON.stringify(payload),
-        },
-      );
+      const res = await adminFetch(`/admin/universities/${university.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
 
       if (res.ok) {
         onRefresh();
@@ -409,70 +391,15 @@ function EditUni({ university, onRefresh }) {
           </Row>
           <Row className="d-flex gap-2">
             <Col className="border rounded px-2 py-3">
-              <span className="fs-7 text-primary fw-semibold">
-                Tuition Range
-              </span>
-              <div className="d-flex gap-2 mt-1 ">
-                <div>
-                  <Form.Label className="fs-9 mb-0">Min. Tuition</Form.Label>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    name="min_tuition"
-                    value={form.min_tuition}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div>
-                  <Form.Label className="fs-9 mb-0">Max. Tuition</Form.Label>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    name="max_tuition"
-                    value={form.max_tuition}
-                    onChange={handleChange}
-                  />
-                </div>
-              </div>
+              <Form.Label className="fs-9 mb-0">Type</Form.Label>
+              <Form.Control
+                type="text"
+                size="sm"
+                name="type"
+                value={form.type}
+                onChange={handleChange}
+              />
             </Col>
-          </Row>
-
-          <Row>
-            <div className="d-flex gap-2 justify-content-between align-items-center border rounded px-2 py-3">
-              <Form.Label className="fs-7 mb-0 text-primary fw-semibold">
-                University Scholarship
-              </Form.Label>
-              <div>
-                <Form.Check
-                  inline
-                  type="radio"
-                  label="Yes"
-                  name="scholarship"
-                  size="sm"
-                  checked={form.scholarship_available === true}
-                  onChange={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      scholarship_available: true,
-                    }))
-                  }
-                />
-                <Form.Check
-                  inline
-                  type="radio"
-                  label="No"
-                  name="scholarship"
-                  size="sm"
-                  checked={form.scholarship_available === false}
-                  onChange={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      scholarship_available: false,
-                    }))
-                  }
-                />
-              </div>
-            </div>
           </Row>
           <Row className="border rounded px-2 py-3">
             <Col>

@@ -33,6 +33,7 @@ class University(models.Model):
     name = models.CharField(max_length=200, unique=True)
     address = models.CharField(max_length=255, blank=True, null=True)
     barangay = models.CharField(max_length=100, blank=True, null=True)
+    type = models.CharField(max_length=100, null=True, blank=True)
     city = models.CharField(max_length=100, blank=True, null=True)
     province = models.CharField(max_length=100, default="Laguna", blank=True, null=True)
     email = models.CharField(max_length=255, blank=True, null=True)

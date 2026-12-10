@@ -86,6 +86,7 @@ def university_list(request):
         {
             "id": u.id,
             "name": u.name,
+            "type": u.type,
             "address": u.address,
             "barangay": u.barangay,
             "city": u.city,
@@ -345,6 +346,7 @@ def result_detail(request, result_id):
                 {
                     "id": u.id,
                     "name": u.name,
+                    "type": u.type,
                     "address": u.address,
                     "barangay": u.barangay,
                     "city": u.city,

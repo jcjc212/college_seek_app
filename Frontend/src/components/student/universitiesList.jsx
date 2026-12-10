@@ -21,15 +21,6 @@ function UniversitiesList({ universities, programs }) {
           .filter(Boolean)
           .join(", ");
 
-        const hasMinTuition =
-          university.min_tuition !== null &&
-          university.min_tuition !== undefined &&
-          university.min_tuition !== "";
-        const hasMaxTuition =
-          university.max_tuition !== null &&
-          university.max_tuition !== undefined &&
-          university.max_tuition !== "";
-
         const admissionLink = university.admission_requirements?.trim() || "";
 
         return (
@@ -48,16 +39,10 @@ function UniversitiesList({ universities, programs }) {
                   </p>
                 )}
 
-                {(hasMinTuition || hasMaxTuition) && (
+                {university.type?.trim() && (
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
-                    <i className="bi bi-cash-stack text-primary flex-shrink-0" />
-                    <span>
-                      {hasMinTuition && hasMaxTuition
-                        ? `${university.min_tuition} - ${university.max_tuition}`
-                        : hasMinTuition
-                          ? university.min_tuition
-                          : university.max_tuition}
-                    </span>
+                    <i className="bi bi-building-fill text-primary flex-shrink-0" />
+                    <span>{university.type}</span>
                   </p>
                 )}
 

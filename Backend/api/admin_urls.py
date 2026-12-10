@@ -17,5 +17,6 @@ urlpatterns = [
     path("profile/password/", admin_views.change_password),
     path("", include(router.urls)),
     path("submissions/", admin_views.submission_list),
+    path("submissions/bulk-delete/", admin_views.submission_bulk_delete),
     path("submissions/<str:result_id>/", admin_views.submission_detail),
 ]

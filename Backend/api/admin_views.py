@@ -133,11 +133,14 @@ def submission_list(request):
         })
     return Response(data)
 
-@admin_api(["GET"])
+@admin_api(["GET", "DELETE"])
 def submission_detail(request, result_id):
     submission = get_object_or_404(
         Submission.objects.select_related("strand"), result_id=result_id
     )
+    if request.method == "DELETE":
+        submission.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
     return Response({
         "result_id": submission.result_id,
         "date_submitted": local_date(submission.created_at),
@@ -348,5 +351,29 @@ def reset_password(request):
     Token.objects.filter(user=user).delete()
     return Response(
         {"detail": "Password has been reset successfully."},
+        status=status.HTTP_200_OK,
+    )
+
+@admin_api(["POST"])
+def submission_bulk_delete(request):
+    raw_ids = request.data.get("result_ids", [])
+    if not isinstance(raw_ids, list) or not raw_ids:
+        return Response(
+            {"detail": "Provide a non-empty list of result_ids."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    result_ids = [str(rid).strip() for rid in raw_ids if str(rid).strip()]
+    if not result_ids:
+        return Response(
+            {"detail": "No valid result_ids provided."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    deleted_count, _ = Submission.objects.filter(
+        result_id__in=result_ids
+    ).delete()
+    return Response(
+        {"deleted": deleted_count},
         status=status.HTTP_200_OK,
     )

@@ -1,5 +1,5 @@
 import { Button, Form, Container, Card, FloatingLabel } from "react-bootstrap";
-import seek_app_logo from "../../assets/seek_app_logo.png";
+import logo from "../../assets/logo.png";
 import "../../admin.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -77,6 +77,9 @@ function LogIn() {
   const handleBackToLogin = () => {
     setForgotPassword(false);
     setEmailSent(false);
+    setResetEmail("");
+    setResetMessage("");
+    setError("");
   };
 
   return (
@@ -88,12 +91,8 @@ function LogIn() {
         <Card style={{ width: "400px" }} className="p-2">
           <Card.Body className="text-start">
             <div className="d-flex flex-column align-items-center mb-2 mt-2">
-              <img
-                src={seek_app_logo}
-                alt="SEEK-APP Logo"
-                style={{ width: "150px" }}
-              />
-              <h5 className="fw-bold">Login</h5>
+              <img src={logo} alt="Logo" style={{ width: "200px" }} />
+              <h5 className="fw-semibold">Login</h5>
             </div>
 
             <Form onSubmit={handleLogIn}>
@@ -154,16 +153,12 @@ function LogIn() {
               variant="link"
               size="sm"
               className="p-0 text-decoration-none text-primary"
-              onClick={() => setForgotPassword(false)}
+              onClick={handleBackToLogin}
             >
               Back to Login
             </Button>
             <div className="d-flex flex-column align-items-center mb-4">
-              <img
-                src={seek_app_logo}
-                alt="SEEK-APP Logo"
-                style={{ width: "150px" }}
-              />
+              <img src={logo} alt="Logo" style={{ width: "200px" }} />
               <h4>Forgot Password?</h4>
             </div>
 
@@ -204,16 +199,12 @@ function LogIn() {
               variant="link"
               size="sm"
               className="p-0 text-decoration-none text-primary"
-              onClick={() => setForgotPassword(false)}
+              onClick={handleBackToLogin}
             >
               Back to Login
             </Button>
             <div className="d-flex flex-column align-items-center mb-4">
-              <img
-                src={seek_app_logo}
-                alt="SEEK-APP Logo"
-                style={{ width: "150px" }}
-              />
+              <img src={logo} alt="Logo" style={{ width: "200px" }} />
               <h4>Email Sent</h4>
             </div>
             <p>

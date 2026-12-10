@@ -1,3 +1,4 @@
+import requests
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Prefetch
 from django.db.models.functions import Lower
@@ -22,7 +23,6 @@ from django.core.validators import validate_email
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
@@ -257,7 +257,11 @@ def forgot_password(request):
         .first()
     )
 
-    if user is not None:
+    if (
+        user is not None
+        and getattr(settings, "BREVO_API_KEY", None)
+        and getattr(settings, "BREVO_SENDER_EMAIL", None)
+    ):
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = PasswordResetTokenGenerator().make_token(user)
         frontend_base = getattr(
@@ -265,22 +269,37 @@ def forgot_password(request):
         ).rstrip("/")
         reset_link = f"{frontend_base}/admin/reset-password/{uid}/{token}"
 
+        payload = {
+            "sender": {
+                "name": "College Seek-App",
+                "email": settings.BREVO_SENDER_EMAIL,
+            },
+            "to": [{"email": user.email}],
+            "subject": "College Seek-App Admin Password Reset",
+            "textContent": (
+                "Hello,\n\n"
+                "We received a request to reset your College Seek-App admin password.\n"
+                "Use the link below to set a new password:\n"
+                f"{reset_link}\n\n"
+                "If you did not request this, you can safely ignore this email."
+            ),
+        }
+
         try:
-            send_mail(
-                subject="College SEEK-APP Admin Password Reset",
-                message=(
-                    "Hello,\n\n"
-                    "A password reset was requested for your College SEEK-APP admin account.\n"
-                    "Use the link below to set a new password:\n"
-                    f"{reset_link}\n\n"
-                    "If you did not request this, you can safely ignore this email."
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
+            response = requests.post(
+                "https://api.brevo.com/v3/smtp/email",
+                json=payload,
+                headers={
+                    "api-key": settings.BREVO_API_KEY,
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                },
+                timeout=30,
             )
-        except Exception:
-            pass
+            print("ADMIN RESET BREVO STATUS:", response.status_code, flush=True)
+            response.raise_for_status()
+        except Exception as exc:
+            print("ADMIN RESET BREVO ERROR:", str(exc), flush=True)
 
     return Response(generic_message, status=status.HTTP_200_OK)
 

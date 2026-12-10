@@ -221,3 +221,4 @@ if DEBUG:
 
 BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173" if DEBUG else "https://college-seek-app.onrender.com",)

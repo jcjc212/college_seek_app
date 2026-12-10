@@ -12,8 +12,7 @@ import LoadingSpinner from "../../components/common/LoadingSpinner";
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [minTuition, setMinTuition] = useState("");
-  const [maxTuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [universities, setUniversities] = useState([]);
@@ -43,7 +42,7 @@ function AdminUniversitiesPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedLocation, minTuition, maxTuition, entriesPerPage]);
+  }, [search, selectedLocation, selectedType, entriesPerPage]);
 
   if (loading) {
     return (
@@ -69,13 +68,10 @@ function AdminUniversitiesPage() {
       selectedLocation.length > 0
         ? selectedLocation.includes(university.city)
         : true;
-    const matchesTuition =
-      (minTuition !== ""
-        ? university.min_tuition >= Number(minTuition)
-        : true) &&
-      (maxTuition !== "" ? university.max_tuition <= Number(maxTuition) : true);
+    const matchesType =
+      selectedType.length > 0 ? selectedType.includes(university.type) : true;
 
-    return matchesSearch && matchesLocation && matchesTuition;
+    return matchesSearch && matchesLocation && matchesType;
   });
 
   const startIndex = (currentPage - 1) * entriesPerPage;
@@ -114,10 +110,8 @@ function AdminUniversitiesPage() {
         <UniversityFilter
           selectedLocation={selectedLocation}
           setSelectedLocation={setSelectedLocation}
-          minTuition={minTuition}
-          setMinTuition={setMinTuition}
-          maxTuition={maxTuition}
-          setMaxTuition={setMaxTuition}
+          selectedType={selectedType}
+          setSelectedType={setSelectedType}
         />
       </div>
 

@@ -1,43 +1,27 @@
 import React from "react";
 import { Col, Row, Button } from "react-bootstrap";
 
-const hasTuitionValue = (val) =>
-  val !== null && val !== undefined && String(val).trim() !== "";
-
-const formatTuitionRange = (min, max) => {
-  const hasMin = hasTuitionValue(min);
-  const hasMax = hasTuitionValue(max);
-
-  if (!hasMin && !hasMax) return null;
-  if (hasMin && hasMax) return `₱${min} - ₱${max}`;
-  if (hasMin) return `₱${min}`;
-  return `₱${max}`;
-};
-
 function UniversityResult({
   program,
-  selectedLocation,
-  minTuition,
-  maxTuition,
+  selectedLocation = [],
+  selectedType = [],
 }) {
   const universityList = (program?.universities ?? []).filter((university) => {
     const matchesLocation =
       selectedLocation.length > 0
-        ? selectedLocation.includes(university.city)
+        ? selectedLocation.includes(university.city?.trim())
         : true;
 
-    const hasMin = hasTuitionValue(university.min_tuition);
-    const hasMax = hasTuitionValue(university.max_tuition);
+    const matchesType =
+      selectedType.length > 0
+        ? selectedType.some(
+            (t) =>
+              t.trim().toLowerCase() ===
+              (university.type || "").trim().toLowerCase(),
+          )
+        : true;
 
-    const matchesTuition =
-      (minTuition !== ""
-        ? hasMin && Number(university.min_tuition) >= Number(minTuition)
-        : true) &&
-      (maxTuition !== ""
-        ? hasMax && Number(university.max_tuition) <= Number(maxTuition)
-        : true);
-
-    return matchesLocation && matchesTuition;
+    return matchesLocation && matchesType;
   });
 
   return (
@@ -54,11 +38,6 @@ function UniversityResult({
         ]
           .filter(Boolean)
           .join(", ");
-
-        const tuitionRange = formatTuitionRange(
-          university.min_tuition,
-          university.max_tuition,
-        );
 
         const rawAdmission = university.admission_requirements;
         const admissionLink =
@@ -114,10 +93,10 @@ function UniversityResult({
               {address || "Not specified"}
             </p>
 
-            {tuitionRange && (
+            {university.type?.trim() && (
               <p className="fs-7 text-break mb-2">
-                <span className="fw-bold text-primary">Tuition Fee:</span>{" "}
-                {tuitionRange}
+                <span className="fw-bold text-primary">Type:</span>{" "}
+                {university.type}
               </p>
             )}
 

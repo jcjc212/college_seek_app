@@ -25,8 +25,7 @@ function SubResults() {
   const [error, setError] = useState("");
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [minTuition, setMinTuition] = useState("");
-  const [maxTuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
 
   useEffect(() => {
     setMeta(null);
@@ -106,10 +105,8 @@ function SubResults() {
             <UniversityFilter
               selectedLocation={selectedLocation}
               setSelectedLocation={setSelectedLocation}
-              minTuition={minTuition}
-              setMinTuition={setMinTuition}
-              maxTuition={maxTuition}
-              setMaxTuition={setMaxTuition}
+              selectedType={selectedType}
+              setSelectedType={setSelectedType}
             />
           </div>
           <div className="m-2 h-100 overflow-hidden">
@@ -117,8 +114,8 @@ function SubResults() {
               <UniversityResult
                 program={selectedProgram}
                 selectedLocation={selectedLocation}
-                minTuition={minTuition}
-                maxTuition={maxTuition}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
               />
             )}
           </div>

@@ -12,8 +12,7 @@ function StudUniv() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [min_tuition, setMinTuition] = useState("");
-  const [max_tuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -48,15 +47,10 @@ function StudUniv() {
       selectedLocation.length > 0
         ? selectedLocation.includes(university.city)
         : true;
-    const matchesTuition =
-      (min_tuition !== ""
-        ? university.min_tuition >= Number(min_tuition)
-        : true) &&
-      (max_tuition !== ""
-        ? university.max_tuition <= Number(max_tuition)
-        : true);
+    const matchesType =
+      selectedType.length > 0 ? selectedType.includes(university.type) : true;
 
-    return matchesSearch && matchesLocation && matchesTuition;
+    return matchesSearch && matchesLocation && matchesType;
   });
 
   return (
@@ -101,10 +95,8 @@ function StudUniv() {
         <UniversityFilter
           selectedLocation={selectedLocation}
           setSelectedLocation={setSelectedLocation}
-          minTuition={min_tuition}
-          setMinTuition={setMinTuition}
-          maxTuition={max_tuition}
-          setMaxTuition={setMaxTuition}
+          selectedType={selectedType}
+          setSelectedType={setSelectedType}
         />
       </div>
 

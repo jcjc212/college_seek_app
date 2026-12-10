@@ -18,8 +18,7 @@ function ResultPage() {
   const navigate = useNavigate();
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [minTuition, setMinTuition] = useState("");
-  const [maxTuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
   const [showUniversities, setShowUniversities] = useState(false);
   const { resultId } = useParams();
   const [result, setResult] = useState(null);
@@ -285,10 +284,8 @@ function ResultPage() {
             <UniversityFilter
               selectedLocation={selectedLocation}
               setSelectedLocation={setSelectedLocation}
-              minTuition={minTuition}
-              setMinTuition={setMinTuition}
-              maxTuition={maxTuition}
-              setMaxTuition={setMaxTuition}
+              selectedType={selectedType}
+              setSelectedType={setSelectedType}
             />
           </div>
           <div className="border m-2 h-100 overflow-auto scroll">
@@ -296,8 +293,8 @@ function ResultPage() {
               <UniversityResult
                 program={selectedProgram}
                 selectedLocation={selectedLocation}
-                minTuition={minTuition}
-                maxTuition={maxTuition}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
               />
             )}
           </div>

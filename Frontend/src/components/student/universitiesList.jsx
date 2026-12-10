@@ -29,7 +29,7 @@ function UniversitiesList({ universities, programs }) {
             className="mb-3 border border-primary-subtle bg-white rounded text-start p-4 university-card"
           >
             <Row className="h-100">
-              <Col sm={12} md={5}>
+              <Col sm={12} md={7}>
                 <h4 className="text-primary fw-bold mb-3">{university.name}</h4>
 
                 {fullAddress && (

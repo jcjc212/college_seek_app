@@ -34,7 +34,7 @@ _STRING_TO_BAND = {
     "below 75": GradeBand.BELOW_75,
 }
 
-
+# converts to grade band
 def _resolve_grade_band(raw_value):
     if raw_value is None:
         return None
@@ -57,7 +57,7 @@ def _resolve_grade_band(raw_value):
         return GradeBand.FAIRLY_SATISFACTORY
     return GradeBand.BELOW_75
 
-
+# groups subjects and converts grade band to midpoint
 def compute_grade_averages(grade_entries):
     buckets = {"core": [], "applied": [], "specialized": []}
     subject_cache = {}
@@ -106,7 +106,7 @@ MODEL_PATH = ML_DIR / "college_seek_model.joblib"
 _CACHED_MODEL = None
 _MODEL_LOADED = False
 
-
+# loads NB model
 def _load_ml_model():
     global _CACHED_MODEL, _MODEL_LOADED
     if _MODEL_LOADED:
@@ -127,35 +127,16 @@ def _load_ml_model():
     return _CACHED_MODEL
 
 
+# clears cached model
 def reload_ml_model():
     global _CACHED_MODEL, _MODEL_LOADED
     _CACHED_MODEL = None
     _MODEL_LOADED = False
     return _load_ml_model()
 
-def _cosine(a, b):
-    dot = sum(x * y for x, y in zip(a, b))
-    na = math.sqrt(sum(x * x for x in a))
-    nb = math.sqrt(sum(y * y for y in b))
-    return dot / (na * nb) if na and nb else 0
-
-
-def _rank_by_riasec_cosine(scores, limit=5):
-    student = [scores.get(l, 0) for l in LETTERS]
-    ranked = []
-    for program in Program.objects.all():
-        profile = [getattr(program, f"{l.lower()}_fit") for l in LETTERS]
-        ranked.append((_cosine(student, profile), program))
-    ranked.sort(key=lambda item: (-item[0], item[1].name))
-    return [program for _, program in ranked[:limit]]
-
-
-
-
-
 MODEL_STRANDS = {"ABM", "HE", "HUMSS", "IA", "ICT", "STEM"}
 
-
+# extract acronym from the full name of strand
 def _to_model_strand(strand_name: str) -> str:
     text = (strand_name or "").strip()
     if not text:
@@ -173,6 +154,7 @@ def _to_model_strand(strand_name: str) -> str:
         return upper
 
     return text
+
 
 def rank_programs(scores, strand_name="", grade_averages=None, limit=5):
     model = _load_ml_model()

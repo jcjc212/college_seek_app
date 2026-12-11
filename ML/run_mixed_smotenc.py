@@ -32,9 +32,8 @@ GRADE_MIDPOINTS = [
 ]
 BELOW_75_VALUE = 72.0
 
-
+# snap grades to range midpoints for consistency
 def snap_grades_to_midpoint(arr: np.ndarray) -> np.ndarray:
-  """Map grade bands to midpoints, and any value below 75.0 to BELOW_75_VALUE."""
   vals = arr.copy().astype(float)
   snapped = np.full_like(vals, np.nan, dtype=float)
 
@@ -58,11 +57,16 @@ def snap_grades_to_midpoint(arr: np.ndarray) -> np.ndarray:
   return snapped
 
 
-def postprocess_numeric(arr: np.ndarray) -> np.ndarray:
+def postprocess_numeric(df_num: pd.DataFrame) -> pd.DataFrame:
   """Snap synthetic grades to band midpoints and clip RIASEC scores to [0, 20]."""
-  out = arr.copy().astype(float)
-  out[:, :3] = snap_grades_to_midpoint(out[:, :3])
-  out[:, 3:] = np.clip(np.rint(out[:, 3:]), 0.0, 20.0)
+  out = df_num.copy()
+  for col in GRADE_FEATURES:
+    if col in out.columns:
+      out[col] = snap_grades_to_midpoint(out[col].to_numpy(dtype=float))
+  for col in RIASEC_FEATURES:
+    if col in out.columns:
+      vals = pd.to_numeric(out[col], errors="coerce").to_numpy(dtype=float)
+      out[col] = np.clip(np.rint(vals), 0.0, 20.0)
   return out
 
 
@@ -89,7 +93,8 @@ def resample_fold_train(X_num_tr, X_str_tr, y_tr, seed):
       random_state=seed,
   )
   df_res, y_res = smote.fit_resample(df_tr, y_tr)
-  num_res = postprocess_numeric(df_res[NUMERIC_FEATURES].values)
+  num_res_df = postprocess_numeric(df_res[NUMERIC_FEATURES])
+  num_res = num_res_df[NUMERIC_FEATURES].to_numpy(dtype=float)
   str_res = df_res[STRAND_FEATURE].astype(str).values
   return num_res, str_res, y_res
 
@@ -196,7 +201,7 @@ def train_from_dataframe(
                       zero_division=0,
                   )
               )
-              * 100,
+- 100,
               2,
           ),
           "macro_f1": round(
@@ -209,7 +214,7 @@ def train_from_dataframe(
                       zero_division=0,
                   )
               )
-              * 100,
+- 100,
               2,
           ),
           "top3_hit_rate": round(top_k_hit(all_true, ranked_arr, 3) * 100, 2),

@@ -22,8 +22,8 @@ const RANGE_MIDPOINTS = {
   "80 – 84": 82,
   "75-79": 77,
   "75 – 79": 77,
-  "below-75": 70,
-  "Below 75": 70,
+  "below-75": 72,
+  "Below 75": 72,
 };
 
 const getMidpoint = (band) => {

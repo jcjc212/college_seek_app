@@ -13,7 +13,7 @@ GRADE_BAND_MIDPOINTS = {
     GradeBand.VERY_SATISFACTORY: 87.0,
     GradeBand.SATISFACTORY: 82.0,
     GradeBand.FAIRLY_SATISFACTORY: 77.0,
-    GradeBand.BELOW_75: 70.0,
+    GradeBand.BELOW_75: 72.0,
 }
 
 _STRING_TO_BAND = {
@@ -127,6 +127,12 @@ def _load_ml_model():
         _CACHED_MODEL = None
     return _CACHED_MODEL
 
+
+def reload_ml_model():
+    global _CACHED_MODEL, _MODEL_LOADED
+    _CACHED_MODEL = None
+    _MODEL_LOADED = False
+    return _load_ml_model()
 
 def _cosine(a, b):
     dot = sum(x * y for x, y in zip(a, b))

@@ -78,6 +78,16 @@ function NavBar() {
                 <i className="bi bi-bank"></i>
                 Universities
               </Nav.Link>
+
+              <Nav.Link
+                as={NavLink}
+                to="/admin/model"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                <i className="bi bi-cpu"></i>
+                Model
+              </Nav.Link>
             </Nav>
 
             <Nav className="flex-column w-100 gap-2">

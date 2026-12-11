@@ -26,6 +26,25 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
+import logging
+import sys
+from pathlib import Path
+import pandas as pd
+from rest_framework.decorators import parser_classes
+from rest_framework.parsers import MultiPartParser, FormParser
+
+from .recommend import reload_ml_model
+
+ML_DIR = Path(__file__).resolve().parent.parent.parent / "ML"
+if str(ML_DIR) not in sys.path:
+    sys.path.insert(0, str(ML_DIR))
+
+from run_mixed_smotenc import train_from_dataframe  # noqa: E402
+
+logger = logging.getLogger(__name__)
+MAX_CSV_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
 def admin_api(methods):
     def wrap(fn):
         fn = permission_classes([IsAdminUser])(fn)
@@ -223,7 +242,7 @@ def change_password(request):
 
     user.set_password(new)
     user.save()
-    Token.objects.filter(user=user).delete()          # old token stops working
+    Token.objects.filter(user=user).delete()
     token = Token.objects.create(user=user)
     return Response({"token": token.key})
 
@@ -375,5 +394,46 @@ def submission_bulk_delete(request):
     ).delete()
     return Response(
         {"deleted": deleted_count},
+        status=status.HTTP_200_OK,
+    )
+
+
+@admin_api(["POST"])
+@parser_classes([MultiPartParser, FormParser])
+def retrain_model(request):
+    uploaded_file = request.FILES.get("file")
+    if not uploaded_file:
+        return Response(
+            {"error": "Please upload a CSV file."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not uploaded_file.name.lower().endswith(".csv"):
+        return Response(
+            {"error": "Only .csv files are supported."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if uploaded_file.size > MAX_CSV_BYTES:
+        return Response(
+            {"error": "CSV file exceeds the 10 MB size limit."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        df = pd.read_csv(uploaded_file)
+        summary = train_from_dataframe(df)
+        reload_ml_model()
+    except ValueError as exc:
+        return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+    except Exception:
+        logger.exception("Model retraining failed")
+        return Response(
+            {"error": "Retraining failed due to a server error."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    return Response(
+        {"message": "Model retrained and reloaded successfully.", **summary},
         status=status.HTTP_200_OK,
     )

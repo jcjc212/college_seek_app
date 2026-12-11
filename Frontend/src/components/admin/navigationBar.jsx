@@ -78,7 +78,9 @@ function NavBar() {
                 <i className="bi bi-bank"></i>
                 Universities
               </Nav.Link>
+            </Nav>
 
+            <Nav className="flex-column w-100 gap-2">
               <Nav.Link
                 as={NavLink}
                 to="/admin/model"
@@ -88,9 +90,6 @@ function NavBar() {
                 <i className="bi bi-cpu"></i>
                 Model
               </Nav.Link>
-            </Nav>
-
-            <Nav className="flex-column w-100 gap-2">
               <Nav.Link
                 as={NavLink}
                 to="/admin/profile"

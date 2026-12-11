@@ -59,7 +59,6 @@ def _resolve_grade_band(raw_value):
 
 
 def compute_grade_averages(grade_entries):
-    """Map entered grade bands to midpoints and compute (core_avg, applied_avg, specialized_avg)."""
     buckets = {"core": [], "applied": [], "specialized": []}
     subject_cache = {}
 

@@ -60,23 +60,6 @@ function UniTable({ universities = [], onRefresh }) {
                   <Col className="fs-7 fw-semibold text-start">Type</Col>
                   <Col className="text-end">{university.type}</Col>
                 </Row>
-                <Row className="mt-3">
-                  <Col className="fs-7 fw-semibold text-start">Scholarship</Col>
-                  <Col className="text-end">
-                    <Badge
-                      pill
-                      className={
-                        university.scholarship_available
-                          ? "badge-true align-self-center"
-                          : "badge-false align-self-center"
-                      }
-                    >
-                      {university.scholarship_available
-                        ? "Available"
-                        : "Unavailable"}
-                    </Badge>
-                  </Col>
-                </Row>
                 <hr className="my-3 divider-light" />
                 <div className="d-flex justify-content-end gap-1">
                   <ViewUni university={university} />

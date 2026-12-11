@@ -21,6 +21,21 @@ function ViewUni({ university }) {
     name.toLowerCase().includes(search.toLowerCase()),
   );
 
+  const phones = (university.phone || "")
+    .split(/\r?\n|[,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const emails = (university.email || "")
+    .split(/\r?\n|[,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const admissionItems = (university.admission_requirements || "")
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
   return (
     <>
       <Button
@@ -28,7 +43,7 @@ function ViewUni({ university }) {
         onClick={handleShow}
         className="table-btn"
       >
-        <i class="bi bi-eye-fill"></i>
+        <i className="bi bi-eye-fill"></i>
       </Button>
 
       <Modal centered scrollable show={show} onHide={handleClose} size="lg">
@@ -37,82 +52,119 @@ function ViewUni({ university }) {
             University Details
           </Modal.Title>
         </Modal.Header>
-        <Modal.Body className="d-flex flex-column gap-2 px-5 py-3 fs-7">
+        <Modal.Body className="d-flex flex-column gap-3 px-3 px-md-5 py-3 fs-7">
           <div className="d-flex flex-column gap-1">
-            <div className="d-flex justify-content-between align-items-center">
+            <div className="d-flex justify-content-between align-items-start gap-2">
               <h5 className="fw-semibold text-primary m-0">
                 {university.name}
               </h5>
-              <div className="d-flex gap-1 w-25 justify-content-end">
+              <div className="d-flex align-items-center gap-1 flex-shrink-0">
                 <Button
                   className="fs-4 icon-btn border-0 d-inline-flex align-items-center justify-content-center"
                   variant="icon-transparent"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <i class="bi bi-facebook"></i>
+                  <i className="bi bi-facebook"></i>
                 </Button>
                 <Button
-                  className="text-white rounded-pill d-md-block d-none fs-8 px-2 py-1 lh-1 d-flex align-items-center justify-content-center"
+                  className="rounded-pill d-none d-md-inline-flex align-items-center justify-content-center fs-8 px-3 py-1 lh-1"
                   size="sm"
                   variant="outline-primary"
                 >
                   Visit Website
                 </Button>
                 <Button
-                  className="fs-5 icon-btn rounded-circle border-0 d-inline-flex align-items-center justify-content-center"
+                  className="fs-5 icon-btn rounded-circle border-0 d-inline-flex d-md-none align-items-center justify-content-center"
                   variant="outline-primary"
                   size="sm"
                 >
-                  <i class="bi bi-box-arrow-up-right"></i>
+                  <i className="bi bi-box-arrow-up-right"></i>
                 </Button>
               </div>
             </div>
-            <div className="d-flex gap-2 align-items-center">
-              <i class="bi bi-geo-alt text-primary"></i>
+            <div className="d-flex gap-2 align-items-start">
+              <i className="bi bi-geo-alt text-primary mt-1"></i>
               <span className="fs-8 text-muted">
                 {university.address}, {university.barangay}, {university.city},{" "}
                 {university.province}
               </span>
             </div>
           </div>
-          <hr className="my-2 divider-light" />
-          <div className=" p-1 rounded d-flex flex-column gap-4">
-            <Row className="gap-2 gap-md-0">
-              <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
+
+          <hr className="my-1 divider-light" />
+
+          <div className="p-1 rounded d-flex flex-column gap-3">
+            <Row>
+              <Col xs={12} className="d-flex flex-column gap-1">
                 <span className="fw-semibold fs-8 text-primary">Type</span>
                 <span>{university.type || "Not specified"}</span>
               </Col>
-              <Col className="d-flex flex-column gap-1 border-md-end" sm={12}>
+            </Row>
+
+            <hr className="my-0 divider-light" />
+
+            <Row>
+              <Col xs={12} className="d-flex flex-column gap-1">
                 <span className="fw-semibold fs-8 text-primary">Phone</span>
-                <span>{university.phone}</span>
-              </Col>
-              <Col className="d-flex flex-column gap-1">
-                <span className="fw-semibold fs-8 text-primary">Email</span>
-                <span className="text-break">{university.email}</span>
+                {phones.length > 0 ? (
+                  <div className="d-flex flex-column gap-1">
+                    {phones.map((phone, idx) => (
+                      <span key={`${phone}-${idx}`}>{phone}</span>
+                    ))}
+                  </div>
+                ) : (
+                  <span>Not specified</span>
+                )}
               </Col>
             </Row>
+
             <hr className="my-0 divider-light" />
+
             <Row>
-              <Col className="d-flex flex-column gap-1">
-                <span className="fw-semibold fs-8 text-primary">
-                  Admission Requirements
-                </span>
-                <ul>
-                  {(university.admission_requirements || "")
-                    .split("\n")
-                    .filter(Boolean)
-                    .map((reqs) => (
-                      <li key={reqs}>{reqs}</li>
+              <Col xs={12} className="d-flex flex-column gap-1">
+                <span className="fw-semibold fs-8 text-primary">Email</span>
+                {emails.length > 0 ? (
+                  <div className="d-flex flex-column gap-1">
+                    {emails.map((email, idx) => (
+                      <span key={`${email}-${idx}`} className="text-break">
+                        {email}
+                      </span>
                     ))}
-                </ul>
+                  </div>
+                ) : (
+                  <span>Not specified</span>
+                )}
+              </Col>
+            </Row>
+
+            <hr className="my-0 divider-light" />
+
+            <Row>
+              <Col xs={12} className="d-flex flex-column gap-1">
+                <span className="fw-semibold fs-8 text-primary">
+                  Admission Details
+                </span>
+                {admissionItems.length > 0 ? (
+                  <div className="d-flex flex-column gap-1">
+                    {admissionItems.map((reqs) => (
+                      <span key={reqs} className="text-break">
+                        {reqs}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span>Not specified</span>
+                )}
               </Col>
             </Row>
           </div>
-          <hr className="my-0 divider-light" />
+
+          <hr className="my-1 divider-light" />
+
           <Row>
             <Col>
-              <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start">
+              <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start gap-2 mb-2">
                 <span className="fw-semibold text-primary fs-8">
                   Programs Offered
                 </span>
@@ -122,11 +174,11 @@ function ViewUni({ university }) {
                   placeholder="Search Program..."
                 />
               </div>
-              <div className="d-flex flex-wrap gap-1 mt-1">
+              <div className="d-flex flex-wrap gap-2 mt-1">
                 {filteredPrograms.map((name) => (
                   <Badge
                     key={name}
-                    className="rounded fw-normal text-primary rounded-pill fs-7 p-2"
+                    className="fw-normal text-primary rounded-pill fs-7 px-3 py-2"
                     bg="primary-subtle"
                   >
                     {name}
@@ -160,7 +212,6 @@ function EditUni({ university, onRefresh }) {
     email: u.email ?? "",
     min_tuition: u.min_tuition ?? "",
     max_tuition: u.max_tuition ?? "",
-    scholarship_available: u.scholarship_available ?? false,
     admission_requirements: u.admission_requirements ?? "",
     program_ids: u.program_ids ?? [],
   });
@@ -212,7 +263,6 @@ function EditUni({ university, onRefresh }) {
       min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
       max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
       type: form.type === "" ? null : form.type,
-      scholarship_available: form.scholarship_available,
       admission_requirements: form.admission_requirements,
       program_ids: form.program_ids,
     };
@@ -266,57 +316,62 @@ function EditUni({ university, onRefresh }) {
           </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body className="d-flex flex-column gap-2 px-4 py-3 fs-7">
-          <Row className="border rounded px-2 py-3">
-            <Col>
-              <Form.Group>
-                <Form.Label className="fs-7 text-primary fw-semibold">
-                  University Name
-                </Form.Label>
-                <Form.Control
-                  type="text"
-                  size="sm"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                />
-              </Form.Group>{" "}
-            </Col>
-          </Row>
-
-          <Row className="border rounded px-2 py-3">
-            <span className="fs-7 text-primary fw-semibold">Links</span>
-            <Col sm={12}>
-              <Form.Group>
-                <Form.Label className="fs-9 mb-0">Website</Form.Label>
-                <Form.Control
-                  type="text"
-                  size="sm"
-                  name="website"
-                  value={form.website}
-                  onChange={handleChange}
-                />
-              </Form.Group>
-            </Col>
-            <Col>
-              <Form.Group>
-                <Form.Label className="fs-9 mb-0">Facebook</Form.Label>
-                <Form.Control
-                  type="text"
-                  size="sm"
-                  name="facebook"
-                  value={form.facebook}
-                  onChange={handleChange}
-                />
-              </Form.Group>
-            </Col>
-          </Row>
-          <Row className="border rounded px-2 py-3">
-            <span className="fs-7 text-primary fw-semibold">Location</span>
-            <Row>
-              <Col>
+        <Modal.Body className="d-flex flex-column gap-3 px-3 px-md-4 py-3 fs-7">
+          <div className="border rounded p-3">
+            <Row className="g-2">
+              <Col xs={12}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">Address</Form.Label>
+                  <Form.Label className="fs-7 text-primary fw-semibold">
+                    University Name
+                  </Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">Links</div>
+            <Row className="g-2">
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Website</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="website"
+                    value={form.website}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Facebook</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="facebook"
+                    value={form.facebook}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">Location</div>
+            <Row className="g-2">
+              <Col xs={12}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Address</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -326,11 +381,9 @@ function EditUni({ university, onRefresh }) {
                   />
                 </Form.Group>
               </Col>
-            </Row>
-            <Row>
-              <Col sm={12}>
+              <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">Baranggay</Form.Label>
+                  <Form.Label className="fs-9 mb-1">Baranggay</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -340,9 +393,9 @@ function EditUni({ university, onRefresh }) {
                   />
                 </Form.Group>
               </Col>
-              <Col sm={12}>
+              <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">City</Form.Label>
+                  <Form.Label className="fs-9 mb-1">City</Form.Label>
                   <Form.Control
                     type="text"
                     name="city"
@@ -352,9 +405,9 @@ function EditUni({ university, onRefresh }) {
                   />
                 </Form.Group>
               </Col>
-              <Col sm={12}>
+              <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">Province</Form.Label>
+                  <Form.Label className="fs-9 mb-1">Province</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -365,74 +418,92 @@ function EditUni({ university, onRefresh }) {
                 </Form.Group>
               </Col>
             </Row>
-          </Row>
-          <Row className="border rounded px-2 py-3">
-            <span className="fs-7 text-primary fw-semibold">Contact</span>
-            <Col sm={12}>
-              <Form.Label className="fs-9 mb-0">Phone</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-              />
-            </Col>
-            <Col sm={12}>
-              <Form.Label className="fs-9 mb-0">Email</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-              />
-            </Col>
-          </Row>
-          <Row className="d-flex gap-2">
-            <Col className="border rounded px-2 py-3">
-              <Form.Label className="fs-9 mb-0">Type</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                name="type"
-                value={form.type}
-                onChange={handleChange}
-              />
-            </Col>
-          </Row>
-          <Row className="border rounded px-2 py-3">
-            <Col>
-              <Form.Label className="text-primary fw-semibold">
-                Admission Requirements
-              </Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={4}
-                size="sm"
-                name="admission_requirements"
-                value={form.admission_requirements}
-                onChange={handleChange}
-              />
-            </Col>
-          </Row>
+          </div>
 
-          <Row className="border rounded px-2 py-3">
-            <Col>
-              <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start">
-                <Form.Label className="text-primary fw-semibold">
-                  Programs Offered by the University
-                </Form.Label>
-                <SearchBar
-                  search={search}
-                  setSearch={setSearch}
-                  placeholder="Search University..."
-                />
-              </div>
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">Contact</div>
+            <Row className="g-2">
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Phone</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Email</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <Row className="g-2">
+              <Col xs={12}>
+                <Form.Group>
+                  <Form.Label className="fs-7 text-primary fw-semibold mb-1">
+                    Type
+                  </Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="type"
+                    value={form.type}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <Row className="g-2">
+              <Col xs={12}>
+                <Form.Group>
+                  <Form.Label className="fs-7 text-primary fw-semibold mb-1">
+                    Admission Details
+                  </Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="admission_requirements"
+                    value={form.admission_requirements}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start gap-2 mb-2">
+              <Form.Label className="fs-7 text-primary fw-semibold mb-0">
+                Programs Offered by the University
+              </Form.Label>
+              <SearchBar
+                search={search}
+                setSearch={setSearch}
+                placeholder="Search University..."
+              />
+            </div>
+            <div className="d-flex flex-column gap-2">
               {filteredPrograms.map((program) => (
                 <div
                   key={program.id}
-                  className="border rounded p-1 mt-2 d-flex align-items-center"
+                  className="border rounded px-2 py-1 d-flex align-items-center"
                 >
                   <Form.Check
                     type="checkbox"
@@ -443,8 +514,8 @@ function EditUni({ university, onRefresh }) {
                   />
                 </div>
               ))}
-            </Col>
-          </Row>
+            </div>
+          </div>
         </Modal.Body>
 
         <Modal.Footer>
@@ -501,7 +572,7 @@ function DeleteUni({ university, onRefresh }) {
           </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body className="d-flex flex-column gap-2 px-5 py-3 fs-6">
+        <Modal.Body className="d-flex flex-column gap-2 px-4 px-md-5 py-3 fs-6">
           Are you sure you want to delete this university?
         </Modal.Body>
 

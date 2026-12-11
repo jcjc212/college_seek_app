@@ -8,9 +8,9 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.naive_bayes import CategoricalNB, GaussianNB
 from sklearn.preprocessing import OneHotEncoder
 
-# --- 1. CONFIGURE TO MATCH YOUR CSV HEADERS ---
+
 CSV_PATH = "data/clean_data.csv"
-# Keep separate from college_seek_model.joblib while comparing; switch when ready
+
 MODEL_OUT_PATH = "college_seek_model_smotenc.joblib"
 TARGET_COL = "program"
 STRAND_COL = "strand"
@@ -218,7 +218,7 @@ def main():
     print(f"Top-5: {oof_ranking['top5'] * 100:.2f}%")
     print(f"MRR:   {oof_ranking['mrr']:.4f}")
 
-    # --- 3. FIT FINAL MODEL ON FULL 10-PROGRAM REAL SET BALANCED TO TARGET_PER_CLASS ---
+
     full_counts = pd.Series(y).value_counts()
     full_strategy = {
         cls: TARGET_PER_CLASS

@@ -59,12 +59,23 @@ class AdminModelViewSet(viewsets.ModelViewSet):
 
 
 class UniversityViewSet(AdminModelViewSet):
-    queryset = University.objects.all().order_by(Lower("name"))
+    queryset = (
+        University.objects.filter(programs__is_active=True)
+        .distinct()
+        .prefetch_related(
+            Prefetch("programs", queryset=Program.objects.filter(is_active=True))
+        )
+        .order_by(Lower("name"))
+    )
     serializer_class = UniversitySerializer
 
 
 class ProgramViewSet(AdminModelViewSet):
-    queryset = Program.objects.prefetch_related("universities__programs").order_by(Lower("name"))
+    queryset = (
+        Program.objects.filter(is_active=True)
+        .prefetch_related("universities__programs")
+        .order_by(Lower("name"))
+    )
     serializer_class = ProgramSerializer
 
 
@@ -108,16 +119,17 @@ def admin_logout(request):
 
 @admin_api(["GET"])
 def dashboard(request):
+    active_programs = Program.objects.filter(is_active=True)
     programs = (
-        Program.objects
+        active_programs
         .annotate(recommendation_count=Count("recommendation"))
         .order_by("-recommendation_count", Lower("name"))
     )
     return Response({
         "totals": {
             "results": Submission.objects.count(),
-            "programs": Program.objects.count(),
-            "universities": University.objects.count(),
+            "programs": active_programs.count(),
+            "universities": University.objects.filter(programs__is_active=True).distinct().count(),
         },
         "programs": [
             {"id": p.id, "name": p.name, "recommendationCount": p.recommendation_count}

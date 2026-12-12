@@ -30,7 +30,7 @@ class UniversitySerializer(serializers.ModelSerializer):
             obj.programs.filter(is_active=True).values_list("name", flat=True)
         )
 class ProgramSerializer(serializers.ModelSerializer):
-    universities = UniversitySerializer(many=True, read_only=True)
+    universities = serializers.SerializerMethodField()
     university_ids = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=University.objects.all(),
@@ -41,6 +41,12 @@ class ProgramSerializer(serializers.ModelSerializer):
     class Meta:
         model = Program
         fields = "__all__"
+
+    def get_universities(self, obj):
+        active_universities = obj.universities.filter(programs__is_active=True).distinct()
+        return UniversitySerializer(
+            active_universities, many=True, context=self.context
+        ).data
 
     def create(self, validated_data):
         university_list = validated_data.pop("university_ids", None)
@@ -55,8 +61,7 @@ class ProgramSerializer(serializers.ModelSerializer):
         if university_list is not None:
             instance.universities.set(university_list)
         return instance
-
-
+    
 class RiasecAnswerInput(serializers.Serializer):
     question = serializers.PrimaryKeyRelatedField(queryset=RiasecQuestion.objects.all())
     value = serializers.IntegerField(min_value=0, max_value=4)

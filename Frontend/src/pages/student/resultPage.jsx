@@ -231,7 +231,9 @@ function ResultPage() {
       </Row>
 
       <Row className={`px-md-5 px-2 ${hideOnMobileUniView}`}>
-        <RiasecGraph results={result.riasec} />
+        <Col xs={12}>
+          <RiasecGraph results={result.riasec} />
+        </Col>
       </Row>
 
       <Row className="d-flex justify-content-center align-items-stretch p-md-5 p-2 text-start h-90 results-split-row">
@@ -243,7 +245,7 @@ function ResultPage() {
           <div className="mb-3 px-2">
             <h3>Programs</h3>
             <p className="text-muted small mb-0 d-lg-none">
-              Tap a program to view universities offering it.
+              Select program to view universities offering it.
             </p>
           </div>
           <div className="h-100 overflow-scroll px-1">
@@ -288,14 +290,24 @@ function ResultPage() {
               setSelectedType={setSelectedType}
             />
           </div>
-          <div className="border m-2 h-100 overflow-auto scroll">
-            {selectedProgram && (
+          <div className="border rounded m-2 h-100 overflow-auto scroll">
+            {selectedProgram ? (
               <UniversityResult
                 program={selectedProgram}
                 selectedLocation={selectedLocation}
                 selectedType={selectedType}
                 setSelectedType={setSelectedType}
               />
+            ) : (
+              <div className="h-100 d-flex flex-column align-items-center justify-content-center text-center p-4 text-muted">
+                <p className="fw-semibold text-dark mb-1">
+                  Select a program to see universities
+                </p>
+                <p className="small mb-0">
+                  Choose any recommended program on the left to view schools
+                  that offer it.
+                </p>
+              </div>
             )}
           </div>
         </Col>

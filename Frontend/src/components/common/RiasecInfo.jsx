@@ -29,7 +29,6 @@ export function RiasecGraph({ results }) {
             <p className="fs-6 fw-bold text-center mb-1"> Interest Profile </p>
             {sorted.map((item) => {
               const LetterModal = MODAL_BY_LETTER[item.letter];
-
               return (
                 <div className="riasec-row" key={item.letter}>
                   <div className="d-flex gap-2 align-items-center riasec-label">
@@ -48,6 +47,9 @@ export function RiasecGraph({ results }) {
                 </div>
               );
             })}
+            <p className="text-muted fs-8 text-center mt-2 mb-0">
+              Click the R, I, A, S, E, C buttons to view its meaning.
+            </p>
           </div>
         </Card.Body>
       </Card>

@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.db import transaction
+from django.db.models import Prefetch
 from rest_framework.decorators import api_view, parser_classes, throttle_classes
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.parsers import MultiPartParser, FormParser
@@ -54,8 +55,8 @@ import re
 
 @api_view(["GET"])
 def program_list(request):
-    programs = Program.objects.prefetch_related(
-         "universities"
+    programs = Program.objects.filter(is_active=True).prefetch_related(
+        "universities"
     )
     data = [
         {
@@ -78,8 +79,13 @@ def program_list(request):
 
 @api_view(["GET"])
 def university_list(request):
-    universities = University.objects.prefetch_related(
-        "programs", 
+    active_programs = Program.objects.filter(is_active=True)
+    universities = (
+        University.objects.filter(programs__is_active=True)
+        .distinct()
+        .prefetch_related(
+            Prefetch("programs", queryset=active_programs),
+        )
     )
 
     data = [
@@ -330,7 +336,9 @@ def result_detail(request, result_id):
         for s in score_rows
     ]
 
-    recs = submission.recommendations.select_related(
+    recs = submission.recommendations.filter(
+        program__is_active=True
+    ).select_related(
         "program"
     ).prefetch_related(
         "program__universities"
@@ -372,8 +380,6 @@ def result_detail(request, result_id):
         "riasec": riasec,
         "programs": programs
     })
-
-
 class ScanThrottle(AnonRateThrottle):
     rate = "10/hour"
 

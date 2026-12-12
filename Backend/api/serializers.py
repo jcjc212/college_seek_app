@@ -13,12 +13,10 @@ from .models import (
 
 
 class UniversitySerializer(serializers.ModelSerializer):
-    programs = serializers.SlugRelatedField(
-        many=True, read_only=True, slug_field="name"
-    )
+    programs = serializers.SerializerMethodField()
     program_ids = serializers.PrimaryKeyRelatedField(
         many=True,
-        queryset=Program.objects.all(),
+        queryset=Program.objects.filter(is_active=True),
         source="programs",
         required=False,
     )
@@ -27,7 +25,10 @@ class UniversitySerializer(serializers.ModelSerializer):
         model = University
         fields = "__all__"
 
-
+    def get_programs(self, obj):
+        return list(
+            obj.programs.filter(is_active=True).values_list("name", flat=True)
+        )
 class ProgramSerializer(serializers.ModelSerializer):
     universities = UniversitySerializer(many=True, read_only=True)
     university_ids = serializers.PrimaryKeyRelatedField(

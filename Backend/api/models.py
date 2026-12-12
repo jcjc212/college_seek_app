@@ -25,6 +25,7 @@ class Program(models.Model):
     s_fit = models.PositiveSmallIntegerField(default=0)
     e_fit = models.PositiveSmallIntegerField(default=0)
     c_fit = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
     
     def __str__(self):
         return self.name

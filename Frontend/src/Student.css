@@ -62,8 +62,9 @@
   position: relative;
   z-index: 2;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
-
 .landing-page {
   position: relative;
   width: 100%;

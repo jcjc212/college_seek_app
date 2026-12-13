@@ -82,9 +82,21 @@ body,
 
 .footer-main {
   margin-top: auto;
-  min-height: 100px;
   width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0;
   background-color: var(--color-brand-darker);
   color: var(--color-white);
   text-align: center;
+}
+
+.footer-main p {
+  margin: 0;
+}
+
+body.is-loading .footer-main {
+  display: none;
 }

@@ -4,6 +4,7 @@ import { Container } from "react-bootstrap";
 import { NextButton, BackButton } from "../../common/seekappButton";
 import OnetCredit from "../../common/onetCredit";
 
+
 function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
   return (
     <Container className="px-4 px-md-0">

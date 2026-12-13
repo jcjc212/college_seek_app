@@ -7,9 +7,7 @@ import AcademicInformation from "../../components/student/forms/academicInformat
 import AcademicInstruction from "../../components/student/forms/academicInstruction";
 import RiasecForm from "../../components/student/forms/riasecForm";
 import AssessmentProgress from "../../components/student/assessmentProgress";
-
-const LEGACY_STORAGE_KEY = "collegeSeekAssessmentDraft";
-const STORAGE_KEY = "collegeSeekAssessmentDraft_v2";
+import { Storage_Key, Legacy_Storage_Key } from "../../components/student/assessmentDraft";
 
 function sanitizeAnswers(rawAnswers) {
   if (
@@ -22,7 +20,6 @@ function sanitizeAnswers(rawAnswers) {
 
   const cleaned = {};
   for (const [key, val] of Object.entries(rawAnswers)) {
-    // Numeric question IDs are RIASEC answers (0-4 scale)
     if (/^\d+$/.test(key) && typeof val === "number" && Number.isFinite(val)) {
       cleaned[key] = Math.min(4, Math.max(0, Math.round(val)));
     } else {
@@ -34,7 +31,6 @@ function sanitizeAnswers(rawAnswers) {
 
 function getSavedDraft() {
   try {
-    // Discard any pre-0-to-4 draft left in student browsers
     if (localStorage.getItem(LEGACY_STORAGE_KEY) !== null) {
       localStorage.removeItem(LEGACY_STORAGE_KEY);
     }
@@ -110,22 +106,12 @@ function AssessmentPage() {
 
   const isLastStep = currentStep === AssessmentFlow.length - 1;
 
-  const handleNext = async () => {
+  const handleNext = () => {
     if (!isLastStep) {
       setCurrentStep(currentStep + 1);
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (error) {
-      console.error("Assessment submission failed:", error);
-    } finally {
-      setIsSubmitting(false);
     }
   };
-
+  
   const handleBack = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);

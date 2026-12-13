@@ -11,6 +11,8 @@ import UniversityResult from "../../components/student/universityResult";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { RiasecGraph } from "../../components/common/RiasecInfo";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+import { clearAssessmentDraft } from "../../components/student/assessmentDraft";
+import PreviousResults from "../../components/student/previousResult";
 
 const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -62,6 +64,11 @@ function ResultPage() {
   const hideOnMobileUniView = showUniversities ? "d-none d-lg-flex" : "";
 
   useEffect(() => {
+    setResult(null);
+    setError(null);
+    setSelectedProgram(null);
+    setShowUniversities(false);
+
     const fetchResult = async () => {
       try {
         const response = await fetch(`${BASEURL}/results/${resultId}/`);
@@ -157,11 +164,12 @@ function ResultPage() {
   };
 
   const handleRetakeAssessment = () => {
-    localStorage.removeItem("collegeSeekAssessmentDraft");
+    clearAssessmentDraft();
     navigate("/seek-my-college");
   };
 
   if (error) return <p className="text-center text-danger">{error.message}</p>;
+
   if (!result)
     return <LoadingSpinner message="Loading results..." fullScreen={false} />;
 
@@ -200,6 +208,7 @@ function ResultPage() {
               You may also share this ID with your guidance advocate if you
               would like additional guidance.
             </p>
+            <PreviousResults currentId={result.result_id} />
           </div>
         </Col>
 

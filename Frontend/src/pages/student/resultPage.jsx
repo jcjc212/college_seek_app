@@ -12,7 +12,6 @@ import UniversityFilter from "../../components/common/UniversityFilter";
 import { RiasecGraph } from "../../components/common/RiasecInfo";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import { clearAssessmentDraft } from "../../components/student/assessmentDraft";
-import PreviousResults from "../../components/student/previousResult";
 
 const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -208,7 +207,6 @@ function ResultPage() {
               You may also share this ID with your guidance advocate if you
               would like additional guidance.
             </p>
-            <PreviousResults currentId={result.result_id} />
           </div>
         </Col>
 

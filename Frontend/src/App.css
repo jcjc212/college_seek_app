@@ -79,3 +79,12 @@ body,
   background: transparent;
   overflow-x: clip;
 }
+
+.footer-main {
+  margin-top: auto;
+  min-height: 100px;
+  width: 100%;
+  background-color: var(--color-brand-darker);
+  color: var(--color-white);
+  text-align: center;
+}

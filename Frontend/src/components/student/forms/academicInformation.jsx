@@ -7,6 +7,8 @@ import { ViewResult, BackButton } from "../../common/seekappButton";
 import StrandForm from "../strandForm";
 import ShsSubject from "../shsSubject";
 import LoadingSpinner from "../../common/LoadingSpinner";
+import { clearAssessmentDraft } from "../assessmentDraft";
+import { addResultToHistory } from "../assessmentHistory";
 
 const gradeOpt = [
   { name: "Grade 11", value: 11 },
@@ -155,6 +157,8 @@ function AcademicInformation({
         throw new Error(JSON.stringify(data, null, 2));
       }
 
+      addResultToHistory(data.result_id);
+      clearAssessmentDraft();
       navigate(`/results/${data.result_id}`);
     } catch (err) {
       alert(err.message);

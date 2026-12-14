@@ -35,14 +35,21 @@ from rest_framework.parsers import MultiPartParser, FormParser
 
 from .recommend import reload_ml_model
 
-ML_DIR = Path(__file__).resolve().parent.parent.parent / "ML"
-if str(ML_DIR) not in sys.path:
-    sys.path.insert(0, str(ML_DIR))
-
-from run_mixed_smotenc import train_from_dataframe  # noqa: E402
-
 logger = logging.getLogger(__name__)
 MAX_CSV_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _load_trainer():
+    candidates = [
+        Path(__file__).resolve().parent.parent / "ML",
+        Path(__file__).resolve().parent.parent.parent / "ML",
+        Path(__file__).resolve().parent.parent,
+    ]
+    for path in candidates:
+        if path.exists() and str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+    from run_mixed_smotenc import train_from_dataframe
+    return train_from_dataframe
 
 
 def admin_api(methods):
@@ -433,9 +440,16 @@ def retrain_model(request):
         )
 
     try:
+        train_from_dataframe = _load_trainer()
         df = pd.read_csv(uploaded_file)
         summary = train_from_dataframe(df)
         reload_ml_model()
+    except ModuleNotFoundError:
+        logger.exception("run_mixed_smotenc module not found in deployment")
+        return Response(
+            {"error": "Model training module is unavailable in this deployment."},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
     except ValueError as exc:
         return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
     except Exception:

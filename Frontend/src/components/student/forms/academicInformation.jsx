@@ -65,6 +65,7 @@ function AcademicInformation({
   const [scanning, setScanning] = useState(false);
   const [ocrResults, setOcrResults] = useState(null);
   const [ocrError, setOcrError] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
   const selectedStrand = answers?.strand ?? null;
@@ -72,23 +73,33 @@ function AcademicInformation({
   const grade11Subjects = allStrandSubjects.filter(
     (s) => Number(s.grade_level) === 11,
   );
+
+  const grade12Subjects = allStrandSubjects.filter(
+    (s) => Number(s.grade_level) === 12,
+  );
+
   const missingGrade11 = grade11Subjects.filter(
     (s) => !hasEnteredGrade(answers?.[`subject-${s.id}`]),
   );
   const allGrade11Answered =
     grade11Subjects.length === 0 || missingGrade11.length === 0;
 
+  const grade11Completed = grade11Subjects.length - missingGrade11.length;
+
+  const grade12Completed = grade12Subjects.filter((s) =>
+    hasEnteredGrade(answers?.[`subject-${s.id}`]),
+  ).length;
+
   const handleSubmit = async () => {
+    setSubmitError("");
     if (!selectedStrand) {
-      alert("Please select your Senior High School strand.");
+      setSubmitError("Please select your Senior High School strand.");
       return;
     }
 
     if (missingGrade11.length > 0) {
       setSelectedGrade(11);
-      alert(
-        `Please enter grades for all Grade 11 subjects (${missingGrade11.length} remaining). Grade 12 grades are optional.`,
-      );
+      setSubmitError(`Please enter grades for all Grade 11 subjects`);
       return;
     }
 
@@ -161,7 +172,10 @@ function AcademicInformation({
       clearAssessmentDraft();
       navigate(`/results/${data.result_id}`);
     } catch (err) {
-      alert(err.message);
+      console.error("Submission error:", err);
+      setSubmitError(
+        "Unable to submit your assessment right now. Please check your entries and try again.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -179,9 +193,12 @@ function AcademicInformation({
       .then(setStrands)
       .catch(setError)
       .finally(() => setLoading(false));
-  }, []);
+  }, [BASEURL]);
 
   useEffect(() => {
+    setOcrResults(null);
+    setOcrError("");
+    setSubmitError("");
     if (!selectedStrand) {
       setAllStrandSubjects([]);
       setSubjects([]);
@@ -205,7 +222,7 @@ function AcademicInformation({
         setAllStrandSubjects([]);
         setSubjects([]);
       });
-  }, [selectedStrand]);
+  }, [selectedStrand, BASEURL]);
 
   useEffect(() => {
     setSubjects(
@@ -326,147 +343,177 @@ function AcademicInformation({
         <h3 className="text-primary-emphasis">Academic Information</h3>
 
         <div className="border border-primary-subtle p-3 rounded">
-          <p>What strand did you take in Senior High School?</p>
-          <StrandForm
-            strands={strands}
-            selectedStrand={selectedStrand}
-            setSelectedStrand={(id) => onAnswer("strand", id)}
-          />
-        </div>
+          <p>
+            What strand did you take in Senior High School?{" "}
+            <span className="text-danger">*</span>
+          </p>
 
-        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <small className="text-muted">
-            Optional — upload photo/s of your report card to automatically scan
-            your subjects and grades
-          </small>
-
-          <div className="d-flex align-items-center gap-2 ms-auto">
-            {scanning && (
-              <>
-                <small className="text-muted">
-                  Scanning... {elapsed}s (this can take up to a minute)
-                </small>
-                <Button
-                  variant="outline-secondary"
-                  size="sm"
-                  onClick={() => abortRef.current?.abort()}
-                >
-                  Cancel
-                </Button>
-              </>
-            )}
-            <input
-              type="file"
-              id="reportCard"
-              accept="image/jpeg,image/png,application/pdf"
-              hidden
-              onChange={handleScan}
-            />
-
-            <Button
-              onClick={() => document.getElementById("reportCard").click()}
-              disabled={scanning || !selectedStrand}
-            >
-              {scanning ? "Scanning..." : uploadButtonLabel}
-            </Button>
-          </div>
-        </div>
-
-        {ocrError && <p className="text-danger">{ocrError}</p>}
-
-        {ocrResults && (
-          <div className="border border-success rounded p-3 my-3">
-            <h5>Recognized Subjects and Grades</h5>
-
-            {ocrResults.length === 0 ? (
-              <p className="text-muted">
-                No subjects or grades were recognized.
-              </p>
-            ) : (
-              ocrResults.map((item, index) => (
-                <div
-                  key={index}
-                  className="d-flex justify-content-between align-items-center border-bottom py-2"
-                >
-                  <div>
-                    <p className="mb-0">{item.extracted_name}</p>
-
-                    {item.matched && (
-                      <small className="text-success">
-                        Matched: {item.subject_name}
-                      </small>
-                    )}
-
-                    {!item.matched && (
-                      <small className="text-danger">
-                        No matching subject found
-                      </small>
-                    )}
-                  </div>
-
-                  <div className="text-end">
-                    <strong>{item.grade}</strong>
-                    {item.matched && (
-                      <small className="d-block text-success">Populated</small>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-
-            <p className="text-muted mt-3 mb-0">
-              Review or edit your grades before submitting.
-            </p>
-          </div>
-        )}
-
-        <div className="border border-primary-subtle p-3 rounded">
-          <p>What grades did you get in each subject?</p>
-
-          <div className="d-flex justify-content-center my-4">
-            <ButtonGroup className="w-100">
-              {gradeOpt.map((grades) => (
-                <ToggleButton
-                  key={grades.value}
-                  id={`grades-${grades.value}`}
-                  type="radio"
-                  variant="grade"
-                  className="flex-fill"
-                  name="grade"
-                  value={grades.value}
-                  checked={selectedGrade === grades.value}
-                  onChange={() => setSelectedGrade(grades.value)}
-                >
-                  {grades.name}
-                </ToggleButton>
-              ))}
-            </ButtonGroup>
-          </div>
-
-          {!selectedStrand ? (
-            <p className="text-muted">
-              Select your strand to see your subjects.
-            </p>
+          {loading ? (
+            <LoadingSpinner message="Loading strands..." fullScreen={false} />
+          ) : error ? (
+            <p className="text-danger mb-0">Error: {error.message}</p>
           ) : (
-            <ShsSubject
-              subjects={subjects}
-              grades={answers}
-              onGrade={onAnswer}
+            <StrandForm
+              strands={strands}
+              selectedStrand={selectedStrand}
+              setSelectedStrand={(id) => onAnswer("strand", id)}
             />
           )}
         </div>
+
+        {/* Everything below stays completely hidden until a strand is selected */}
+        {selectedStrand && (
+          <>
+            <div className="d-flex justify-content-end align-items-center flex-wrap gap-2">
+              {!scanning && (
+                <small className="text-muted">
+                  Optional — scan report card to auto-fill grades
+                </small>
+              )}
+              {scanning && (
+                <>
+                  <small className="text-muted">
+                    Scanning... {elapsed}s (up to 1 min)
+                  </small>
+                  <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    onClick={() => abortRef.current?.abort()}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              )}
+              <input
+                type="file"
+                id="reportCard"
+                accept="image/jpeg,image/png,application/pdf"
+                hidden
+                onChange={handleScan}
+              />
+
+              <Button
+                onClick={() => document.getElementById("reportCard").click()}
+                disabled={scanning}
+              >
+                {scanning ? "Scanning..." : uploadButtonLabel}
+              </Button>
+            </div>
+
+            {ocrError && <p className="text-danger">{ocrError}</p>}
+
+            {ocrResults && (
+              <div className="border border-success rounded p-3 my-3">
+                <h5>Recognized Subjects and Grades</h5>
+
+                {ocrResults.length === 0 ? (
+                  <p className="text-muted">
+                    No subjects or grades were recognized.
+                  </p>
+                ) : (
+                  ocrResults.map((item, index) => (
+                    <div
+                      key={index}
+                      className="d-flex justify-content-between align-items-center border-bottom py-2"
+                    >
+                      <div>
+                        <p className="mb-0">{item.extracted_name}</p>
+
+                        {item.matched && (
+                          <small className="text-success">
+                            Matched: {item.subject_name}
+                          </small>
+                        )}
+
+                        {!item.matched && (
+                          <small className="text-danger">
+                            No matching subject found
+                          </small>
+                        )}
+                      </div>
+
+                      <div className="text-end">
+                        <strong>{item.grade}</strong>
+                        {item.matched && (
+                          <small className="d-block text-success">
+                            Populated
+                          </small>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+
+                <p className="text-muted mt-3 mb-0">
+                  Review or edit your grades before submitting.
+                </p>
+              </div>
+            )}
+
+            <div className="border border-primary-subtle p-3 rounded">
+              <p>What grades did you get in each subject?</p>
+              <div className="d-flex justify-content-center my-4">
+                <ButtonGroup className="w-100">
+                  {gradeOpt.map((grades) => (
+                    <ToggleButton
+                      key={grades.value}
+                      id={`grades-${grades.value}`}
+                      type="radio"
+                      variant="grade"
+                      className="flex-fill"
+                      name="grade"
+                      value={grades.value}
+                      checked={selectedGrade === grades.value}
+                      onChange={() => setSelectedGrade(grades.value)}
+                    >
+                      {grades.name}
+                      {grades.value === 11 && (
+                        <span className="text-danger ms-1">*</span>
+                      )}
+                    </ToggleButton>
+                  ))}
+                </ButtonGroup>
+              </div>
+
+              {selectedGrade === 11 ? (
+                <p
+                  className={`small mb-3 ${
+                    missingGrade11.length === 0 ? "text-success" : "text-muted"
+                  }`}
+                >
+                  <strong>Required:</strong> Grade 11 subjects (
+                  {grade11Completed} of {grade11Subjects.length} completed).
+                </p>
+              ) : (
+                <p className="small text-muted mb-3">
+                  <strong>Optional:</strong> Grade 12 grades ({grade12Completed}{" "}
+                  of {grade12Subjects.length} entered).
+                </p>
+              )}
+
+              <ShsSubject
+                subjects={subjects}
+                grades={answers}
+                onGrade={onAnswer}
+              />
+            </div>
+          </>
+        )}
+
         <p className="text-muted small mt-3">
           Note: Recommendations are limited to 10 available college programs.
           University currently covers institutions in Biñan, Santa Rosa,
           Cabuyao, and Calamba only.
         </p>
 
+        {submitError && (
+          <div className="alert alert-danger py-2 mb-0" role="alert">
+            {submitError}
+          </div>
+        )}
         <div className="d-flex justify-content-end m-2">
           {!isFirstStep && <BackButton onBack={onBack} />}
-          <ViewResult
-            onNext={handleSubmit}
-            disabled={submitting || !selectedStrand || !allGrade11Answered}
-          />
+          <ViewResult onNext={handleSubmit} disabled={submitting} />
         </div>
       </div>
     </Container>

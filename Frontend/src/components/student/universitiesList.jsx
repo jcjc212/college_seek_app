@@ -2,6 +2,16 @@ import React from "react";
 import "../../Student.css";
 import { Row, Col, Button } from "react-bootstrap";
 
+function toUrl(value) {
+  const text = (value || "").trim();
+  if (!text) return "";
+  return /^https?:\/\//i.test(text) ? text : `https://${text}`;
+}
+
+function removeHttps(value) {
+  return (value || "").trim().replace(/^(https?:\/\/)?(www\.)?/i, "");
+}
+
 function UniversitiesList({ universities, programs }) {
   const sortedUniversities = [...universities].sort((a, b) =>
     (a.name || "").localeCompare(b.name || "", undefined, {
@@ -56,14 +66,28 @@ function UniversitiesList({ universities, programs }) {
                 {university.facebook?.trim() && (
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-globe text-primary flex-shrink-0" />
-                    <span>{university.facebook}</span>
+                    <a
+                      href={toUrl(university.facebook)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary text-decoration-none"
+                    >
+                      {removeHttps(university.facebook)}
+                    </a>
                   </p>
                 )}
 
                 {university.website?.trim() && (
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-facebook text-primary flex-shrink-0" />
-                    <span>{university.website}</span>
+                    <a
+                      href={toUrl(university.facebook)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary text-decoration-none"
+                    >
+                      {removeHttps(university.website)}
+                    </a>
                   </p>
                 )}
 

@@ -62,3 +62,25 @@ export function RetakeButton({handleRetakeAssessment}){
         </Button>
     );
 }
+
+export function MapButton () {
+    return (
+        <Button 
+        variant = "brand" 
+        className = "mb-5 text-white" 
+        >
+            View Map
+        </Button>
+    );
+}
+
+export function ListButton () {
+    return (
+        <Button 
+        variant = "brand" 
+        className = "mb-5 text-white" 
+        >
+            View List
+        </Button>
+    );
+}

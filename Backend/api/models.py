@@ -45,6 +45,8 @@ class University(models.Model):
     max_tuition = models.PositiveIntegerField(default=0, null=True, blank=True)
     admission_requirements = models.TextField(blank=True, null=True)  
     scholarship_available = models.BooleanField(default=False, null=True, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
     programs = models.ManyToManyField(
         Program, through="UniversityProgram", related_name="universities"
     )

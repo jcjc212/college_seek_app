@@ -357,7 +357,7 @@ def result_detail(request, result_id):
                     "type": u.type,
                     "address": u.address,
                     "barangay": u.barangay,
-                    "city": u.city,
+                    "city": u.city, "latitude": u.latitude, "longitude": u.longitude,
                     "email": u.email,
                     "phone": u.phone,
                     "website": u.website,
@@ -626,6 +626,12 @@ def generate_result_pdf(submission):
 
         story.append(Spacer(1, 12))
 
+        story.append(
+            Paragraph(
+                f"Disclaimer: University information is gathered from publicly available university websites and official pages and may change without prior notice. SEEK-APP's recommendations are intended only to guide students in making informed college decisions and do not guarantee admission to any university or program."
+            )
+        )
+
     document.build(story)
 
     pdf = buffer.getvalue()
@@ -646,6 +652,7 @@ def send_result_email(to_email, result_id, pdf_bytes):
             "Thank you for using College Seek-App.\n"
             "Attached is a PDF copy of your assessment results.\n\n"
             f"Result ID: {result_id}\n\n"
+            f"Link: https://college-seek-app.onrender.com/results/{result_id}\n\n"
             "Best regards,\n"
             "College Seek-App"
         ),
@@ -682,7 +689,6 @@ class EmailThrottle(AnonRateThrottle):
 @throttle_classes([EmailThrottle])
 def email_result(request, result_id):
 
-    # Check Brevo configuration
     if not getattr(settings, "BREVO_API_KEY", None):
         return Response(
             {"error": "BREVO_API_KEY is not configured."},

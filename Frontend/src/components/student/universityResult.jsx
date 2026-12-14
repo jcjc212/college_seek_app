@@ -1,11 +1,17 @@
 import React from "react";
 import { Col, Row, Button } from "react-bootstrap";
+import UniversityMap from "./UniversityMap";
+import useHomeLocation from "../../utils/homeLocation";
+import { distanceKm, formatKm } from "../../utils/geo";
 
 function UniversityResult({
   program,
   selectedLocation = [],
   selectedType = [],
+  mapMode = false,
 }) {
+  const [home, setHome] = useHomeLocation();
+
   const universityList = (program?.universities ?? []).filter((university) => {
     const matchesLocation =
       selectedLocation.length > 0
@@ -23,6 +29,18 @@ function UniversityResult({
 
     return matchesLocation && matchesType;
   });
+
+  if (mapMode) {
+    return (
+      <div className="border border-secondary-subtle bg-white rounded overflow-auto scroll h-100">
+        <UniversityMap
+          universities={universityList}
+          home={home}
+          onSetHome={setHome}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="border border-secondary-subtle p-3 bg-white rounded overflow-auto scroll h-100">

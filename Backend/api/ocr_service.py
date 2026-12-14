@@ -71,7 +71,6 @@ def prepare_upload_bytes(file_path):
             if len(data) <= MAX_OCR_BYTES:
                 return "report_card.jpg", data, "image/jpeg"
 
-        # Final fallback if still over 950 KB: scale dimensions down further
         img.thumbnail((1100, 1100), Image.Resampling.LANCZOS)
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=55, optimize=True)

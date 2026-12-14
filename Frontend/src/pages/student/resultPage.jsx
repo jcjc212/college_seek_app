@@ -5,6 +5,8 @@ import EmailAddress from "../../components/common/EmailAddress";
 import {
   SendButton,
   RetakeButton,
+  MapButton,
+  ListButton
 } from "../../components/common/seekappButton";
 import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
@@ -12,7 +14,6 @@ import UniversityFilter from "../../components/common/UniversityFilter";
 import { RiasecGraph } from "../../components/common/RiasecInfo";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import { clearAssessmentDraft } from "../../components/student/assessmentDraft";
-import PreviousResults from "../../components/student/previousResult";
 
 const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -29,6 +30,7 @@ function ResultPage() {
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailMessage, setEmailMessage] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [mapMode, setMapMode] = useState(false);
 
   const handleCopyId = async () => {
     if (!result?.result_id) return;
@@ -68,6 +70,7 @@ function ResultPage() {
     setError(null);
     setSelectedProgram(null);
     setShowUniversities(false);
+    setMapMode(false);
 
     const fetchResult = async () => {
       try {
@@ -208,7 +211,6 @@ function ResultPage() {
               You may also share this ID with your guidance advocate if you
               would like additional guidance.
             </p>
-            <PreviousResults currentId={result.result_id} />
           </div>
         </Col>
 
@@ -281,7 +283,7 @@ function ResultPage() {
             </span>
             Back to Programs
           </Button>
-          <div className="d-flex justify-content-between align-items-end mb-3 px-2">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-2">
             <div>
               <h3 className="mb-0">Universities</h3>
               {selectedProgram && (
@@ -292,12 +294,18 @@ function ResultPage() {
                 </p>
               )}
             </div>
-            <UniversityFilter
-              selectedLocation={selectedLocation}
-              setSelectedLocation={setSelectedLocation}
-              selectedType={selectedType}
-              setSelectedType={setSelectedType}
-            />
+
+            <div className="d-flex align-items-center gap-2">
+              <Button variant="brand" onClick={() => setMapMode((m) => !m)}>
+                {mapMode ? "View List" : "View Map"}
+              </Button>
+              <UniversityFilter
+                selectedLocation={selectedLocation}
+                setSelectedLocation={setSelectedLocation}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
+              />
+            </div>
           </div>
           <div className="border rounded m-2 h-100 overflow-auto scroll">
             {selectedProgram ? (
@@ -306,6 +314,7 @@ function ResultPage() {
                 selectedLocation={selectedLocation}
                 selectedType={selectedType}
                 setSelectedType={setSelectedType}
+                mapMode={mapMode}
               />
             ) : (
               <div className="h-100 d-flex flex-column align-items-center justify-content-center text-center p-4 text-muted">

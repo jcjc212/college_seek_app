@@ -100,3 +100,10 @@ body,
 body.is-loading .footer-main {
   display: none;
 }
+
+.main-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  margin-right: 5px;
+}

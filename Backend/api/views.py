@@ -50,6 +50,7 @@ from reportlab.platypus import (
     Spacer,
     Table,
     TableStyle,
+    KeepTogether,
 )
 import re
 
@@ -492,16 +493,34 @@ def scan_report_card(request):
             os.remove(temp_path)
 
 
+
 def generate_result_pdf(submission):
     buffer = BytesIO()
+
+    GREEN = colors.HexColor("#3f5b0b")
+    DARK_GREEN = colors.HexColor("#6d8517")
+    LIGHT_GREEN = colors.HexColor("#a8e980")
+    PALE_GREEN = colors.HexColor("#f4f8ed")
+    YELLOW = colors.HexColor("#f8da45")
+    TEXT = colors.HexColor("#333333")
+    MUTED = colors.HexColor("#666666")
+    BORDER = colors.HexColor("#d6d6d6")
+
+    logo_path = os.path.join( settings.BASE_DIR,
+        "api",
+        "assets",
+        "logo.png"
+    )
 
     document = SimpleDocTemplate(
         buffer,
         pagesize=letter,
         rightMargin=40,
         leftMargin=40,
-        topMargin=40,
-        bottomMargin=40,
+        topMargin=75,
+        bottomMargin=60,
+        title="College Seek-App Results",
+        author="College Seek-App",
     )
 
     styles = getSampleStyleSheet()
@@ -509,39 +528,232 @@ def generate_result_pdf(submission):
     title_style = ParagraphStyle(
         "CustomTitle",
         parent=styles["Title"],
+        fontName="Helvetica-Bold",
+        fontSize=19,
+        leading=23,
         alignment=TA_CENTER,
-        textColor=colors.HexColor("#6d8517"),
-        spaceAfter=15,
+        textColor=GREEN,
+        spaceAfter=6,
+    )
+
+    subtitle_style = ParagraphStyle(
+        "Subtitle",
+        parent=styles["Normal"],
+        fontSize=9,
+        alignment=TA_CENTER,
+        textColor=MUTED,
+        spaceAfter=18,
+    )
+
+    section_style = ParagraphStyle(
+        "SectionHeading",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=13,
+        leading=17,
+        textColor=GREEN,
+        spaceBefore=10,
+        spaceAfter=10,
+    )
+
+    program_style = ParagraphStyle(
+        "ProgramHeading",
+        parent=styles["Heading3"],
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        leading=15,
+        textColor=DARK_GREEN,
+        spaceBefore=8,
+        spaceAfter=5,
+    )
+
+    normal_style = ParagraphStyle(
+        "CustomNormal",
+        parent=styles["Normal"],
+        fontSize=9,
+        leading=14,
+        textColor=TEXT,
+        spaceAfter=4,
+    )
+
+    card_title_style = ParagraphStyle(
+        "UniversityCardTitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        leading=14,
+        textColor=GREEN,
+        spaceAfter=5,
+    )
+
+    card_detail_style = ParagraphStyle(
+        "UniversityCardDetails",
+        parent=styles["Normal"],
+        fontSize=8.5,
+        leading=13,
+        textColor=TEXT,
+    )
+
+    link_style = ParagraphStyle(
+        "UniversityLinks",
+        parent=styles["Normal"],
+        fontSize=8.5,
+        leading=13,
+        textColor=DARK_GREEN,
+    )
+
+    small_style = ParagraphStyle(
+        "SmallText",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=11,
+        textColor=MUTED,
+    )
+
+    instruction_style = ParagraphStyle(
+        "InstructionStyle",
+        parent=styles["Normal"],
+        fontSize=8.5,
+        leading=13,
+        textColor=TEXT,
     )
 
     story = []
 
-    # Title
+    def make_link(label, url):
+        if not url:
+            return None
+
+        url = str(url).strip()
+
+        if not url:
+            return None
+
+        if not url.startswith(("http://", "https://")):
+            url = "https://" + url
+
+        safe_url = escape(url, {'"': "&quot;"})
+
+        return Paragraph(
+            f'<link href="{safe_url}" color="#6d8517">'
+            f'<u>{escape(label)}</u></link>',
+            link_style,
+        )
+
+    def university_card(university):
+        university_name = escape(
+            str(university.name or "University")
+        )
+
+        university_address = escape(
+            str(university.address or "Address not available")
+        )
+
+        classification = (
+            getattr(university, "ownership", None)
+            or getattr(university, "institution_type", None)
+            or getattr(university, "type", None)
+        )
+
+        card_content = []
+
+        # University name
+        card_content.append(
+            Paragraph(university_name, card_title_style)
+        )
+
+        # Address
+        card_content.append(
+            Paragraph(
+                f"<b>Address:</b> {university_address}",
+                card_detail_style,
+            )
+        )
+
+        # Classification, if available
+        if classification:
+            card_content.append(
+                Paragraph(
+                    f"<b>Classification:</b> "
+                    f"{escape(str(classification))}",
+                    card_detail_style,
+                )
+            )
+
+        # Website link
+        website = make_link(
+            "Visit University Website",
+            getattr(university, "website", None),
+        )
+
+        if website:
+            card_content.append(website)
+
+        # Facebook link
+        facebook = make_link(
+            "Visit Facebook Page",
+            getattr(university, "facebook", None),
+        )
+
+        if facebook:
+            card_content.append(facebook)
+
+        # Card layout
+        card = Table(
+            [[card_content]],
+            colWidths=[document.width],
+        )
+
+        card.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), PALE_GREEN),
+            ("BOX", (0, 0), (-1, -1), 0.8, BORDER),
+            ("LINEBEFORE", (0, 0), (0, -1), 3, DARK_GREEN),
+            ("LEFTPADDING", (0, 0), (-1, -1), 13),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 13),
+            ("TOPPADDING", (0, 0), (-1, -1), 11),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 11),
+        ]))
+
+        return card
+
     story.append(
-        Paragraph("College Seek-App Results", title_style)
+        Paragraph(
+            "COLLEGE SEEK-APP",
+            title_style,
+        )
     )
 
     story.append(
         Paragraph(
-            f"<b>Result ID:</b> {escape(submission.result_id)}",
-            styles["Normal"],
+            "Program and University Recommendation Results",
+            subtitle_style,
         )
     )
 
-    story.append(Spacer(1, 20))
-
-    # RIASEC scores
     story.append(
-        Paragraph("RIASEC Assessment Scores", styles["Heading2"])
+        Paragraph(
+            f"<b>Result ID:</b> "
+            f"{escape(str(submission.result_id))}",
+            normal_style,
+        )
+    )
+
+    story.append(Spacer(1, 15))
+
+    story.append(
+        Paragraph("RIASEC Assessment Scores", section_style)
     )
 
     score_rows = [
-        ["Category", "Score"]
+        ["CATEGORY", "SCORE"]
     ]
 
     score_rows.extend([
         [
-            CATEGORY_NAMES.get(score.category, score.category),
+            CATEGORY_NAMES.get(
+                score.category,
+                score.category
+            ),
             f"{score.percentage}%",
         ]
         for score in submission.riasec_scores.all().order_by(
@@ -551,93 +763,240 @@ def generate_result_pdf(submission):
 
     score_table = Table(
         score_rows,
-        colWidths=[3.5 * inch, 2 * inch],
+        colWidths=[
+            document.width * 0.65,
+            document.width * 0.35,
+        ],
     )
 
     score_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#a8e980")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("PADDING", (0, 0), (-1, -1), 8),
+        ("BACKGROUND", (0, 0), (-1, 0), GREEN),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+            colors.white,
+            PALE_GREEN,
+        ]),
+        ("ALIGN", (1, 0), (1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 9),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
     ]))
 
     story.append(score_table)
-    story.append(Spacer(1, 20))
+    story.append(Spacer(1, 18))
 
-    # Recommended programs
-    story.append(
-        Paragraph("Recommended Programs", styles["Heading2"])
+    instruction_content = [
+        Paragraph(
+            "Note: To visit a university's official website or Facebook page, "
+            "simply click or tap the green underlined links provided "
+            "in each university card.<br/>"
+            "<font color='#666666'>"
+            "Mobile users: If the links do not respond in your PDF preview, "
+            "open the downloaded PDF using a PDF reader or your browser."
+            "</font>",
+            instruction_style,
+        ),
+    ]
+
+    instruction_card = Table(
+        [[instruction_content]],
+        colWidths=[document.width],
     )
 
-    recommendations = submission.recommendations.select_related(
-        "program"
-    ).prefetch_related(
-        "program__universities"
-    ).order_by("rank")
+    instruction_card.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), PALE_GREEN),
+        ("BOX", (0, 0), (-1, -1), 0.7, BORDER),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, YELLOW),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+    ]))
+
+    story.append(instruction_card)
+    story.append(Spacer(1, 18))
+
+    story.append(
+        Paragraph("Recommended Programs", section_style)
+    )
+
+    recommendations = (
+        submission.recommendations
+        .select_related("program")
+        .prefetch_related("program__universities")
+        .order_by("rank")
+    )
 
     for recommendation in recommendations:
         program = recommendation.program
 
-        story.append(
-            Paragraph(
-                f"{recommendation.rank}. {escape(program.name)}",
-                styles["Heading3"],
-            )
+        program_heading = Paragraph(
+            f"{recommendation.rank}. {escape(program.name)}",
+            program_style,
         )
 
+        program_content = [program_heading]
+
+        # Possible careers
         careers = [
-            escape(career)
+            escape(str(career))
             for career in split_lines(program.career)
         ]
 
         if careers:
-            story.append(
+            program_content.append(
                 Paragraph(
                     "<b>Possible Careers:</b> "
                     + ", ".join(careers),
-                    styles["Normal"],
+                    normal_style,
                 )
             )
 
-        universities = program.universities.all()
+        story.append(KeepTogether(program_content))
+        story.append(Spacer(1, 5))
 
-        if universities.exists():
+        # Associated universities
+        universities = list(program.universities.all())
+
+        if universities:
             story.append(
                 Paragraph(
-                    "<b>Associated Universities:</b>",
-                    styles["Normal"],
+                    "<b>Associated Universities</b>",
+                    normal_style,
                 )
             )
 
             for university in universities:
-                university_name = escape(university.name)
-                university_address = escape(
-                    university.address or "Address not available"
-                )
-
                 story.append(
-                    Paragraph(
-                        f"- {university_name}<br/>"
-                        f"Address: {university_address}",
-                        styles["Normal"],
-                    )
+                    KeepTogether([
+                        university_card(university),
+                        Spacer(1, 10),
+                    ])
                 )
-
-        story.append(Spacer(1, 12))
-
-        story.append(
-            Paragraph(
-                f"Disclaimer: University information is gathered from publicly available university websites and official pages and may change without prior notice. SEEK-APP's recommendations are intended only to guide students in making informed college decisions and do not guarantee admission to any university or program."
+        else:
+            story.append(
+                Paragraph(
+                    "No associated universities are currently listed.",
+                    small_style,
+                )
             )
+
+        story.append(Spacer(1, 8))
+
+    story.append(Spacer(1, 12))
+
+    story.append(
+        Paragraph("Disclaimer", section_style)
+    )
+
+    disclaimer = (
+        "University information is gathered from publicly available "
+        "university websites and official pages and may change without "
+        "prior notice. SEEK-APP's recommendations are intended only "
+        "to guide students in making informed college decisions and "
+        "do not guarantee admission to any university or program."
+    )
+
+    story.append(
+        Paragraph(
+            escape(disclaimer),
+            small_style,
+        )
+    )
+
+    def draw_header_footer(canvas, doc):
+        canvas.saveState()
+
+        page_width, page_height = letter
+
+        # Header logo
+        if os.path.exists(logo_path):
+            canvas.drawImage(
+                logo_path,
+                40,
+                page_height - 53,
+                width=34,
+                height=34,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
+
+        # Header brand
+        canvas.setFont("Helvetica-Bold", 10)
+        canvas.setFillColor(GREEN)
+
+        canvas.drawString(
+            82,
+            page_height - 34,
+            "COLLEGE SEEK-APP",
         )
 
-    document.build(story)
+        canvas.setFont("Helvetica", 7)
+        canvas.setFillColor(MUTED)
+
+        canvas.drawString(
+            82,
+            page_height - 45,
+            "Find the right program and university for you in Laguna.",
+        )
+
+        # Header divider
+        canvas.setStrokeColor(GREEN)
+        canvas.setLineWidth(1)
+
+        canvas.line(
+            40,
+            page_height - 62,
+            page_width - 40,
+            page_height - 62,
+        )
+
+        # Footer divider
+        canvas.setStrokeColor(BORDER)
+        canvas.setLineWidth(0.6)
+
+        canvas.line(
+            40,
+            43,
+            page_width - 40,
+            43,
+        )
+
+        # Footer text
+        canvas.setFont("Helvetica", 7)
+        canvas.setFillColor(MUTED)
+
+        canvas.drawString(
+            40,
+            29,
+            "COLLEGE SEEK-APP | Program and University Recommendation System",
+        )
+
+        # Page number
+        canvas.drawRightString(
+            page_width - 40,
+            29,
+            f"Page {doc.page}",
+        )
+
+        canvas.restoreState()
+
+    document.build(
+        story,
+        onFirstPage=draw_header_footer,
+        onLaterPages=draw_header_footer,
+    )
 
     pdf = buffer.getvalue()
     buffer.close()
 
     return pdf
+
 
 def send_result_email(to_email, result_id, pdf_bytes):
     payload = {
@@ -745,8 +1104,16 @@ def email_result(request, result_id):
             print("BREVO STATUS:", response.status_code, flush=True)
             print("BREVO RESPONSE:", response.text, flush=True)
 
+            return Response(
+                {
+                    "error": "Unable to send your results.",
+                    "details": response.text,
+                },
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
         return Response(
-            {"error": "Unable to send your results. Please try again later."},
+            {"error": "Brevo returned an HTTP error."},
             status=status.HTTP_502_BAD_GATEWAY,
         )
 

@@ -26,6 +26,7 @@ function SubResults() {
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
+  const [mapMode, setMapMode] = useState(false);
 
   useEffect(() => {
     setMeta(null);
@@ -102,12 +103,21 @@ function SubResults() {
         <Col md={8} className="h-100">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h4 className="fw-semibold text-primary">Universities</h4>
-            <UniversityFilter
-              selectedLocation={selectedLocation}
-              setSelectedLocation={setSelectedLocation}
-              selectedType={selectedType}
-              setSelectedType={setSelectedType}
-            />
+            <div className="d-flex align-items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setMapMode((prev) => !prev)}
+              >
+                {mapMode ? "View List" : "View Map"}
+              </Button>
+              <UniversityFilter
+                selectedLocation={selectedLocation}
+                setSelectedLocation={setSelectedLocation}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
+              />
+            </div>
           </div>
           <div className="m-2 h-100 overflow-hidden">
             {selectedProgram && (
@@ -116,6 +126,7 @@ function SubResults() {
                 selectedLocation={selectedLocation}
                 selectedType={selectedType}
                 setSelectedType={setSelectedType}
+                mapMode={mapMode}
               />
             )}
           </div>

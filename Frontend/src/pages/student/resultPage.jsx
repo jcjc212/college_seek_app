@@ -6,7 +6,7 @@ import {
   SendButton,
   RetakeButton,
   MapButton,
-  ListButton
+  ListButton,
 } from "../../components/common/seekappButton";
 import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
@@ -305,7 +305,11 @@ function ResultPage() {
             </div>
 
             <div className="d-flex align-items-center gap-2">
-              <Button variant="brand" onClick={() => setMapMode((m) => !m)}>
+              <Button
+                variant="brand"
+                size="sm"
+                onClick={() => setMapMode((m) => !m)}
+              >
                 {mapMode ? "View List" : "View Map"}
               </Button>
               <UniversityFilter
@@ -326,8 +330,8 @@ function ResultPage() {
                 mapMode={mapMode}
               />
             ) : (
-              <div className="h-100 d-flex flex-column align-items-center justify-content-center text-center p-4 text-muted">
-                <p className="fw-semibold text-dark mb-1">
+              <div className="h-100 d-flex flex-column align-items-center bg-white justify-content-center text-center p-4 text-muted">
+                <p className="fw-semibold text-primary mb-1">
                   Select a program to see universities
                 </p>
                 <p className="small mb-0">

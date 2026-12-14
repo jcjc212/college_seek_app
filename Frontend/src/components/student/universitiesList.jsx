@@ -2,6 +2,12 @@ import React from "react";
 import "../../Student.css";
 import { Row, Col, Button } from "react-bootstrap";
 
+const parseContactList = (value) => {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : String(value).split(/[,;|\n]+/);
+  return items.map((item) => String(item).trim()).filter(Boolean);
+};
+
 function toUrl(value) {
   const text = (value || "").trim();
   if (!text) return "";
@@ -32,7 +38,10 @@ function UniversitiesList({ universities, programs }) {
           .join(", ");
 
         const admissionLink = university.admission_requirements?.trim() || "";
-
+        const emailList = parseContactList(university.email);
+        const formattedPhone = parseContactList(
+          university.phone ?? university.contact,
+        ).join(" / ");
         return (
           <div
             key={university.id}
@@ -56,10 +65,29 @@ function UniversitiesList({ universities, programs }) {
                   </p>
                 )}
 
-                {university.contact?.trim() && (
+                {formattedPhone && (
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-telephone-fill text-primary flex-shrink-0" />
-                    <span>{university.contact}</span>
+                    <span>{formattedPhone}</span>
+                  </p>
+                )}
+
+                {emailList.length > 0 && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-envelope-fill text-primary flex-shrink-0" />
+                    <span>
+                      {emailList.map((email, index) => (
+                        <React.Fragment key={email}>
+                          {index > 0 && " / "}
+                          <a
+                            href={`mailto:${email}`}
+                            className="text-primary text-decoration-none"
+                          >
+                            {email}
+                          </a>
+                        </React.Fragment>
+                      ))}
+                    </span>
                   </p>
                 )}
 

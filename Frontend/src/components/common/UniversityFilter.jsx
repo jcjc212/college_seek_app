@@ -48,7 +48,7 @@ function UniversityFilter({
 
   return (
     <Dropdown>
-      <Dropdown.Toggle className="text-white" size="sm">
+      <Dropdown.Toggle className="text-white" variant="primary" size="sm">
         <i className="bi bi-filter p-1"></i>
         Filter
       </Dropdown.Toggle>

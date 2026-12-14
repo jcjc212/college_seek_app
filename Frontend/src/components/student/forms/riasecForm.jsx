@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import "../../../Student.css";
 import { Container } from "react-bootstrap";
-import { useState, useEffect } from "react";
 import AssessmentForm from "../AssessmentForm";
 import { NextButton, BackButton } from "../../common/seekappButton";
 import LoadingSpinner from "../../common/LoadingSpinner";
 
 function RiasecForm({
-  category,
+  questions = [],
+  loading,
+  error,
   answers,
   onAnswer,
   onNext,
@@ -15,25 +16,7 @@ function RiasecForm({
   isFirstStep,
   isLastStep,
 }) {
-  const [question, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
-
-  useEffect(() => {
-    setLoading(true);
-    fetch(`${BASEURL}/riasecquestion/?category=${category}`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to load questions");
-        }
-        return response.json();
-      })
-      .then((data) => setQuestions(data))
-      .catch((err) => setError(err))
-      .finally(() => setLoading(false));
-  }, [category]);
+  const [showValidation, setShowValidation] = useState(false);
 
   if (loading) {
     return <LoadingSpinner message="Loading questions..." fullScreen={false} />;
@@ -44,33 +27,69 @@ function RiasecForm({
   }
 
   const allAnswered =
-    question.length > 0 && question.every((q) => answers[q.id] !== undefined);
+    questions.length > 0 && questions.every((q) => answers[q.id] !== undefined);
+
+  const handleNextClick = () => {
+    if (!allAnswered) {
+      setShowValidation(true);
+      const firstUnanswered = questions.find(
+        (q) => answers[q.id] === undefined,
+      );
+      if (firstUnanswered) {
+        document
+          .getElementById(`question-card-${firstUnanswered.id}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    setShowValidation(false);
+    onNext();
+  };
 
   return (
     <Container className="px-4 px-md-0">
       <div className="bg-white border border-primary-subtle mx-auto m-3 w-md-75 p-md-5 p-4 text-start rounded">
         <div className="mt-3">
-          {question.map((questions, index) => (
-            <div
-              key={questions.id}
-              className={`border border-primary-subtle rounded p-3 ${index > 0 ? "mt-3" : ""}`}
-            >
-              <h5 className="text-primary-emphasis mb-1 fw-bold">
-                {questions.question}
-              </h5>
+          {questions.map((item, index) => {
+            const isMissing = showValidation && answers[item.id] === undefined;
 
-              <AssessmentForm
-                questionID={questions.id}
-                value={answers[questions.id]}
-                onChange={(value) => onAnswer(questions.id, value)}
-              />
-            </div>
-          ))}
+            return (
+              <div
+                key={item.id}
+                id={`question-card-${item.id}`}
+                className={`border rounded p-3 ${index > 0 ? "mt-3" : ""} ${
+                  isMissing ? "border-danger" : "border-primary-subtle"
+                }`}
+              >
+                <h5 className="text-primary-emphasis mb-1 fw-bold">
+                  {item.question}
+                </h5>
+
+                <AssessmentForm
+                  questionID={item.id}
+                  value={answers[item.id]}
+                  onChange={(value) => onAnswer(item.id, value)}
+                />
+
+                {isMissing && (
+                  <small className="text-danger d-block mt-1">
+                    This question is required.
+                  </small>
+                )}
+              </div>
+            );
+          })}
         </div>
 
-        <div className="d-flex justify-content-end m-2">
+        <div className="d-flex flex-wrap justify-content-end align-items-center gap-2 m-2">
+          {showValidation && !allAnswered && (
+            <small className="text-danger me-auto">
+              Please answer all questions on this page before proceeding.
+            </small>
+          )}
           {!isFirstStep && <BackButton onBack={onBack} />}
-          <NextButton onNext={onNext} disabled={!allAnswered} />
+          <NextButton onNext={handleNextClick} />
         </div>
       </div>
     </Container>

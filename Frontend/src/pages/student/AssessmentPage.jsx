@@ -1,5 +1,4 @@
-import React from "react";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PrivacyConsent from "../../components/student/forms/privacyConsent";
 import PersonalInterest from "../../components/student/forms/personalInterest";
@@ -7,7 +6,13 @@ import AcademicInformation from "../../components/student/forms/academicInformat
 import AcademicInstruction from "../../components/student/forms/academicInstruction";
 import RiasecForm from "../../components/student/forms/riasecForm";
 import AssessmentProgress from "../../components/student/assessmentProgress";
-import { Storage_Key, Legacy_Storage_Key } from "../../components/student/assessmentDraft";
+import {
+  Storage_Key,
+  Legacy_Storage_Key,
+  clearAssessmentDraft,
+} from "../../components/student/assessmentDraft";
+
+const QUESTIONS_PER_PAGE = 5;
 
 function sanitizeAnswers(rawAnswers) {
   if (
@@ -31,11 +36,11 @@ function sanitizeAnswers(rawAnswers) {
 
 function getSavedDraft() {
   try {
-    if (localStorage.getItem(LEGACY_STORAGE_KEY) !== null) {
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    if (localStorage.getItem(Legacy_Storage_Key) !== null) {
+      localStorage.removeItem(Legacy_Storage_Key);
     }
 
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(Storage_Key);
     if (!saved) return null;
 
     return JSON.parse(saved);
@@ -45,43 +50,30 @@ function getSavedDraft() {
   }
 }
 
-const riasecPage = (category) => ({ Page: RiasecForm, props: { category } });
+function shuffleFixed(list, seed = 2026) {
+  let s = seed;
+  const nextRand = () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
 
-const AssessmentStages = [
-  {
-    label: "Privacy Consent",
-    pages: [{ Page: PrivacyConsent }],
-  },
-  {
-    label: "Personal interest",
-    pages: [
-      { Page: PersonalInterest },
-      riasecPage("R"),
-      riasecPage("I"),
-      riasecPage("A"),
-      riasecPage("S"),
-      riasecPage("E"),
-      riasecPage("C"),
-    ],
-  },
-  {
-    label: "Academics",
-    pages: [{ Page: AcademicInstruction }, { Page: AcademicInformation }],
-  },
-];
+  const arr = [...list].sort((a, b) => a.id - b.id);
 
-const AssessmentFlow = AssessmentStages.flatMap((stage, stageIndex) =>
-  stage.pages.map(({ Page, props }) => ({ Page, props, stageIndex })),
-);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 function AssessmentPage() {
+  const navigate = useNavigate();
+
   const [currentStep, setCurrentStep] = useState(() => {
     const draft = getSavedDraft();
     const step = draft?.currentStep;
 
-    return Number.isInteger(step) && step >= 0 && step < AssessmentFlow.length
-      ? step
-      : 0;
+    return Number.isInteger(step) && step >= 0 ? step : 0;
   });
 
   const [answers, setAnswers] = useState(() => {
@@ -89,32 +81,82 @@ function AssessmentPage() {
     return sanitizeAnswers(draft?.answers);
   });
 
+  const [questions, setQuestions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`${BASEURL}/riasecquestion/`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load questions");
+        }
+        return response.json();
+      })
+      .then((data) => setQuestions(shuffleFixed(data, 2026)))
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  }, [BASEURL]);
+
+  const riasecPageCount = Math.max(
+    1,
+    Math.ceil((questions.length || 30) / QUESTIONS_PER_PAGE),
+  );
+
+  const AssessmentStages = [
+    {
+      label: "Privacy Consent",
+      pages: [{ Page: PrivacyConsent }],
+    },
+    {
+      label: "Personal interest",
+      pages: [
+        { Page: PersonalInterest },
+        ...Array.from({ length: riasecPageCount }, (_, pageIndex) => ({
+          Page: RiasecForm,
+          props: { pageIndex },
+        })),
+      ],
+    },
+    {
+      label: "Academics",
+      pages: [{ Page: AcademicInstruction }, { Page: AcademicInformation }],
+    },
+  ];
+
+  const AssessmentFlow = AssessmentStages.flatMap((stage, stageIndex) =>
+    stage.pages.map(({ Page, props }) => ({ Page, props, stageIndex })),
+  );
+
+  const safeStep = Math.min(currentStep, AssessmentFlow.length - 1);
 
   useEffect(() => {
     const draft = {
-      currentStep,
+      currentStep: safeStep,
       answers,
     };
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      localStorage.setItem(Storage_Key, JSON.stringify(draft));
     } catch (error) {
       console.error("Unable to save assessment:", error);
     }
-  }, [currentStep, answers]);
+  }, [safeStep, answers]);
 
-  const isLastStep = currentStep === AssessmentFlow.length - 1;
+  const isLastStep = safeStep === AssessmentFlow.length - 1;
 
   const handleNext = () => {
     if (!isLastStep) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(safeStep + 1);
     }
   };
-  
+
   const handleBack = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+    if (safeStep > 0) {
+      setCurrentStep(safeStep - 1);
     }
   };
 
@@ -129,11 +171,16 @@ function AssessmentPage() {
     setAnswers((prev) => ({ ...prev, [id]: safeValue }));
   };
 
-  const {
-    Page: CurrentContent,
-    props,
-    stageIndex,
-  } = AssessmentFlow[currentStep];
+  const { Page: CurrentContent, props, stageIndex } = AssessmentFlow[safeStep];
+
+  const pageIndex = props?.pageIndex;
+  const pageQuestions =
+    pageIndex !== undefined
+      ? questions.slice(
+          pageIndex * QUESTIONS_PER_PAGE,
+          (pageIndex + 1) * QUESTIONS_PER_PAGE,
+        )
+      : [];
 
   return (
     <>
@@ -142,14 +189,17 @@ function AssessmentPage() {
         labels={AssessmentStages.map((stage) => stage.label)}
       />
       <CurrentContent
-        key={currentStep}
+        key={safeStep}
         {...props}
+        questions={pageQuestions}
+        loading={loading}
+        error={error}
         answers={answers}
         onAnswer={handleAnswer}
         onNext={handleNext}
         onBack={handleBack}
-        isFirstStep={currentStep === 0}
-        isLastStep={currentStep === AssessmentFlow.length - 1}
+        isFirstStep={safeStep === 0}
+        isLastStep={isLastStep}
       />
     </>
   );

@@ -20,16 +20,40 @@ function LandingPage() {
 
   const [resultIdInput, setResultIdInput] = useState("");
   const [resultLookupError, setResultLookupError] = useState("");
+  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
-  const handleViewResults = (e) => {
+  const handleViewResults = async (e) => {
     e.preventDefault();
     const trimmed = resultIdInput.trim();
     if (!trimmed) {
       setResultLookupError("Please enter your Result ID.");
       return;
     }
+
     setResultLookupError("");
-    navigate(`/results/${encodeURIComponent(trimmed)}`);
+
+    try {
+      const res = await fetch(
+        `${BASEURL}/results/${encodeURIComponent(trimmed)}/`,
+      );
+
+      if (res.status === 404 || res.status === 400) {
+        setResultLookupError(
+          "Result ID not found. Please check your ID and try again.",
+        );
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error("Unable to verify Result ID.");
+      }
+
+      navigate(`/results/${encodeURIComponent(trimmed)}`);
+    } catch {
+      setResultLookupError(
+        "Could not check your Result ID right now. Please try again.",
+      );
+    }
   };
 
   const ScrollSeek = () => {
@@ -264,6 +288,7 @@ function LandingPage() {
                           type="text"
                           size="14"
                           value={resultIdInput}
+                          isInvalid={Boolean(resultLookupError)}
                           onChange={(e) => {
                             setResultIdInput(e.target.value);
                             if (resultLookupError) setResultLookupError("");

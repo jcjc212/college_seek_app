@@ -3,8 +3,8 @@ export const Legacy_Storage_Key = "collegeSeekAssessmentDraft";
 
 export function clearAssessmentDraft() {
   try {
-    localStorage.removeItem(Sto);
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    localStorage.removeItem(Storage_Key);
+    localStorage.removeItem(Legacy_Storage_Key);
   } catch (error) {
     console.error("Unable to clear assessment draft:", error);
   }

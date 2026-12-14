@@ -78,9 +78,17 @@ function ResultPage() {
         const contentType = response.headers.get("content-type");
 
         if (!response.ok) {
-          const errorText = await response.text();
-          console.error("API Error:", errorText);
-          throw new Error(`Request failed: ${response.status}`);
+          console.error("Email API response:", {
+            status: response.status,
+            data,
+          });
+
+          throw new Error(
+            data.details
+              ? `${data.error}: ${data.details}`
+              : data.error ||
+                  `Unable to send your results (error ${response.status}).`,
+          );
         }
 
         if (!contentType?.includes("application/json")) {
@@ -134,7 +142,8 @@ function ResultPage() {
       try {
         data = JSON.parse(text);
       } catch {
-        // non-JSON response handled below
+        console.error("Failed to parse JSON:", text);
+        throw new Error("Invalid response from server.");
       }
 
       if (!response.ok) {
@@ -279,7 +288,7 @@ function ResultPage() {
             onClick={handleBack}
           >
             <span>
-              <i class="bi bi-chevron-left"></i>
+              <i className="bi bi-chevron-left"></i>
             </span>
             Back to Programs
           </Button>

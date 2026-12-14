@@ -87,7 +87,7 @@ function UniversityResult({
                     size="sm"
                     className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
                   >
-                    Facebook
+                    Website
                   </Button>
                 )}
 
@@ -100,7 +100,7 @@ function UniversityResult({
                     size="sm"
                     className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
                   >
-                    Website
+                    Facebook
                   </Button>
                 )}
               </Col>

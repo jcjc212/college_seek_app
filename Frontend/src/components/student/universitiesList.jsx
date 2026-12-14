@@ -81,7 +81,7 @@ function UniversitiesList({ universities, programs }) {
                   <p className="fs-7 d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-facebook text-primary flex-shrink-0" />
                     <a
-                      href={toUrl(university.facebook)}
+                      href={toUrl(university.website)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary text-decoration-none"

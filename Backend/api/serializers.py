@@ -18,6 +18,7 @@ class UniversitySerializer(serializers.ModelSerializer):
         many=True,
         queryset=Program.objects.filter(is_active=True),
         source="programs",
+        write_only=True,
         required=False,
     )
 
@@ -26,9 +27,12 @@ class UniversitySerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def get_programs(self, obj):
-        return list(
-            obj.programs.filter(is_active=True).values_list("name", flat=True)
-        )
+        return [
+            p.name
+            for p in obj.programs.all()
+            if getattr(p, "is_active", True)
+        ]
+    
 class ProgramSerializer(serializers.ModelSerializer):
     universities = serializers.SerializerMethodField()
     university_ids = serializers.PrimaryKeyRelatedField(
@@ -43,9 +47,14 @@ class ProgramSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def get_universities(self, obj):
-        active_universities = obj.universities.filter(programs__is_active=True).distinct()
+        # Reads from prefetched active_universities if attached, otherwise falls back safely
+        universities = getattr(obj, "prefetched_active_universities", None)
+        if universities is None:
+            universities = list(
+                obj.universities.filter(programs__is_active=True).distinct()
+            )
         return UniversitySerializer(
-            active_universities, many=True, context=self.context
+            universities, many=True, context=self.context
         ).data
 
     def create(self, validated_data):

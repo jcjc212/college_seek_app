@@ -66,26 +66,43 @@ class AdminModelViewSet(viewsets.ModelViewSet):
 
 
 class UniversityViewSet(AdminModelViewSet):
-    queryset = (
-        University.objects.filter(programs__is_active=True)
-        .distinct()
-        .prefetch_related(
-            Prefetch("programs", queryset=Program.objects.filter(is_active=True))
-        )
-        .order_by(Lower("name"))
-    )
     serializer_class = UniversitySerializer
+
+    def get_queryset(self):
+        active_programs_qs = Program.objects.filter(is_active=True).order_by("name")
+        return (
+            University.objects.filter(programs__is_active=True)
+            .distinct()
+            .prefetch_related(
+                Prefetch("programs", queryset=active_programs_qs)
+            )
+            .order_by(Lower("name"))
+        )
 
 
 class ProgramViewSet(AdminModelViewSet):
-    queryset = (
-        Program.objects.filter(is_active=True)
-        .prefetch_related("universities__programs")
-        .order_by(Lower("name"))
-    )
     serializer_class = ProgramSerializer
 
-
+    def get_queryset(self):
+        active_programs_qs = Program.objects.filter(is_active=True)
+        active_universities_qs = (
+            University.objects.filter(programs__is_active=True)
+            .distinct()
+            .prefetch_related(Prefetch("programs", queryset=active_programs_qs))
+            .order_by(Lower("name"))
+        )
+        return (
+            Program.objects.filter(is_active=True)
+            .prefetch_related(
+                Prefetch(
+                    "universities",
+                    queryset=active_universities_qs,
+                    to_attr="prefetched_active_universities",
+                )
+            )
+            .order_by(Lower("name"))
+        )
+    
 class LoginThrottle(AnonRateThrottle):
     rate = "10/min"
 

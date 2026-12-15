@@ -12,7 +12,7 @@ function NavBar() {
 
   const handleLogout = async () => {
     try {
-      await adminFetch("/api/admin/logout/", { method: "POST" });
+      await adminFetch("/admin/logout/", { method: "POST" });
     } catch (error) {
       console.error("Logout request failed:", error);
     } finally {
@@ -81,6 +81,15 @@ function NavBar() {
             </Nav>
 
             <Nav className="flex-column w-100 gap-2">
+              <Nav.Link
+                as={NavLink}
+                to="/admin/model"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                <i className="bi bi-cpu"></i>
+                Model
+              </Nav.Link>
               <Nav.Link
                 as={NavLink}
                 to="/admin/profile"

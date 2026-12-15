@@ -1,30 +1,19 @@
 import { Dropdown, Form, Button } from "react-bootstrap";
 import { useState, useEffect } from "react";
+
 function UniversityFilter({
   selectedLocation,
   setSelectedLocation,
-  minTuition,
-  setMinTuition,
-  maxTuition,
-  setMaxTuition,
-  showOpen,
-  setShowOpen,
-  showClosed,
-  setShowClosed,
+  selectedType = [],
+  setSelectedType = () => {},
 }) {
   const [tempLocation, setTempLocation] = useState(selectedLocation);
-  const [tempMinTuition, setTempMinTuition] = useState(minTuition);
-  const [tempMaxTuition, setTempMaxTuition] = useState(maxTuition);
-  const [tempShowClosed, setTempShowClosed] = useState(showClosed);
-  const [tempShowOpen, setTempShowOpen] = useState(showOpen);
+  const [tempType, setTempType] = useState(selectedType);
 
   useEffect(() => {
     setTempLocation(selectedLocation);
-    setTempMinTuition(minTuition);
-    setTempMaxTuition(maxTuition);
-    setTempShowOpen(showOpen);
-    setTempShowClosed(showClosed);
-  }, [selectedLocation, minTuition, maxTuition, showOpen, showClosed]);
+    setTempType(selectedType);
+  }, [selectedLocation, selectedType]);
 
   const handleLocationChange = (event) => {
     if (event.target.checked) {
@@ -36,35 +25,34 @@ function UniversityFilter({
     }
   };
 
+  const handleTypeChange = (event) => {
+    if (event.target.checked) {
+      setTempType([...tempType, event.target.value]);
+    } else {
+      setTempType(tempType.filter((type) => type !== event.target.value));
+    }
+  };
+
   const handleApply = () => {
     setSelectedLocation(tempLocation);
-    setMinTuition(tempMinTuition);
-    setMaxTuition(tempMaxTuition);
-    setShowOpen(tempShowOpen);
-    setShowClosed(tempShowClosed);
+    setSelectedType(tempType);
   };
 
   const handleClear = () => {
     setTempLocation([]);
-    setTempMinTuition("");
-    setTempMaxTuition("");
-    setTempShowOpen(false);
-    setTempShowClosed(false);
+    setTempType([]);
 
     setSelectedLocation([]);
-    setMinTuition("");
-    setMaxTuition("");
-    setShowOpen(false);
-    setShowClosed(false);
+    setSelectedType([]);
   };
+
   return (
     <Dropdown>
-      <Dropdown.Toggle className="text-white" size="sm">
+      <Dropdown.Toggle className="text-white" variant="primary" size="sm">
         <i className="bi bi-filter p-1"></i>
         Filter
       </Dropdown.Toggle>
       <Dropdown.Menu className=" filter-menu p-3">
-        {/* di pa tapos*/}
         <Form className="d-flex flex-column gap-3">
           <Form.Group>
             <Form.Label>Location</Form.Label>
@@ -100,40 +88,31 @@ function UniversityFilter({
               onChange={handleLocationChange}
             />
           </Form.Group>
+
           <Form.Group>
-            <Form.Label>Tuition Range</Form.Label>
-
-            <div className="d-flex gap-2 align-items-center">
-              <Form.Control
-                type="number"
-                placeholder="Min"
-                value={tempMinTuition}
-                onChange={(event) => setTempMinTuition(event.target.value)}
-              />
-
-              <span>–</span>
-
-              <Form.Control
-                type="number"
-                placeholder="Max"
-                value={tempMaxTuition}
-                onChange={(event) => setTempMaxTuition(event.target.value)}
-              />
-            </div>
-          </Form.Group>
-          <Form.Group>
-            <Form.Label>Admission Status</Form.Label>
+            <Form.Label>Type</Form.Label>
             <Form.Check
               type="checkbox"
-              label="Open"
-              checked={tempShowOpen}
-              onChange={(event) => setTempShowOpen(event.target.checked)}
+              label="LUC"
+              value="LUC"
+              checked={tempType.includes("LUC")}
+              onChange={handleTypeChange}
             />
+
             <Form.Check
               type="checkbox"
-              label="Closed"
-              checked={tempShowClosed}
-              onChange={(event) => setTempShowClosed(event.target.checked)}
+              label="SUC"
+              value="SUC"
+              checked={tempType.includes("SUC")}
+              onChange={handleTypeChange}
+            />
+
+            <Form.Check
+              type="checkbox"
+              label="Private"
+              value="Private"
+              checked={tempType.includes("Private")}
+              onChange={handleTypeChange}
             />
           </Form.Group>
         </Form>

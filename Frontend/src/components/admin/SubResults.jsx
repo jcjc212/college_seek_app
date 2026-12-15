@@ -7,6 +7,7 @@ import ProgramResult from "../student/programResult";
 import UniversityResult from "../student/universityResult";
 import UniversityFilter from "../common/UniversityFilter";
 import { RiasecGraph } from "../common/RiasecInfo";
+import LoadingSpinner from "../common/LoadingSpinner";
 
 const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -24,8 +25,8 @@ function SubResults() {
   const [error, setError] = useState("");
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [minTuition, setMinTuition] = useState("");
-  const [maxTuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
+  const [mapMode, setMapMode] = useState(false);
 
   useEffect(() => {
     setMeta(null);
@@ -34,8 +35,8 @@ function SubResults() {
     setSelectedProgram(null);
 
     Promise.all([
-      adminFetch(`/api/admin/submissions/${id}/`),
-      fetch(`${BASE}/api/results/${id}/`),
+      adminFetch(`/admin/submissions/${id}/`),
+      fetch(`${BASE}/results/${id}/`),
     ])
       .then(async ([metaRes, resultRes]) => {
         if (metaRes.status === 404 || resultRes.status === 404) {
@@ -55,7 +56,7 @@ function SubResults() {
 
   if (error) return <p className="text-center text-danger mt-5">{error}</p>;
   if (!meta || !result)
-    return <p className="text-center text-muted mt-5">Loading result...</p>;
+    return <LoadingSpinner message="Loading results..." fullScreen={true} />;
 
   return (
     <Container className="py-4 px-md-5 px-3 vh-100 overflow-scroll">
@@ -102,22 +103,30 @@ function SubResults() {
         <Col md={8} className="h-100">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h4 className="fw-semibold text-primary">Universities</h4>
-            <UniversityFilter
-              selectedLocation={selectedLocation}
-              setSelectedLocation={setSelectedLocation}
-              minTuition={minTuition}
-              setMinTuition={setMinTuition}
-              maxTuition={maxTuition}
-              setMaxTuition={setMaxTuition}
-            />
+            <div className="d-flex align-items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setMapMode((prev) => !prev)}
+              >
+                {mapMode ? "View List" : "View Map"}
+              </Button>
+              <UniversityFilter
+                selectedLocation={selectedLocation}
+                setSelectedLocation={setSelectedLocation}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
+              />
+            </div>
           </div>
           <div className="m-2 h-100 overflow-hidden">
             {selectedProgram && (
               <UniversityResult
                 program={selectedProgram}
                 selectedLocation={selectedLocation}
-                minTuition={minTuition}
-                maxTuition={maxTuition}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
+                mapMode={mapMode}
               />
             )}
           </div>

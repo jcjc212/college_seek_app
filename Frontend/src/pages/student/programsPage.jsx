@@ -4,6 +4,7 @@ import "../../Student.css";
 import { Row, Col, Container } from "react-bootstrap";
 import ProgramsList from "../../components/student/programsList";
 import SearchBar from "../../components/common/SearchBar";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function StudProgram() {
   const [programs, setPrograms] = useState([]);
@@ -14,7 +15,7 @@ function StudProgram() {
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   useEffect(() => {
-    fetch(`${BASEURL}/api/programs/`)
+    fetch(`${BASEURL}/programs/`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Network response was not ok");
@@ -26,13 +27,13 @@ function StudProgram() {
       .finally(() => setLoading(false));
   }, [BASEURL]);
 
-    if (loading) {
-      return <p className="text-center text-muted">Loading programs...</p>;
-    }
+  if (loading) {
+    return <LoadingSpinner message="Loading programs..." fullScreen={false} />;
+  }
 
-    if (error) {
-      return <p className="text-center text-danger">Error: {error.message}</p>;
-    }
+  if (error) {
+    return <p className="text-center text-danger">Error: {error.message}</p>;
+  }
 
   const filteredProgram = programs.filter((program) => {
     const matchesSearch = program.name
@@ -42,9 +43,8 @@ function StudProgram() {
     return matchesSearch;
   });
 
-
   return (
-    <Container className="vh-100 px-md-0 px-4">
+    <Container className="px-md-0 px-4">
       <div className="bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
         <Row className="align-items-center g-3">
           <Col xs={"auto"}>

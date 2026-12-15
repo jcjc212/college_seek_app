@@ -1,0 +1,242 @@
+program,strand,core_avg,applied_avg,specialized_avg,R_score,I_score,A_score,S_score,E_score,C_score
+BS Accountancy,ABM,95.00,95.00,95.00,13,20,20,20,20,18
+BS Accountancy,ABM,95.00,95.00,95.00,20,15,10,14,16,15
+BS Accountancy,ABM,95.00,95.00,95.00,15,12,5,15,20,18
+BS Accountancy,ABM,95.00,95.00,95.00,0,16,18,17,19,13
+BS Accountancy,ABM,95.00,95.00,95.00,4,12,18,13,15,13
+BS Accountancy,ABM,91.00,95.00,94.00,5,9,18,17,20,15
+BS Accountancy,ABM,95.00,91.00,94.00,10,9,17,12,10,12
+BS Accountancy,ABM,95.00,95.00,95.00,0,0,17,12,20,16
+BS Accountancy,ABM,95.00,95.00,95.00,4,1,20,16,20,19
+BS Accountancy,ABM,95.00,95.00,95.00,11,12,5,12,19,10
+BS Accountancy,ABM,95.00,89.67,90.43,12,13,12,16,13,19
+BS Accountancy,ABM,95.00,95.00,95.00,5,15,15,17,20,18
+BS Accountancy,ABM,95.00,95.00,95.00,13,17,8,12,16,14
+BS Accountancy,ABM,95.00,95.00,95.00,10,10,13,13,10,10
+BS Accountancy,ABM,95.00,93.67,94.00,11,12,10,12,10,10
+BS Accountancy,ABM,87.00,88.33,92.00,10,13,16,14,16,16
+BS Accountancy,ABM,95.00,95.00,95.00,5,6,14,12,12,12
+BS Accountancy,STEM,91.00,95.00,91.44,11,19,13,10,18,12
+BS Accountancy,STEM,95.00,95.00,92.11,11,14,15,13,19,14
+BS Accountancy,STEM,95.00,95.00,95.00,8,6,10,8,18,11
+BS Accountancy,STEM,91.00,93.40,95.00,5,5,10,11,18,15
+BS Accountancy,STEM,95.00,95.00,95.00,3,12,11,4,11,14
+BS Accountancy,STEM,95.00,95.00,94.11,9,18,20,14,20,19
+BS Accountancy,STEM,95.00,95.00,95.00,1,2,1,4,1,10
+BS Accountancy,STEM,91.00,93.67,93.22,1,2,4,4,4,19
+BS Accountancy,HUMSS,95.00,95.00,95.00,9,14,9,14,13,15
+BS Electronics Engineering,STEM,93.50,93.00,91.22,16,14,10,14,16,17
+BS Electronics Engineering,STEM,95.00,95.00,95.00,8,16,10,13,12,13
+BS Electronics Engineering,STEM,95.00,95.00,95.00,15,15,3,13,14,15
+BS Electronics Engineering,STEM,95.00,95.00,90.56,14,14,11,13,9,16
+BS Electronics Engineering,STEM,95.00,95.00,95.00,12,12,15,13,19,15
+BS Electronics Engineering,STEM,95.00,95.00,95.00,13,14,12,10,15,16
+BS Electronics Engineering,STEM,95.00,95.00,95.00,13,13,17,5,17,17
+BS Electronics Engineering,STEM,95.00,95.00,95.00,11,20,19,16,17,17
+BS Electronics Engineering,STEM,95.00,87.00,85.67,13,10,10,12,13,19
+BS Electronics Engineering,STEM,95.00,95.00,91.44,18,16,15,15,6,20
+BS Electronics Engineering,STEM,87.00,88.50,84.56,16,13,12,15,15,16
+BS Electronics Engineering,STEM,95.00,95.00,94.11,18,16,16,19,20,17
+BS Electronics Engineering,STEM,95.00,95.00,95.00,17,17,16,17,18,17
+BS Electronics Engineering,STEM,95.00,95.00,95.00,17,16,17,20,18,15
+BS Electronics Engineering,ICT,95.00,95.00,95.00,15,15,15,15,15,15
+BS Hospitality Management,ABM,95.00,93.67,93.86,13,19,0,18,19,12
+BS Hospitality Management,ABM,95.00,93.67,95.00,12,18,16,18,18,8
+BS Hospitality Management,ABM,87.00,87.00,88.14,14,16,10,16,17,12
+BS Hospitality Management,STEM,95.00,93.40,94.00,14,13,16,11,13,12
+BS Hospitality Management,STEM,87.00,95.00,89.11,10,10,12,12,10,10
+BS Hospitality Management,STEM,95.00,87.50,92.00,2,3,2,2,2,10
+BS Hospitality Management,HUMSS,95.00,91.80,88.14,15,14,20,16,18,15
+BS Hospitality Management,HUMSS,84.50,85.00,85.44,10,10,11,15,15,15
+BS Hospitality Management,HUMSS,95.00,93.40,95.00,10,10,10,10,10,10
+BS Hospitality Management,HUMSS,95.00,89.67,90.56,9,8,10,8,14,8
+BS Hospitality Management,HUMSS,91.00,87.00,87.00,11,9,10,10,6,7
+BS Hospitality Management,HUMSS,95.00,95.00,95.00,19,17,15,20,19,20
+BS Hospitality Management,ICT,95.00,95.00,93.22,10,15,15,15,15,15
+BS Hospitality Management,HE,87.00,86.17,95.00,12,10,13,17,13,65
+BS Hospitality Management,HE,87.00,87.00,95.00,12,7,11,17,16,63
+BS Hospitality Management,HE,87.00,87.00,95.00,12,7,11,17,16,63
+BS Hospitality Management,HE,95.00,95.00,95.00,15,10,19,20,20,84
+BS Hospitality Management,HE,87.00,92.33,95.00,20,12,15,17,11,75
+BS Hospitality Management,HE,87.00,87.00,95.00,16,18,13,13,14,74
+BS Hospitality Management,HE,95.00,95.00,95.00,12,13,15,14,17,71
+BS Hospitality Management,HE,95.00,93.40,95.00,5,7,16,13,12,53
+BS Hospitality Management,HE,84.50,89.67,95.00,20,15,15,12,18,80
+BS Hospitality Management,HE,91.00,91.50,92.33,3,3,2,4,2,14
+BS Hospitality Management,HE,95.00,93.67,94.11,2,3,3,4,2,14
+BS Hospitality Management,HE,95.00,95.00,92.33,1,1,3,1,1,7
+BS Hospitality Management,IA,91.00,88.33,95.00,15,5,15,15,15,15
+BS Industrial Engineering,ABM,95.00,95.00,95.00,13,12,17,14,17,16
+BS Industrial Engineering,STEM,95.00,95.00,95.00,9,11,12,6,0,3
+BS Industrial Engineering,STEM,95.00,95.00,93.22,12,13,12,18,5,20
+BS Industrial Engineering,STEM,91.00,93.00,95.00,12,18,18,19,17,12
+BS Industrial Engineering,STEM,95.00,95.00,94.11,0,0,15,14,11,15
+BS Industrial Engineering,STEM,95.00,92.33,93.22,15,19,7,7,14,20
+BS Industrial Engineering,STEM,95.00,93.67,93.22,15,20,20,14,20,15
+BS Industrial Engineering,STEM,84.50,91.00,92.33,13,11,13,17,18,14
+BS Industrial Engineering,STEM,95.00,95.00,95.00,11,15,15,15,10,10
+BS Industrial Engineering,STEM,95.00,95.00,91.00,7,14,7,10,17,20
+BS Industrial Engineering,STEM,95.00,95.00,93.00,15,19,15,15,15,15
+BS Industrial Engineering,STEM,95.00,95.00,95.00,18,20,13,11,20,16
+BS Industrial Engineering,STEM,95.00,93.67,93.00,15,18,16,15,18,15
+BS Industrial Engineering,STEM,95.00,95.00,95.00,13,12,3,12,20,18
+BS Industrial Engineering,STEM,87.00,89.67,87.00,13,12,12,14,12,13
+BS Industrial Engineering,STEM,95.00,95.00,95.00,10,10,10,11,5,14
+BS Industrial Engineering,STEM,95.00,95.00,95.00,9,14,12,12,12,12
+BS Industrial Engineering,STEM,84.50,85.00,82.56,15,12,15,13,15,14
+BS Industrial Engineering,STEM,95.00,92.33,95.00,4,4,4,3,4,12
+BS Industrial Engineering,ICT,84.50,82.83,85.11,17,20,20,17,20,20
+BS Information Technology,ABM,95.00,95.00,89.67,5,7,17,14,20,15
+BS Information Technology,ABM,95.00,93.67,93.00,11,10,5,15,17,14
+BS Information Technology,ABM,87.00,87.00,90.00,10,10,10,10,10,10
+BS Information Technology,STEM,95.00,95.00,95.00,10,15,3,3,7,15
+BS Information Technology,STEM,95.00,95.00,95.00,13,15,11,13,11,13
+BS Information Technology,STEM,95.00,93.67,95.00,13,15,10,12,14,13
+BS Information Technology,STEM,95.00,95.00,95.00,12,18,13,16,19,20
+BS Information Technology,STEM,95.00,95.00,95.00,15,15,20,10,20,20
+BS Information Technology,STEM,95.00,95.00,95.00,15,20,12,18,11,15
+BS Information Technology,STEM,87.00,91.00,87.00,15,15,11,18,17,15
+BS Information Technology,STEM,95.00,95.00,95.00,19,17,19,18,18,19
+BS Information Technology,STEM,95.00,92.83,95.00,14,16,11,16,6,15
+BS Information Technology,STEM,95.00,95.00,90.56,7,14,15,16,12,8
+BS Information Technology,STEM,95.00,95.00,95.00,20,20,13,16,12,17
+BS Information Technology,STEM,95.00,93.67,93.22,0,0,0,0,0,0
+BS Information Technology,STEM,95.00,95.00,94.11,15,12,19,20,18,20
+BS Information Technology,STEM,95.00,95.00,91.44,5,15,15,15,15,15
+BS Information Technology,STEM,95.00,95.00,95.00,9,15,20,8,12,15
+BS Information Technology,STEM,95.00,95.00,95.00,11,12,12,11,11,14
+BS Information Technology,STEM,95.00,95.00,95.00,6,8,15,15,13,15
+BS Information Technology,STEM,95.00,95.00,95.00,18,18,18,17,17,17
+BS Information Technology,STEM,95.00,95.00,94.11,15,15,15,15,15,15
+BS Information Technology,STEM,95.00,95.00,95.00,4,4,2,3,4,20
+BS Information Technology,ICT,95.00,95.00,95.00,14,15,15,15,10,11
+BS Information Technology,ICT,95.00,92.33,95.00,12,12,8,6,10,13
+BS Information Technology,ICT,91.00,93.67,95.00,4,6,11,7,0,12
+BS Information Technology,ICT,95.00,95.00,95.00,6,5,3,3,14,9
+BS Information Technology,ICT,91.00,87.00,95.00,10,14,14,9,12,15
+BS Information Technology,ICT,91.00,92.33,93.22,13,8,13,10,13,13
+BS Information Technology,ICT,95.00,95.00,95.00,2,1,3,3,4,20
+BS Nursing,STEM,91.00,87.00,87.00,9,12,8,17,11,8
+BS Nursing,STEM,95.00,95.00,95.00,11,12,10,10,9,8
+BS Nursing,STEM,95.00,93.00,88.60,8,17,8,15,11,11
+BS Nursing,STEM,95.00,89.67,87.67,20,16,4,20,20,20
+BS Nursing,STEM,95.00,93.40,91.44,13,13,15,14,17,13
+BS Nursing,STEM,91.00,95.00,91.00,18,15,11,20,15,20
+BS Nursing,STEM,87.00,91.00,90.43,19,15,18,18,17,16
+BS Nursing,STEM,95.00,93.67,88.78,7,11,5,15,15,5
+BS Nursing,STEM,95.00,95.00,95.00,19,17,17,18,19,17
+BS Nursing,STEM,95.00,95.00,93.22,11,16,11,16,12,5
+BS Nursing,STEM,95.00,86.17,86.78,10,15,15,15,15,15
+BS Nursing,STEM,95.00,95.00,95.00,0,12,5,20,0,0
+BS Nursing,STEM,95.00,95.00,95.00,5,13,19,7,9,15
+BS Nursing,STEM,95.00,95.00,95.00,15,10,14,18,16,5
+BS Nursing,STEM,95.00,95.00,88.56,6,16,15,16,13,16
+BS Nursing,STEM,95.00,95.00,89.67,15,20,7,15,15,14
+BS Nursing,STEM,95.00,95.00,93.22,13,20,15,20,20,15
+BS Nursing,STEM,95.00,95.00,91.44,10,19,14,20,20,12
+BS Nursing,STEM,95.00,95.00,95.00,15,15,15,15,15,15
+BS Nursing,STEM,95.00,92.33,95.00,15,10,20,20,20,10
+BS Nursing,STEM,95.00,95.00,95.00,10,16,17,19,18,20
+BS Nursing,STEM,82.00,92.33,84.67,11,15,10,10,10,7
+BS Nursing,STEM,95.00,95.00,93.00,10,14,12,14,10,13
+BS Nursing,STEM,95.00,95.00,95.00,15,19,20,20,20,10
+BS Nursing,STEM,82.00,91.80,90.33,15,15,15,15,15,15
+BS Nursing,STEM,95.00,95.00,84.00,6,13,14,13,11,5
+BS Nursing,STEM,95.00,95.00,93.22,8,20,16,15,14,13
+BS Nursing,STEM,95.00,95.00,95.00,14,11,14,13,10,10
+BS Nursing,HUMSS,87.00,87.00,87.00,10,14,13,15,12,14
+BS Nursing,HUMSS,95.00,95.00,95.00,14,15,15,15,15,15
+BS Psychology,ABM,95.00,95.00,89.67,11,15,15,15,19,15
+BS Psychology,STEM,95.00,95.00,95.00,0,9,14,19,13,0
+BS Psychology,STEM,95.00,90.40,88.33,10,12,18,18,7,8
+BS Psychology,STEM,95.00,95.00,95.00,13,20,20,20,12,9
+BS Psychology,STEM,95.00,93.67,94.00,17,18,17,19,5,17
+BS Psychology,STEM,95.00,95.00,95.00,12,13,20,15,13,12
+BS Psychology,STEM,95.00,95.00,90.56,2,14,13,15,14,6
+BS Psychology,STEM,95.00,84.00,83.25,5,9,15,14,7,13
+BS Psychology,STEM,95.00,95.00,95.00,8,11,10,10,7,6
+BS Psychology,STEM,91.00,91.00,93.00,0,15,13,18,13,2
+BS Psychology,STEM,95.00,93.40,86.29,16,14,16,17,15,11
+BS Psychology,STEM,95.00,95.00,95.00,8,12,18,16,9,8
+BS Psychology,STEM,95.00,95.00,95.00,4,4,4,4,4,20
+BS Psychology,STEM,87.00,95.00,88.60,3,2,3,2,2,10
+BS Psychology,HUMSS,95.00,95.00,95.00,9,20,18,20,16,7
+BS Psychology,HUMSS,87.00,87.00,85.33,13,13,6,13,2,7
+BS Psychology,HUMSS,95.00,95.00,95.00,5,13,10,12,11,10
+BS Psychology,HUMSS,95.00,95.00,95.00,13,17,10,9,14,15
+BS Psychology,HUMSS,91.00,91.00,88.33,10,15,13,20,11,9
+BS Psychology,HUMSS,95.00,95.00,95.00,0,15,15,19,12,12
+BS Psychology,HUMSS,95.00,95.00,95.00,0,13,9,14,16,3
+BS Psychology,HUMSS,87.00,88.33,92.33,9,7,13,15,5,5
+BS Psychology,HUMSS,95.00,95.00,95.00,7,17,12,17,11,7
+BS Psychology,HUMSS,95.00,95.00,95.00,9,14,16,12,5,13
+BS Psychology,HUMSS,95.00,95.00,95.00,0,6,19,20,0,0
+BS Psychology,HUMSS,95.00,95.00,95.00,20,20,20,18,19,20
+BS Psychology,HE,95.00,95.00,95.00,7,17,19,12,10,65
+BS Psychology,HE,91.00,95.00,95.00,11,19,18,14,14,76
+BS Psychology,IA,95.00,95.00,95.00,5,10,11,20,16,10
+BS Psychology,IA,84.50,83.00,87.00,11,5,5,5,19,5
+BS Tourism Management,ABM,91.00,95.00,94.00,10,10,11,10,15,10
+BS Tourism Management,ABM,95.00,95.00,95.00,13,11,12,15,17,5
+BS Tourism Management,ABM,95.00,95.00,95.00,20,18,18,18,17,20
+BS Tourism Management,ABM,95.00,91.00,88.38,18,17,18,19,14,13
+BS Tourism Management,ABM,95.00,95.00,95.00,10,13,16,15,15,10
+BS Tourism Management,STEM,95.00,95.00,91.80,7,8,13,9,16,16
+BS Tourism Management,STEM,95.00,89.67,84.56,6,5,11,10,19,5
+BS Tourism Management,STEM,95.00,95.00,95.00,14,11,6,12,20,16
+BS Tourism Management,STEM,95.00,95.00,94.11,7,15,12,13,20,5
+BS Tourism Management,STEM,95.00,95.00,91.44,15,15,12,14,14,10
+BS Tourism Management,STEM,95.00,93.67,87.89,13,15,15,15,12,15
+BS Tourism Management,STEM,95.00,95.00,89.67,10,12,13,15,17,5
+BS Tourism Management,STEM,95.00,91.00,86.78,5,6,15,11,13,5
+BS Tourism Management,STEM,95.00,95.00,93.22,9,15,7,15,15,15
+BS Tourism Management,HUMSS,95.00,93.67,95.00,9,15,13,11,9,8
+BS Tourism Management,HUMSS,95.00,92.33,89.67,14,15,14,15,15,15
+BS Tourism Management,HUMSS,95.00,95.00,95.00,7,15,11,20,20,5
+BS Tourism Management,HUMSS,95.00,95.00,95.00,17,14,13,19,20,14
+BS Tourism Management,HUMSS,95.00,95.00,93.22,14,13,15,15,15,13
+BS Tourism Management,HUMSS,87.00,86.17,85.89,12,10,10,10,11,11
+BS Tourism Management,HUMSS,95.00,95.00,95.00,5,10,12,14,10,10
+BS Tourism Management,HE,95.00,95.00,95.00,13,15,10,14,15,67
+BSBA Marketing Management,ABM,95.00,93.67,95.00,15,16,15,15,15,15
+BSBA Marketing Management,ABM,95.00,95.00,95.00,16,18,20,20,20,14
+BSBA Marketing Management,ABM,95.00,95.00,95.00,16,13,18,20,20,15
+BSBA Marketing Management,ABM,95.00,95.00,95.00,15,15,15,15,15,15
+BSBA Marketing Management,ABM,95.00,95.00,95.00,11,11,6,10,20,5
+BSBA Marketing Management,ABM,87.00,89.67,88.00,5,15,15,15,15,15
+BSBA Marketing Management,ABM,95.00,95.00,95.00,15,15,15,15,15,15
+BSBA Marketing Management,ABM,87.00,87.00,87.00,15,15,15,15,15,15
+BSBA Marketing Management,ABM,95.00,95.00,95.00,13,15,7,9,20,13
+BSBA Marketing Management,ABM,95.00,92.33,90.00,12,5,13,11,15,13
+BSBA Marketing Management,ABM,77.00,86.67,87.14,20,15,18,15,19,19
+BSBA Marketing Management,ABM,95.00,95.00,94.00,17,17,15,19,19,15
+BSBA Marketing Management,ABM,95.00,88.00,85.13,14,10,11,17,16,15
+BSBA Marketing Management,ABM,87.00,88.33,87.38,8,4,16,15,20,15
+BSBA Marketing Management,ABM,91.00,92.33,90.00,20,20,20,20,15,15
+BSBA Marketing Management,STEM,95.00,95.00,95.00,9,12,15,14,13,5
+BSBA Marketing Management,STEM,95.00,88.33,88.22,16,12,9,16,19,18
+BSBA Marketing Management,STEM,95.00,95.00,95.00,4,2,3,4,2,14
+BSBA Marketing Management,HUMSS,95.00,90.17,95.00,8,15,15,15,15,12
+BSBA Marketing Management,HUMSS,95.00,95.00,95.00,15,19,20,20,20,15
+BSBA Marketing Management,ICT,91.00,88.33,88.78,20,20,20,20,20,20
+BSBA Marketing Management,IA,87.00,95.00,95.00,10,15,13,16,15,11
+BSEd Mathematics,ABM,95.00,95.00,95.00,8,14,14,13,20,13
+BSEd Mathematics,ABM,95.00,95.00,95.00,11,0,0,10,10,10
+BSEd Mathematics,ABM,95.00,95.00,93.00,4,14,15,18,19,12
+BSEd Mathematics,STEM,95.00,95.00,95.00,9,9,13,10,10,10
+BSEd Mathematics,STEM,95.00,95.00,93.00,11,16,13,18,15,14
+BSEd Mathematics,STEM,87.00,91.00,90.20,12,13,14,17,10,13
+BSEd Mathematics,STEM,95.00,95.00,95.00,18,18,14,19,15,15
+BSEd Mathematics,STEM,95.00,95.00,93.67,17,20,20,20,20,20
+BSEd Mathematics,STEM,91.00,90.20,94.00,12,14,6,13,9,14
+BSEd Mathematics,STEM,95.00,95.00,93.86,4,4,4,4,4,20
+BSEd Mathematics,STEM,91.00,92.33,92.71,2,1,2,2,4,14
+BSEd Mathematics,HUMSS,95.00,93.00,95.00,5,6,13,13,14,9
+BSEd Mathematics,HUMSS,95.00,93.40,88.60,3,2,8,9,9,7
+BSEd Mathematics,HUMSS,95.00,93.67,95.00,19,15,20,15,19,18
+BSEd Mathematics,HUMSS,95.00,95.00,95.00,7,12,13,16,8,12
+BSEd Mathematics,HUMSS,95.00,95.00,95.00,10,14,19,17,18,13
+BSEd Mathematics,HUMSS,91.00,91.00,92.33,12,18,11,15,15,11
+BSEd Mathematics,HUMSS,95.00,95.00,95.00,10,13,10,18,19,15
+BSEd Mathematics,HUMSS,95.00,95.00,95.00,12,13,16,20,14,9
+BSEd Mathematics,HE,95.00,95.00,95.00,8,15,12,13,14,62

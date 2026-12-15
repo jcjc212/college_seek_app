@@ -20,7 +20,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
     setSaving(true);
     setErrors({});
     try {
-      const res = await adminFetch("/api/admin/profile/", {
+      const res = await adminFetch("/admin/profile/", {
         method: "PATCH",
         body: JSON.stringify(form),
       });
@@ -84,9 +84,9 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       <div className="d-flex justify-content-end gap-2">
         <Button
           variant="outline-primary"
-          className="w-auto text-light"
+          className="w-auto"
           size="sm"
-          onClick={() => setIsEditing(false)}
+          onClick={() => setIsEditing(false)} // or setChangePassword(false)
         >
           Cancel
         </Button>

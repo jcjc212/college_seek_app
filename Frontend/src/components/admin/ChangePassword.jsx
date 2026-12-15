@@ -20,7 +20,7 @@ function ChangePassword({ setChangePassword, onSuccess }) {
     setSaving(true);
     setErrors({});
     try {
-      const res = await adminFetch("/api/admin/profile/password/", {
+      const res = await adminFetch("/admin/profile/password/", {
         method: "POST",
         body: JSON.stringify({
           current_password: form.current,
@@ -89,9 +89,9 @@ function ChangePassword({ setChangePassword, onSuccess }) {
       <div className="d-flex justify-content-end gap-2">
         <Button
           variant="outline-primary"
-          className="w-auto text-light"
+          className="w-auto"
           size="sm"
-          onClick={() => setChangePassword(false)}
+          onClick={() => setIsEditing(false)} // or setChangePassword(false)
         >
           Cancel
         </Button>

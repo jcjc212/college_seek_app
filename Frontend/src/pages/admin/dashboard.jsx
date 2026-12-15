@@ -10,6 +10,7 @@ import {
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
 import "../../admin.css";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function DashboardPage() {
   const [showAllPrograms, setShowAllPrograms] = useState(false);
@@ -21,7 +22,7 @@ function DashboardPage() {
   });
 
   useEffect(() => {
-    adminFetch("/api/admin/dashboard/")
+    adminFetch("/admin/dashboard/")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Request failed (${res.status})`);
@@ -36,7 +37,7 @@ function DashboardPage() {
   if (loading) {
     return (
       <Container className="py-4 px-md-5 px-3 d-flex gap-4 flex-column admin-pages bg-light">
-        <p className="text-center text-muted my-5">Loading dashboard...</p>
+        <LoadingSpinner message="Loading dashboard..." fullScreen={true} />;
       </Container>
     );
   }

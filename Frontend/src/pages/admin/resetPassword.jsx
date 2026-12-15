@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Card, Container, FloatingLabel, Form } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import seek_app_logo from "../../assets/seek_app_logo.png";
+import logo from "../../assets/logo.png";
 import "../../admin.css";
 
 function ResetPassword() {
@@ -25,7 +25,7 @@ function ResetPassword() {
     setLoading(true);
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_DJANGO_BASE_URL}/api/admin/reset-password/`,
+        `${import.meta.env.VITE_DJANGO_BASE_URL}/admin/reset-password/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -74,12 +74,8 @@ function ResetPassword() {
             Back to Login
           </Button>
           <div className="d-flex flex-column align-items-center mb-3 mt-1">
-            <img
-              src={seek_app_logo}
-              alt="SEEK-APP Logo"
-              style={{ width: "150px" }}
-            />
-            <h5 className="fw-bold">Reset Password</h5>
+            <img src={logo} alt="Logo" style={{ width: "200px" }} />
+            <h5 className="fw-semibold">Reset Password</h5>
           </div>
 
           <Form onSubmit={handleSubmit}>

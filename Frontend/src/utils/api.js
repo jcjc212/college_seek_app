@@ -13,11 +13,14 @@ export const clearSession = () => {
 };
 
 export async function adminFetch(path, options = {}) {
+  const isFormData = options.body instanceof FormData;
+  const token = getToken();
+
   const res = await fetch(`${BASE}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
-      Authorization: `Token ${getToken()}`,
+      ...(!isFormData ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Token ${token}` } : {}),
       ...(options.headers || {}),
     },
   });

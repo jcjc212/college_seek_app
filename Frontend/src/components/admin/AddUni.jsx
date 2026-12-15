@@ -17,7 +17,6 @@ function AddUni({ onRefresh }) {
     email: "",
     min_tuition: "",
     max_tuition: "",
-    scholarship_available: false,
     admission_requirements: "",
     program_ids: [],
   };
@@ -36,9 +35,10 @@ function AddUni({ onRefresh }) {
 
   const handleShow = () => {
     setShow(true);
-    fetch(`${import.meta.env.VITE_DJANGO_BASE_URL}/api/programs/`)
-      .then((res) => res.json())
-      .then((data) => setAllPrograms(data));
+    adminFetch("/admin/programs/")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
+      .catch(() => {});
   };
   const handleClose = () => {
     setForm(emptyForm);
@@ -69,13 +69,12 @@ function AddUni({ onRefresh }) {
       email: empty(form.email),
       min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
       max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
-      scholarship_available: form.scholarship_available,
       admission_requirements: form.admission_requirements,
       program_ids: form.program_ids,
     };
 
     try {
-      const res = await adminFetch("/api/admin/universities/", {
+      const res = await adminFetch("/admin/universities/", {
         method: "POST",
         body: JSON.stringify(payload),
       });
@@ -115,7 +114,7 @@ function AddUni({ onRefresh }) {
         onClick={handleShow}
         className="text-white d-inline-flex d-md-none align-items-center rounded-circle gap-2 add-uni fs-2"
       >
-        <i class="bi bi-plus"></i>
+        <i className="bi bi-plus"></i>
       </Button>
 
       <Modal
@@ -132,58 +131,77 @@ function AddUni({ onRefresh }) {
           </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body className="d-flex flex-column gap-3 px-5 py-3 fs-7">
-          <Row className="border rounded p-2">
-            <Col>
-              <Form.Group>
-                <Form.Label className="fs-7 text-primary fw-semibold">
-                  University Name
-                </Form.Label>
-                <Form.Control
-                  type="text"
-                  size="sm"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                />
-              </Form.Group>{" "}
-            </Col>
-          </Row>
-
-          <Row className="border rounded p-2">
-            <span className="fs-7 text-primary fw-semibold">Links</span>
-            <Col>
-              <Form.Group>
-                <Form.Label className="fs-9 mb-0">Website</Form.Label>
-                <Form.Control
-                  type="text"
-                  size="sm"
-                  name="website"
-                  value={form.website}
-                  onChange={handleChange}
-                />
-              </Form.Group>
-            </Col>
-            <Col>
-              <Form.Group>
-                <Form.Label className="fs-9 mb-0">Facebook</Form.Label>
-                <Form.Control
-                  type="text"
-                  size="sm"
-                  name="facebook"
-                  value={form.facebook}
-                  onChange={handleChange}
-                />
-              </Form.Group>
-            </Col>
-          </Row>
-          <Row className="border rounded p-2">
-            <span className="fs-7 text-primary fw-semibold">Location</span>
-
-            <Row>
-              <Col>
+        <Modal.Body className="d-flex flex-column gap-3 px-3 px-md-4 py-3 fs-7">
+          <div className="border rounded p-3">
+            <Row className="g-2">
+              <Col xs={12}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">Address</Form.Label>
+                  <Form.Label className="fs-7 text-primary fw-semibold">
+                    University Name
+                  </Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">Links</div>
+            <Row className="g-2">
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Website</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="website"
+                    value={form.website}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Facebook</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="facebook"
+                    value={form.facebook}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="g-2 mt-2">
+              <Col xs={12}>
+                <Form.Group>
+                  <Form.Label className="fs-9 text-primary fw-semibold mb-1">
+                    Admission Details
+                  </Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="admission_requirements"
+                    value={form.admission_requirements}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">Location</div>
+            <Row className="g-2">
+              <Col xs={12}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Address</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -193,11 +211,9 @@ function AddUni({ onRefresh }) {
                   />
                 </Form.Group>
               </Col>
-            </Row>
-            <Row>
-              <Col>
+              <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">Baranggay</Form.Label>
+                  <Form.Label className="fs-9 mb-1">Baranggay</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -207,9 +223,9 @@ function AddUni({ onRefresh }) {
                   />
                 </Form.Group>
               </Col>
-              <Col>
+              <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">City</Form.Label>
+                  <Form.Label className="fs-9 mb-1">City</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -219,9 +235,9 @@ function AddUni({ onRefresh }) {
                   />
                 </Form.Group>
               </Col>
-              <Col>
+              <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-0">Province</Form.Label>
+                  <Form.Label className="fs-9 mb-1">Province</Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
@@ -232,38 +248,46 @@ function AddUni({ onRefresh }) {
                 </Form.Group>
               </Col>
             </Row>
-          </Row>
-          <Row className="border rounded p-2">
-            <span className="fs-7 text-primary fw-semibold">Contact</span>
-            <Col>
-              <Form.Label className="fs-9 mb-0">Phone</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-              />
-            </Col>
-            <Col>
-              <Form.Label className="fs-9 mb-0">Email</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-              />
-            </Col>
-          </Row>
-          <Row className="d-flex gap-2">
-            <Col className="border rounded p-2">
-              <span className="fs-7 text-primary fw-semibold">
-                Tuition Range
-              </span>
-              <div className="d-flex gap-2 mt-1 ">
-                <div>
-                  <Form.Label className="fs-9 mb-0">Min. Tuition</Form.Label>
+          </div>
+
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">Contact</div>
+            <Row className="g-2">
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Phone</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Email</Form.Label>
+                  <Form.Control
+                    type="text"
+                    size="sm"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
+
+          <div className="border rounded p-3">
+            <div className="fs-7 text-primary fw-semibold mb-2">
+              Tuition Range
+            </div>
+            <Row className="g-2">
+              <Col xs={12} sm={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Min. Tuition</Form.Label>
                   <Form.Control
                     type="number"
                     size="sm"
@@ -271,9 +295,11 @@ function AddUni({ onRefresh }) {
                     value={form.min_tuition}
                     onChange={handleChange}
                   />
-                </div>
-                <div>
-                  <Form.Label className="fs-9 mb-0">Max. Tuition</Form.Label>
+                </Form.Group>
+              </Col>
+              <Col xs={12} sm={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Max. Tuition</Form.Label>
                   <Form.Control
                     type="number"
                     size="sm"
@@ -281,80 +307,27 @@ function AddUni({ onRefresh }) {
                     value={form.max_tuition}
                     onChange={handleChange}
                   />
-                </div>
-              </div>
-            </Col>
-          </Row>
+                </Form.Group>
+              </Col>
+            </Row>
+          </div>
 
-          <Row>
-            <div className="d-flex gap-2 justify-content-between border rounded p-2">
-              <Form.Label className="fs-7 mb-0 text-primary fw-semibold">
-                University Scholarship
+          <div className="border rounded p-3">
+            <div className="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start gap-2 mb-2">
+              <Form.Label className="fs-7 text-primary fw-semibold mb-0">
+                Programs Offered by the University
               </Form.Label>
-              <div>
-                <Form.Check
-                  inline
-                  type="radio"
-                  label="Yes"
-                  name="scholarship"
-                  size="sm"
-                  checked={form.scholarship_available === true}
-                  onChange={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      scholarship_available: true,
-                    }))
-                  }
-                />
-                <Form.Check
-                  inline
-                  type="radio"
-                  label="No"
-                  name="scholarship"
-                  size="sm"
-                  checked={form.scholarship_available === false}
-                  onChange={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      scholarship_available: false,
-                    }))
-                  }
-                />
-              </div>
-            </div>
-          </Row>
-          <Row className="border rounded p-2">
-            <Col>
-              <Form.Label className="text-primary fw-semibold">
-                Admission Requirements
-              </Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={4}
-                size="sm"
-                name="admission_requirements"
-                value={form.admission_requirements}
-                onChange={handleChange}
+              <SearchBar
+                search={search}
+                setSearch={setSearch}
+                placeholder="Search Program..."
               />
-            </Col>
-          </Row>
-
-          <Row className="border rounded p-2">
-            <Col>
-              <div className="d-flex justify-content-between align-items-center">
-                <Form.Label className="text-primary fw-semibold">
-                  Programs Offered by the University
-                </Form.Label>
-                <SearchBar
-                  search={search}
-                  setSearch={setSearch}
-                  placeholder="Search Program..."
-                />
-              </div>
+            </div>
+            <div className="d-flex flex-column gap-2">
               {filteredPrograms.map((program) => (
                 <div
                   key={program.id}
-                  className="border rounded p-1 mt-2 d-flex align-items-center"
+                  className="border rounded px-2 py-1 d-flex align-items-center"
                 >
                   <Form.Check
                     type="checkbox"
@@ -365,8 +338,8 @@ function AddUni({ onRefresh }) {
                   />
                 </div>
               ))}
-            </Col>
-          </Row>
+            </div>
+          </div>
         </Modal.Body>
 
         <Modal.Footer>

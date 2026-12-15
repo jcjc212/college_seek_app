@@ -1,68 +1,155 @@
 import React from "react";
 import "../../Student.css";
-import { Form, Row, Col } from "react-bootstrap";
+import { Row, Col, Button } from "react-bootstrap";
+
+const parseContactList = (value) => {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : String(value).split(/[,;|\n]+/);
+  return items.map((item) => String(item).trim()).filter(Boolean);
+};
+
+function toUrl(value) {
+  const text = (value || "").trim();
+  if (!text) return "";
+  return /^https?:\/\//i.test(text) ? text : `https://${text}`;
+}
+
+function removeHttps(value) {
+  return (value || "").trim().replace(/^(https?:\/\/)?(www\.)?/i, "");
+}
 
 function UniversitiesList({ universities, programs }) {
+  const sortedUniversities = [...universities].sort((a, b) =>
+    (a.name || "").localeCompare(b.name || "", undefined, {
+      sensitivity: "base",
+    }),
+  );
 
   return (
     <div className="mt-3">
-      {universities.map((university) => {
-         const requirements = (university.admission_requirements || "")
-          .split("\n")
-          .map((r) => r.trim())
-          .filter(Boolean);
+      {sortedUniversities.map((university) => {
+        const fullAddress = [
+          university.address,
+          university.barangay,
+          university.city,
+          university.province,
+        ]
+          .filter(Boolean)
+          .join(", ");
 
-
+        const admissionLink = university.admission_requirements?.trim() || "";
+        const emailList = parseContactList(university.email);
+        const formattedPhone = parseContactList(
+          university.phone ?? university.contact,
+        ).join(" / ");
         return (
           <div
             key={university.id}
-            className="mb-3 border border-primary-subtle bg-white rounded text-start p-4"
+            className="mb-3 border border-primary-subtle bg-white rounded text-start p-4 university-card"
           >
-            <Row>
-              <Col sm={12} md={6}>
-                <h3 className="text-primary fw-bold">{university.name}</h3>
-                <p className="fs-7">
-                  {university.address}, {university.barangay},{" "}
-                  {university.city}
-                </p>
-                <p className="fs-7">
-                  Tuition Fee: {university.min_tuition} -{" "}
-                  {university.max_tuition}
-                </p>
-                <hr></hr>
+            <Row className="h-100">
+              <Col sm={12} md={7}>
+                <h4 className="text-primary fw-bold mb-3">{university.name}</h4>
 
-                <p className="fw-bold fs-7">Admission Requirements:</p>
-                {requirements.length > 0 ? (
-                  <ul className="fs-7">
-                    {requirements.map((req, index) => (
-                      <li key={index}>{req}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="fs-7">No admission requirements specified.</p>
+                {fullAddress && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-geo-alt-fill text-primary flex-shrink-0 mt-1" />
+                    <span>{fullAddress}</span>
+                  </p>
                 )}
 
-                <p className="fs-7">
-                  <b className="fs-7">Scholarships: </b>
-                  {university.scholarship_available ? "✓" : "X"}
-                </p>
+                {university.type?.trim() && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-building-fill text-primary flex-shrink-0" />
+                    <span>{university.type}</span>
+                  </p>
+                )}
+
+                {formattedPhone && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-telephone-fill text-primary flex-shrink-0" />
+                    <span>{formattedPhone}</span>
+                  </p>
+                )}
+
+                {emailList.length > 0 && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-envelope-fill text-primary flex-shrink-0" />
+                    <span>
+                      {emailList.map((email, index) => (
+                        <React.Fragment key={email}>
+                          {index > 0 && " / "}
+                          <a
+                            href={`mailto:${email}`}
+                            className="text-primary text-decoration-none"
+                          >
+                            {email}
+                          </a>
+                        </React.Fragment>
+                      ))}
+                    </span>
+                  </p>
+                )}
+
+                {university.facebook?.trim() && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-globe text-primary flex-shrink-0" />
+                    <a
+                      href={toUrl(university.facebook)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary text-decoration-none"
+                    >
+                      {removeHttps(university.facebook)}
+                    </a>
+                  </p>
+                )}
+
+                {university.website?.trim() && (
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                    <i className="bi bi-facebook text-primary flex-shrink-0" />
+                    <a
+                      href={toUrl(university.website)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary text-decoration-none"
+                    >
+                      {removeHttps(university.website)}
+                    </a>
+                  </p>
+                )}
+
+                {admissionLink && (
+                  <div className="mt-3">
+                    <Button
+                      href={admissionLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="outline-primary"
+                      size="sm"
+                    >
+                      Admission Details
+                    </Button>
+                  </div>
+                )}
               </Col>
 
-              <Col className="ms-md-5 mt-4">
+              <Col className="ms-md-5 h-100" sm={12} md={4}>
                 <p className="fw-bold fs-7">Programs Offered:</p>
+                <div className="rounded p-2 h-75 overflow-auto bg-light">
                   <ul className="fs-7">
                     {university.programs?.map((program, index) => (
-
                       <li key={index}>{program}</li>
                     ))}
                   </ul>
+                </div>
               </Col>
             </Row>
           </div>
         );
       })}
 
-      {universities.length === 0 && (
+      {sortedUniversities.length === 0 && (
         <p className="text-center text-muted">No universities found.</p>
       )}
     </div>

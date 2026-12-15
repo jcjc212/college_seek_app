@@ -5,22 +5,55 @@ import ProgTable from "../../components/admin/progTable";
 import TablePage from "../../components/admin/TablePage";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function AdminProgramsPage() {
   const [search, setSearch] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [programs, setPrograms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadPrograms = () => {
-    adminFetch("/api/admin/programs/")
-      .then((res) => res.json())
-      .then((data) => setPrograms(data));
+    setLoading(true);
+    setError(null);
+    adminFetch("/admin/programs/")
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Request failed (${res.status})`);
+        }
+        return res.json();
+      })
+      .then((data) => setPrograms(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
     loadPrograms();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, entriesPerPage]);
+
+  if (loading) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column">
+        <LoadingSpinner message="Loading programs..." fullScreen={true} />;
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column">
+        <p className="text-center text-danger my-5">Error: {error.message}</p>
+      </Container>
+    );
+  }
+
   const filteredPrograms = programs.filter((program) =>
     program.name.toLowerCase().includes(search.toLowerCase()),
   );
@@ -30,6 +63,7 @@ function AdminProgramsPage() {
   const totalEntries = filteredPrograms.length;
 
   const displayedPrograms = filteredPrograms.slice(startIndex, endIndex);
+
   return (
     <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column">
       <div className="d-flex gap-1 flex-column">

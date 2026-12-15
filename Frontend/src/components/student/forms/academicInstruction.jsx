@@ -11,14 +11,14 @@ function AcademicInstruction({ onNext, onBack, isFirstStep, isLastStep }) {
           <h3 className="text-primary-emphasis">Academic Information</h3>
         </div>
         <div>
-          <p>
+          <p className="fs-7 md-fs-6">
             Provide information about your Senior High School academic
             background. Select your Senior High School strand and enter the
             grades you received in your core, applied, and specialized subjects.
           </p>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 fs-7 md-fs-6">
           <ul>
             <li>Senior High School Strand</li>
             <li>

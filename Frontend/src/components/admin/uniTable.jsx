@@ -16,10 +16,7 @@ function UniTable({ universities = [], onRefresh }) {
                 Location
               </th>
               <th className="bg-primary-subtle admin-heading text-start">
-                Tuition Fee
-              </th>
-              <th className="bg-primary-subtle admin-heading text-start">
-                Scholarship
+                Type
               </th>
               <th className="bg-primary-subtle admin-heading text-center">
                 Actions
@@ -34,21 +31,7 @@ function UniTable({ universities = [], onRefresh }) {
                     {university.name}
                   </td>
                   <td className="text-start">{university.city}</td>
-                  <td className="text-start">
-                    ₱{(university.min_tuition ?? 0).toLocaleString()} - ₱
-                    {(university.max_tuition ?? 0).toLocaleString()}
-                  </td>
-                  <td className="text-start">
-                    {university.scholarship_available ? (
-                      <Badge pill className="badge-true">
-                        Yes
-                      </Badge>
-                    ) : (
-                      <Badge pill className="badge-false">
-                        No
-                      </Badge>
-                    )}
-                  </td>
+                  <td className="text-start">{university.type}</td>
                   <td className="text-center">
                     <ViewUni university={university} />{" "}
                     <EditUni university={university} onRefresh={onRefresh} />{" "}
@@ -74,28 +57,8 @@ function UniTable({ universities = [], onRefresh }) {
                 </div>
                 <hr className="my-3 divider-light" />
                 <Row>
-                  <Col className="fs-7 fw-semibold text-start">Tuition Fee</Col>
-                  <Col className="text-end">
-                    ₱{(university.min_tuition ?? 0).toLocaleString()} - ₱
-                    {(university.max_tuition ?? 0).toLocaleString()}
-                  </Col>
-                </Row>
-                <Row className="mt-3">
-                  <Col className="fs-7 fw-semibold text-start">Scholarship</Col>
-                  <Col className="text-end">
-                    <Badge
-                      pill
-                      className={
-                        university.scholarship_available
-                          ? "badge-true align-self-center"
-                          : "badge-false align-self-center"
-                      }
-                    >
-                      {university.scholarship_available
-                        ? "Available"
-                        : "Unavailable"}
-                    </Badge>
-                  </Col>
+                  <Col className="fs-7 fw-semibold text-start">Type</Col>
+                  <Col className="text-end">{university.type}</Col>
                 </Row>
                 <hr className="my-3 divider-light" />
                 <div className="d-flex justify-content-end gap-1">

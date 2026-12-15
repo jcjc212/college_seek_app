@@ -1,3 +1,4 @@
+import requests
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Prefetch
 from django.db.models.functions import Lower
@@ -22,9 +23,34 @@ from django.core.validators import validate_email
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+
+import logging
+import sys
+from pathlib import Path
+import pandas as pd
+from rest_framework.decorators import parser_classes
+from rest_framework.parsers import MultiPartParser, FormParser
+
+from .recommend import reload_ml_model
+
+logger = logging.getLogger(__name__)
+MAX_CSV_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _load_trainer():
+    candidates = [
+        Path(__file__).resolve().parent.parent / "ML",
+        Path(__file__).resolve().parent.parent.parent / "ML",
+        Path(__file__).resolve().parent.parent,
+    ]
+    for path in candidates:
+        if path.exists() and str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+    from run_mixed_smotenc import train_from_dataframe
+    return train_from_dataframe
+
 
 def admin_api(methods):
     def wrap(fn):
@@ -40,15 +66,43 @@ class AdminModelViewSet(viewsets.ModelViewSet):
 
 
 class UniversityViewSet(AdminModelViewSet):
-    queryset = University.objects.all().order_by(Lower("name"))
     serializer_class = UniversitySerializer
+
+    def get_queryset(self):
+        active_programs_qs = Program.objects.filter(is_active=True).order_by("name")
+        return (
+            University.objects.filter(programs__is_active=True)
+            .distinct()
+            .prefetch_related(
+                Prefetch("programs", queryset=active_programs_qs)
+            )
+            .order_by(Lower("name"))
+        )
 
 
 class ProgramViewSet(AdminModelViewSet):
-    queryset = Program.objects.prefetch_related("universities__programs").order_by(Lower("name"))
     serializer_class = ProgramSerializer
 
-
+    def get_queryset(self):
+        active_programs_qs = Program.objects.filter(is_active=True)
+        active_universities_qs = (
+            University.objects.filter(programs__is_active=True)
+            .distinct()
+            .prefetch_related(Prefetch("programs", queryset=active_programs_qs))
+            .order_by(Lower("name"))
+        )
+        return (
+            Program.objects.filter(is_active=True)
+            .prefetch_related(
+                Prefetch(
+                    "universities",
+                    queryset=active_universities_qs,
+                    to_attr="prefetched_active_universities",
+                )
+            )
+            .order_by(Lower("name"))
+        )
+    
 class LoginThrottle(AnonRateThrottle):
     rate = "10/min"
 
@@ -89,16 +143,17 @@ def admin_logout(request):
 
 @admin_api(["GET"])
 def dashboard(request):
+    active_programs = Program.objects.filter(is_active=True)
     programs = (
-        Program.objects
+        active_programs
         .annotate(recommendation_count=Count("recommendation"))
         .order_by("-recommendation_count", Lower("name"))
     )
     return Response({
         "totals": {
             "results": Submission.objects.count(),
-            "programs": Program.objects.count(),
-            "universities": University.objects.count(),
+            "programs": active_programs.count(),
+            "universities": University.objects.filter(programs__is_active=True).distinct().count(),
         },
         "programs": [
             {"id": p.id, "name": p.name, "recommendationCount": p.recommendation_count}
@@ -133,11 +188,14 @@ def submission_list(request):
         })
     return Response(data)
 
-@admin_api(["GET"])
+@admin_api(["GET", "DELETE"])
 def submission_detail(request, result_id):
     submission = get_object_or_404(
         Submission.objects.select_related("strand"), result_id=result_id
     )
+    if request.method == "DELETE":
+        submission.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
     return Response({
         "result_id": submission.result_id,
         "date_submitted": local_date(submission.created_at),
@@ -220,12 +278,12 @@ def change_password(request):
 
     user.set_password(new)
     user.save()
-    Token.objects.filter(user=user).delete()          # old token stops working
+    Token.objects.filter(user=user).delete()
     token = Token.objects.create(user=user)
     return Response({"token": token.key})
 
 
-    class PasswordResetThrottle(AnonRateThrottle):
+class PasswordResetThrottle(AnonRateThrottle):
     rate = "5/min"
 
 
@@ -257,7 +315,11 @@ def forgot_password(request):
         .first()
     )
 
-    if user is not None:
+    if (
+        user is not None
+        and getattr(settings, "BREVO_API_KEY", None)
+        and getattr(settings, "BREVO_SENDER_EMAIL", None)
+    ):
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = PasswordResetTokenGenerator().make_token(user)
         frontend_base = getattr(
@@ -265,22 +327,37 @@ def forgot_password(request):
         ).rstrip("/")
         reset_link = f"{frontend_base}/admin/reset-password/{uid}/{token}"
 
+        payload = {
+            "sender": {
+                "name": "College Seek-App",
+                "email": settings.BREVO_SENDER_EMAIL,
+            },
+            "to": [{"email": user.email}],
+            "subject": "College Seek-App Admin Password Reset",
+            "textContent": (
+                "Hello,\n\n"
+                "We received a request to reset your College Seek-App admin password.\n"
+                "Use the link below to set a new password:\n"
+                f"{reset_link}\n\n"
+                "If you did not request this, you can safely ignore this email."
+            ),
+        }
+
         try:
-            send_mail(
-                subject="College SEEK-APP Admin Password Reset",
-                message=(
-                    "Hello,\n\n"
-                    "A password reset was requested for your College SEEK-APP admin account.\n"
-                    "Use the link below to set a new password:\n"
-                    f"{reset_link}\n\n"
-                    "If you did not request this, you can safely ignore this email."
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
+            response = requests.post(
+                "https://api.brevo.com/v3/smtp/email",
+                json=payload,
+                headers={
+                    "api-key": settings.BREVO_API_KEY,
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                },
+                timeout=30,
             )
-        except Exception:
-            pass
+            print("ADMIN RESET BREVO STATUS:", response.status_code, flush=True)
+            response.raise_for_status()
+        except Exception as exc:
+            print("ADMIN RESET BREVO ERROR:", str(exc), flush=True)
 
     return Response(generic_message, status=status.HTTP_200_OK)
 
@@ -329,5 +406,77 @@ def reset_password(request):
     Token.objects.filter(user=user).delete()
     return Response(
         {"detail": "Password has been reset successfully."},
+        status=status.HTTP_200_OK,
+    )
+
+@admin_api(["POST"])
+def submission_bulk_delete(request):
+    raw_ids = request.data.get("result_ids", [])
+    if not isinstance(raw_ids, list) or not raw_ids:
+        return Response(
+            {"detail": "Provide a non-empty list of result_ids."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    result_ids = [str(rid).strip() for rid in raw_ids if str(rid).strip()]
+    if not result_ids:
+        return Response(
+            {"detail": "No valid result_ids provided."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    deleted_count, _ = Submission.objects.filter(
+        result_id__in=result_ids
+    ).delete()
+    return Response(
+        {"deleted": deleted_count},
+        status=status.HTTP_200_OK,
+    )
+
+
+@admin_api(["POST"])
+@parser_classes([MultiPartParser, FormParser])
+def retrain_model(request):
+    uploaded_file = request.FILES.get("file")
+    if not uploaded_file:
+        return Response(
+            {"error": "Please upload a CSV file."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not uploaded_file.name.lower().endswith(".csv"):
+        return Response(
+            {"error": "Only .csv files are supported."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if uploaded_file.size > MAX_CSV_BYTES:
+        return Response(
+            {"error": "CSV file exceeds the 10 MB size limit."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        train_from_dataframe = _load_trainer()
+        df = pd.read_csv(uploaded_file)
+        summary = train_from_dataframe(df)
+        reload_ml_model()
+    except ModuleNotFoundError:
+        logger.exception("run_mixed_smotenc module not found in deployment")
+        return Response(
+            {"error": "Model training module is unavailable in this deployment."},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    except ValueError as exc:
+        return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+    except Exception:
+        logger.exception("Model retraining failed")
+        return Response(
+            {"error": "Retraining failed due to a server error."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    return Response(
+        {"message": "Model retrained and reloaded successfully.", **summary},
         status=status.HTTP_200_OK,
     )

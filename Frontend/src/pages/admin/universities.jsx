@@ -7,26 +7,58 @@ import AddUni from "../../components/admin/AddUni";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [minTuition, setMinTuition] = useState("");
-  const [maxTuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [universities, setUniversities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadUniversities = () => {
-    adminFetch("/api/admin/universities/")
-      .then((response) => response.json())
+    setLoading(true);
+    setError(null);
+    adminFetch("/admin/universities/")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status})`);
+        }
+        return response.json();
+      })
       .then((data) => {
-        setUniversities(data);
-      });
+        setUniversities(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
   };
+
   useEffect(() => {
     loadUniversities();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedLocation, selectedType, entriesPerPage]);
+
+  if (loading) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+        <LoadingSpinner message="Loading universities..." fullScreen={true} />;
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+        <p className="text-center text-danger my-5">Error: {error.message}</p>
+      </Container>
+    );
+  }
 
   const filteredUniversities = universities.filter((university) => {
     const matchesSearch = university.name
@@ -36,13 +68,10 @@ function AdminUniversitiesPage() {
       selectedLocation.length > 0
         ? selectedLocation.includes(university.city)
         : true;
-    const matchesTuition =
-      (minTuition !== ""
-        ? university.min_tuition >= Number(minTuition)
-        : true) &&
-      (maxTuition !== "" ? university.max_tuition <= Number(maxTuition) : true);
+    const matchesType =
+      selectedType.length > 0 ? selectedType.includes(university.type) : true;
 
-    return matchesSearch && matchesLocation && matchesTuition;
+    return matchesSearch && matchesLocation && matchesType;
   });
 
   const startIndex = (currentPage - 1) * entriesPerPage;
@@ -81,10 +110,8 @@ function AdminUniversitiesPage() {
         <UniversityFilter
           selectedLocation={selectedLocation}
           setSelectedLocation={setSelectedLocation}
-          minTuition={minTuition}
-          setMinTuition={setMinTuition}
-          maxTuition={maxTuition}
-          setMaxTuition={setMaxTuition}
+          selectedType={selectedType}
+          setSelectedType={setSelectedType}
         />
       </div>
 

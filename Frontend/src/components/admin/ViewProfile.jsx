@@ -3,7 +3,6 @@ import { Button, Row, Col } from "react-bootstrap";
 function ViewProfile({ adminProfile, setIsEditing }) {
   const fields = [
     ["Name", adminProfile.full_name],
-    ["Username", adminProfile.username],
     ["Email Address", adminProfile.email || "Not set"],
     ["Role", adminProfile.role],
   ];

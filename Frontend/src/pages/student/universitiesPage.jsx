@@ -4,40 +4,40 @@ import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
 import { useState } from "react";
 import SearchBar from "../../components/common/SearchBar";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function StudUniv() {
   const [search, setSearch] = useState("");
-  const [universities, setUniversities] = useState([]);  
+  const [universities, setUniversities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
-  const [min_tuition, setMinTuition] = useState("");
-  const [max_tuition, setMaxTuition] = useState("");
+  const [selectedType, setSelectedType] = useState([]);
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   useEffect(() => {
-      fetch(`${BASEURL}/api/universities/`)
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Network response was not ok");
-          }
-          return response.json();
-        })
-        .then((data) => setUniversities(data))
-        .catch((err) => setError(err))
-        .finally(() => setLoading(false));
-    }, [BASEURL]);
+    fetch(`${BASEURL}/universities/`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => setUniversities(data))
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  }, [BASEURL]);
 
-    
-    if (loading) {
-      return <p className="text-center text-muted">Loading universities...</p>;
-    }
+  if (loading) {
+    return (
+      <LoadingSpinner message="Loading universities..." fullScreen={false} />
+    );
+  }
 
-    if (error) {
-      return <p className="text-center text-danger">Error: {error.message}</p>;
-    }
-
+  if (error) {
+    return <p className="text-center text-danger">Error: {error.message}</p>;
+  }
 
   const filteredUniversities = universities.filter((university) => {
     const matchesSearch = (university.name || "")
@@ -47,13 +47,10 @@ function StudUniv() {
       selectedLocation.length > 0
         ? selectedLocation.includes(university.city)
         : true;
-    const matchesTuition =
-      (min_tuition !== ""
-        ? university.min_tuition >= Number(min_tuition)
-        : true) &&
-      (max_tuition !== "" ? university.max_tuition <= Number(max_tuition) : true);
+    const matchesType =
+      selectedType.length > 0 ? selectedType.includes(university.type) : true;
 
-    return matchesSearch && matchesLocation && matchesTuition;
+    return matchesSearch && matchesLocation && matchesType;
   });
 
   return (
@@ -98,10 +95,8 @@ function StudUniv() {
         <UniversityFilter
           selectedLocation={selectedLocation}
           setSelectedLocation={setSelectedLocation}
-          minTuition={min_tuition}
-          setMinTuition={setMinTuition}
-          maxTuition={max_tuition}
-          setMaxTuition={setMaxTuition}
+          selectedType={selectedType}
+          setSelectedType={setSelectedType}
         />
       </div>
 

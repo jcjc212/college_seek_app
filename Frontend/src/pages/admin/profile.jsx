@@ -5,6 +5,7 @@ import { adminFetch } from "../../utils/api";
 import EditProfile from "../../components/admin/EditProfile";
 import ViewProfile from "../../components/admin/ViewProfile";
 import ChangePassword from "../../components/admin/ChangePassword";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
@@ -14,7 +15,7 @@ function ProfilePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    adminFetch("/api/admin/profile/")
+    adminFetch("/admin/profile/")
       .then((res) => {
         if (!res.ok) throw new Error(`Server returned ${res.status}`);
         return res.json();
@@ -26,9 +27,20 @@ function ProfilePage() {
       });
   }, []);
 
-  if (error) return <p className="text-danger mt-5">{error}</p>;
-  if (!adminProfile)
-    return <p className="text-muted mt-5">Loading profile...</p>;
+  if (error) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
+        <p className="text-center text-danger my-5">{error}</p>
+      </Container>
+    );
+  }
+  if (!adminProfile) {
+    return (
+      <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">
+        <LoadingSpinner message="Loading profile..." fullScreen={true} />
+      </Container>
+    );
+  }
 
   return (
     <Container className="py-4 px-3 px-md-5 d-flex w-100 flex-column gap-4 admin-pages">

@@ -3,7 +3,6 @@ from sklearn.naive_bayes import GaussianNB
 
 
 class MixedNaiveBayes:
-    """Naive Bayes for grades + RIASEC (Gaussian) plus a weighted strand term."""
 
     def __init__(self, alpha=0.001, strand_weight=3.0, var_smoothing=1e-9):
         self.alpha = alpha
@@ -11,22 +10,23 @@ class MixedNaiveBayes:
         self.var_smoothing = var_smoothing
 
     def fit(self, X_numeric, X_strand, y):
-        X_numeric = np.asarray(X_numeric, dtype=float)
-        X_strand = np.asarray(X_strand).astype(str)
-        y = np.asarray(y).astype(str)
+        X_numeric = np.asarray(X_numeric, dtype=float) # for grades and RIASEC scores
+        X_strand = np.asarray(X_strand).astype(str) # for strand
+        y = np.asarray(y).astype(str) # for target program
 
-        # Gaussian part: average and spread of each number, per program
+        # Gaussian
         self.gaussian_nb_ = GaussianNB(var_smoothing=self.var_smoothing)
         self.gaussian_nb_.fit(X_numeric, y)
         self.classes_ = self.gaussian_nb_.classes_
         self.strands_ = np.unique(X_strand)
 
-    
+        # Categorical
         n_strands = len(self.strands_)
         self.strand_log_prob_ = []
         self.unseen_log_prob_ = []
         for program in self.classes_:
-            strands_in_program = X_strand[y == program]
+            strands_in_program = X_strand[y == program] # extracts the strand per program
+            # calculates probability
             denominator = len(strands_in_program) + self.alpha * n_strands
             table = {
                 strand: np.log((np.sum(strands_in_program == strand) + self.alpha) / denominator)

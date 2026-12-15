@@ -25,6 +25,7 @@ class Program(models.Model):
     s_fit = models.PositiveSmallIntegerField(default=0)
     e_fit = models.PositiveSmallIntegerField(default=0)
     c_fit = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
     
     def __str__(self):
         return self.name
@@ -33,6 +34,7 @@ class University(models.Model):
     name = models.CharField(max_length=200, unique=True)
     address = models.CharField(max_length=255, blank=True, null=True)
     barangay = models.CharField(max_length=100, blank=True, null=True)
+    type = models.CharField(max_length=100, null=True, blank=True)
     city = models.CharField(max_length=100, blank=True, null=True)
     province = models.CharField(max_length=100, default="Laguna", blank=True, null=True)
     email = models.CharField(max_length=255, blank=True, null=True)
@@ -43,6 +45,8 @@ class University(models.Model):
     max_tuition = models.PositiveIntegerField(default=0, null=True, blank=True)
     admission_requirements = models.TextField(blank=True, null=True)  
     scholarship_available = models.BooleanField(default=False, null=True, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
     programs = models.ManyToManyField(
         Program, through="UniversityProgram", related_name="universities"
     )

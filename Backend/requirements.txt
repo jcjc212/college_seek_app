@@ -8,7 +8,7 @@ Django==6.0.3
 django-cors-headers==4.9.0
 djangorestframework==3.18.3
 docutils==0.23
-dnspython==3.9.0
+dnspython==2.9.2
 filetype==1.2.0
 gunicorn==27.0.1
 idna==3.18

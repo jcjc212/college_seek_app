@@ -318,9 +318,17 @@ def _normalize_result_id(raw_id):
     cleaned = re.sub(r"^result\s*id\s*:?\s*", "", (raw_id or "").strip(), flags=re.IGNORECASE)
     return cleaned.strip().upper()
 
+
+@api_view(["GET"])
 def result_detail(request, result_id):
     normalized_id = _normalize_result_id(result_id)
-    submission = get_object_or_404(Submission, result_id__iexact=normalized_id)
+    if not normalized_id:
+        return Response({"detail": "Result ID not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        submission = Submission.objects.get(result_id__iexact=normalized_id)
+    except (Submission.DoesNotExist, ValidationError):
+        return Response({"detail": "Result ID not found."}, status=status.HTTP_404_NOT_FOUND)
 
     score_rows = sorted(
         submission.riasec_scores.all(),

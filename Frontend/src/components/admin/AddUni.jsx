@@ -317,11 +317,13 @@ function AddUni({ onRefresh }) {
               <Form.Label className="fs-7 text-primary fw-semibold mb-0">
                 Programs Offered by the University
               </Form.Label>
-              <SearchBar
-                search={search}
-                setSearch={setSearch}
-                placeholder="Search Program..."
-              />
+              <div style={{ width: "100%", maxWidth: "200px" }}>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search..."
+                />
+              </div>
             </div>
             <div className="d-flex flex-column gap-2">
               {filteredPrograms.map((program) => (

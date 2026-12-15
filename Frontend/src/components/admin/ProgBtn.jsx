@@ -60,11 +60,13 @@ function ViewProg({ program }) {
               <p className="admin-heading text-primary">
                 Universities offering the program
               </p>
-              <SearchBar
-                search={search}
-                setSearch={setSearch}
-                placeholder="Search University..."
-              />
+              <div style={{ width: "100%", maxWidth: "200px" }}>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search..."
+                />
+              </div>
             </div>
             {filteredUniversities.map((university) => (
               <div
@@ -184,11 +186,13 @@ function EditProg({ program, onRefresh }) {
               <Form.Label className="fs-7 fw-semibold text-primary p-0 m-0">
                 Universities offering the program
               </Form.Label>
-              <SearchBar
-                search={search}
-                setSearch={setSearch}
-                placeholder="Search University..."
-              />
+              <div style={{ width: "100%", maxWidth: "200px" }}>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search..."
+                />
+              </div>
             </div>
             {filteredUniversities.map((university) => (
               <div

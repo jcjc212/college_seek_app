@@ -10,7 +10,11 @@ import {
 } from "react-bootstrap";
 import SearchBar from "../common/SearchBar";
 import { adminFetch } from "../../utils/api";
-
+const toUrl = (raw) => {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
 function ViewUni({ university }) {
   const [show, setShow] = useState(false);
   const handleShow = () => setShow(true);
@@ -59,28 +63,44 @@ function ViewUni({ university }) {
                 {university.name}
               </h5>
               <div className="d-flex align-items-center gap-1 flex-shrink-0">
-                <Button
-                  className="fs-4 icon-btn border-0 d-inline-flex align-items-center justify-content-center"
-                  variant="icon-transparent"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <i className="bi bi-facebook"></i>
-                </Button>
-                <Button
-                  className="rounded-pill d-none d-md-inline-flex align-items-center justify-content-center fs-8 px-3 py-1 lh-1"
-                  size="sm"
-                  variant="outline-primary"
-                >
-                  Visit Website
-                </Button>
-                <Button
-                  className="fs-5 icon-btn rounded-circle border-0 d-inline-flex d-md-none align-items-center justify-content-center"
-                  variant="outline-primary"
-                  size="sm"
-                >
-                  <i className="bi bi-box-arrow-up-right"></i>
-                </Button>
+                {university.facebook?.trim() && (
+                  <Button
+                    href={toUrl(university.facebook)}
+                    className="fs-4 icon-btn border-0 d-inline-flex align-items-center justify-content-center"
+                    variant="icon-transparent"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${university.name} Facebook page`}
+                  >
+                    <i className="bi bi-facebook"></i>
+                  </Button>
+                )}
+
+                {university.website?.trim() && (
+                  <>
+                    <Button
+                      href={toUrl(university.website)}
+                      className="rounded-pill d-none d-md-inline-flex align-items-center justify-content-center fs-8 px-3 py-2 lh-1"
+                      size="sm"
+                      variant="outline-primary"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Visit Website
+                    </Button>
+                    <Button
+                      href={toUrl(university.website)}
+                      className="fs-5 icon-btn rounded-circle border-0 d-inline-flex d-md-none align-items-center justify-content-center"
+                      variant="outline-primary"
+                      size="sm"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${university.name} website`}
+                    >
+                      <i className="bi bi-globe"></i>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
             <div className="d-flex gap-2 align-items-start">
@@ -168,11 +188,13 @@ function ViewUni({ university }) {
                 <span className="fw-semibold text-primary fs-8">
                   Programs Offered
                 </span>
-                <SearchBar
-                  search={search}
-                  setSearch={setSearch}
-                  placeholder="Search Program..."
-                />
+                <div style={{ width: "100%", maxWidth: "200px" }}>
+                  <SearchBar
+                    search={search}
+                    setSearch={setSearch}
+                    placeholder="Search..."
+                  />
+                </div>
               </div>
               <div className="d-flex flex-wrap gap-2 mt-1">
                 {filteredPrograms.map((name) => (
@@ -199,34 +221,78 @@ function ViewUni({ university }) {
 }
 
 function EditUni({ university, onRefresh }) {
-  const toForm = (u) => ({
-    name: u.name ?? "",
-    website: u.website ?? "",
-    facebook: u.facebook ?? "",
-    address: u.address ?? "",
-    type: u.type ?? "",
-    barangay: u.barangay ?? "",
-    city: u.city ?? "",
-    province: u.province ?? "",
-    phone: u.phone ?? "",
-    email: u.email ?? "",
-    min_tuition: u.min_tuition ?? "",
-    max_tuition: u.max_tuition ?? "",
-    admission_requirements: u.admission_requirements ?? "",
-    program_ids: u.program_ids ?? [],
+  const extractProgramIds = (u, programsList = []) => {
+    if (Array.isArray(u?.program_ids) && u.program_ids.length > 0) {
+      return u.program_ids
+        .map((item) =>
+          typeof item === "object" && item !== null ? item.id : item,
+        )
+        .filter((id) => id !== undefined && id !== null);
+    }
+
+    const raw = u?.programs ?? u?.offered_programs ?? [];
+    if (!Array.isArray(raw)) return [];
+
+    return raw
+      .map((item) => {
+        if (typeof item === "object" && item !== null) return item.id;
+        if (typeof item === "number") return item;
+        const match = programsList.find(
+          (p) =>
+            p.name.trim().toLowerCase() === String(item).trim().toLowerCase(),
+        );
+        return match ? match.id : null;
+      })
+      .filter((id) => id !== undefined && id !== null);
+  };
+
+  const toForm = (u, programsList = []) => ({
+    name: u?.name ?? "",
+    website: u?.website ?? "",
+    facebook: u?.facebook ?? "",
+    address: u?.address ?? "",
+    type: u?.type ?? "",
+    barangay: u?.barangay ?? "",
+    city: u?.city ?? "",
+    province: u?.province ?? "",
+    phone: u?.phone ?? "",
+    email: u?.email ?? "",
+    min_tuition: u?.min_tuition ?? "",
+    max_tuition: u?.max_tuition ?? "",
+    admission_requirements: u?.admission_requirements ?? "",
+    program_ids: extractProgramIds(u, programsList),
   });
 
   const [form, setForm] = useState(toForm(university));
   const [show, setShow] = useState(false);
   const [allPrograms, setAllPrograms] = useState([]);
 
-  const handleShow = () => {
-    setForm(toForm(university));
+  const handleShow = async () => {
+    setForm(toForm(university, allPrograms));
     setShow(true);
-    adminFetch("/admin/programs/")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
-      .catch(() => {});
+
+    try {
+      const programsRes = await adminFetch("/admin/programs/");
+      const programsData = programsRes.ok ? await programsRes.json() : [];
+      const list = Array.isArray(programsData) ? programsData : [];
+      setAllPrograms(list);
+
+      let sourceUni = university;
+      const detailRes = await adminFetch(
+        `/admin/universities/${university.id}/`,
+      );
+      if (detailRes.ok) {
+        sourceUni = await detailRes.json();
+      }
+
+      setForm((prev) => ({
+        ...prev,
+        ...toForm(sourceUni, list),
+        program_ids: extractProgramIds(sourceUni, list),
+      }));
+    } catch (err) {
+      console.error("Failed to load edit university data:", err);
+    }
   };
   const handleClose = () => setShow(false);
 
@@ -243,6 +309,13 @@ function EditUni({ university, onRefresh }) {
         : [...prev.program_ids, id],
     }));
 
+  const formatMultiContact = (raw) => {
+    const items = String(raw || "")
+      .split(/\r?\n|[,;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    return items.length > 0 ? items.join("\n") : null;
+  };
   const handleSave = async () => {
     if (!form.name.trim()) {
       alert("University name is required.");
@@ -258,8 +331,8 @@ function EditUni({ university, onRefresh }) {
       barangay: empty(form.barangay),
       city: empty(form.city),
       province: empty(form.province),
-      phone: empty(form.phone),
-      email: empty(form.email),
+      phone: formatMultiContact(form.phone),
+      email: formatMultiContact(form.email),
       min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
       max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
       type: form.type === "" ? null : form.type,
@@ -341,12 +414,28 @@ function EditUni({ university, onRefresh }) {
             <Row className="g-2">
               <Col xs={12} md={6}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-1">Website</Form.Label>
+                  <Form.Label className="fs-9 mb-1">Phone</Form.Label>
                   <Form.Control
-                    type="text"
+                    as="textarea"
+                    rows={2}
                     size="sm"
-                    name="website"
-                    value={form.website}
+                    name="phone"
+                    placeholder="One per line or separated by commas"
+                    value={form.phone}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group>
+                  <Form.Label className="fs-9 mb-1">Email</Form.Label>
+                  <Form.Control
+                    as="textarea"
+                    rows={2}
+                    size="sm"
+                    name="email"
+                    placeholder="One per line or separated by commas"
+                    value={form.email}
                     onChange={handleChange}
                   />
                 </Form.Group>
@@ -493,11 +582,13 @@ function EditUni({ university, onRefresh }) {
               <Form.Label className="fs-7 text-primary fw-semibold mb-0">
                 Programs Offered by the University
               </Form.Label>
-              <SearchBar
-                search={search}
-                setSearch={setSearch}
-                placeholder="Search University..."
-              />
+              <div style={{ width: "100%", maxWidth: "200px" }}>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search..."
+                />
+              </div>
             </div>
             <div className="d-flex flex-column gap-2">
               {filteredPrograms.map((program) => (

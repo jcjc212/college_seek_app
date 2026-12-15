@@ -26,13 +26,31 @@ function SubResults() {
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
+  const [showUniversities, setShowUniversities] = useState(false);
   const [mapMode, setMapMode] = useState(false);
+
+  const handleSelectProgram = (program) => {
+    setSelectedProgram(program);
+    setShowUniversities(true);
+    if (window.innerWidth < 992) {
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handleBack = () => {
+    setShowUniversities(false);
+    window.scrollTo(0, 0);
+  };
+
+  const hideOnMobileUniView = showUniversities ? "d-none d-lg-flex" : "";
 
   useEffect(() => {
     setMeta(null);
     setResult(null);
     setError("");
     setSelectedProgram(null);
+    setShowUniversities(false);
+    setMapMode(false);
 
     Promise.all([
       adminFetch(`/admin/submissions/${id}/`),
@@ -59,9 +77,10 @@ function SubResults() {
     return <LoadingSpinner message="Loading results..." fullScreen={true} />;
 
   return (
-    <Container className="py-4 px-md-5 px-3 vh-100 overflow-scroll">
-      <Row className="text-start text-primary mb-4">
-        <div className="d-flex gap-2 mb-3 align-items-center">
+    <Container className="min-vh-100 py-4 px-md-5 px-3">
+      {/* Admin Header */}
+      <Row className={`text-start text-primary mb-4 ${hideOnMobileUniView}`}>
+        <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">
           <Button
             onClick={() => window.history.back()}
             variant="transparent"
@@ -75,7 +94,7 @@ function SubResults() {
             {meta.result_id}
           </h6>
 
-          <p className="d-flex justify-content-start admin-subheading ml-2">
+          <p className="d-flex justify-content-start admin-subheading mb-0 ms-2">
             {formatDate(meta.date_submitted)}
             {meta.strand && ` · ${meta.strand}`}
           </p>
@@ -83,29 +102,67 @@ function SubResults() {
         <hr className="w-100 my-0 divider" />
       </Row>
 
-      <Row className="px-md-5 px-2">
-        <RiasecGraph results={result.riasec} />
+      {/* RIASEC Graph */}
+      <Row className={`px-md-5 px-2 ${hideOnMobileUniView}`}>
+        <Col xs={12}>
+          <RiasecGraph results={result.riasec} />
+        </Col>
       </Row>
 
-      <Row className="d-flex justify-content-center gap-5 gap-md-0 align-items-stretch py-5 px-md-5 pt-3 text-start h-90">
-        <Col className="h-100">
-          <div className="mb-3">
-            <h4 className="fw-semibold text-primary">Programs</h4>
+      {/* Programs & Universities Split Layout */}
+      <Row className="d-flex justify-content-center align-items-stretch p-md-5 p-2 text-start h-90 results-split-row">
+        <Col
+          xs={12}
+          lg={4}
+          className={`h-100 ${showUniversities ? "d-none d-lg-block" : ""}`}
+        >
+          <div className="mb-3 px-2">
+            <h3 className="fw-semibold text-primary">Programs</h3>
+            <p className="text-muted small mb-0 d-lg-none">
+              Select program to view universities offering it.
+            </p>
           </div>
-          <div className="h-100 overflow-auto scroll px-1">
+          <div className="h-100 overflow-scroll px-1">
             <ProgramResult
               programs={result.programs}
-              onSelectProgram={setSelectedProgram}
+              onSelectProgram={handleSelectProgram}
               selectedProgram={selectedProgram}
             />
           </div>
         </Col>
-        <Col md={8} className="h-100">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h4 className="fw-semibold text-primary">Universities</h4>
+
+        <Col
+          xs={12}
+          lg={8}
+          className={`h-100 ${showUniversities ? "" : "d-none d-lg-block"}`}
+        >
+          <Button
+            variant="outline-primary"
+            size="md"
+            className="d-lg-none mb-3 border-0"
+            onClick={handleBack}
+          >
+            <span>
+              <i className="bi bi-chevron-left"></i>
+            </span>
+            Back to Programs
+          </Button>
+
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-2">
+            <div>
+              <h3 className="fw-semibold text-primary mb-0">Universities</h3>
+              {selectedProgram && (
+                <p className="text-muted small mb-0 mt-2 d-lg-none">
+                  <span className="fw-semibold text-primary">
+                    {selectedProgram.name || selectedProgram.program_name}
+                  </span>
+                </p>
+              )}
+            </div>
+
             <div className="d-flex align-items-center gap-2">
               <Button
-                variant="primary"
+                variant="brand"
                 size="sm"
                 onClick={() => setMapMode((prev) => !prev)}
               >
@@ -119,8 +176,9 @@ function SubResults() {
               />
             </div>
           </div>
-          <div className="m-2 h-100 overflow-hidden">
-            {selectedProgram && (
+
+          <div className="border rounded m-2 h-100 overflow-auto scroll">
+            {selectedProgram ? (
               <UniversityResult
                 program={selectedProgram}
                 selectedLocation={selectedLocation}
@@ -128,6 +186,16 @@ function SubResults() {
                 setSelectedType={setSelectedType}
                 mapMode={mapMode}
               />
+            ) : (
+              <div className="h-100 d-flex flex-column align-items-center bg-white justify-content-center text-center p-4 text-muted">
+                <p className="fw-semibold text-primary mb-1">
+                  Select a program to see universities
+                </p>
+                <p className="small mb-0">
+                  Choose any recommended program on the left to view schools
+                  that offer it.
+                </p>
+              </div>
             )}
           </div>
         </Col>

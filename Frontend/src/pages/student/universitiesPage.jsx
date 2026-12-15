@@ -120,22 +120,46 @@ function StudUniv() {
         </Row>
       </div>
 
-      <div className="mt-3 d-flex align-items-center gap-2">
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-          placeholder="Search University"
-        />
-        <UniversityFilter
-          selectedLocation={selectedLocation}
-          setSelectedLocation={setSelectedLocation}
-          selectedType={selectedType}
-          setSelectedType={setSelectedType}
-        />
+      <div className="mt-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-md-between gap-2">
+        <div className="d-flex flex-row align-items-center gap-2 flex-grow-1 min-w-0">
+          <div
+            className="flex-grow-1 flex-md-grow-0 min-w-0"
+            style={{ width: "100%", maxWidth: "340px" }}
+          >
+            <SearchBar
+              search={search}
+              setSearch={setSearch}
+              placeholder="Search University"
+            />
+          </div>
+          <div className="flex-shrink-0">
+            <UniversityFilter
+              selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
+              selectedType={selectedType}
+              setSelectedType={setSelectedType}
+            />
+          </div>
+        </div>
+
+        <p className="fs-7 text-primary mb-0 ms-md-auto flex-shrink-0">
+          Showing{" "}
+          <strong className="text-primary">
+            {filteredUniversities.length}
+          </strong>{" "}
+          {filteredUniversities.length === 1 ? "university" : "universities"}
+          {filteredUniversities.length !== universities.length && (
+            <>
+              {" "}
+              of <strong className="text-dark">{universities.length}</strong>
+            </>
+          )}
+        </p>
       </div>
 
       <UniversitiesList
         universities={filteredUniversities}
+        totalCount={universities.length}
         registerLetterRef={registerLetterRef}
       />
 

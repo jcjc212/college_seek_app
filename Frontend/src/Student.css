@@ -523,3 +523,24 @@ img {
   -webkit-touch-callout: none;
   pointer-events: none;
 }
+
+@keyframes uniCardSettle {
+  from {
+    opacity: 0.35;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uni-card-animate {
+  animation: uniCardSettle 380ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uni-card-animate {
+    animation: none;
+  }
+}

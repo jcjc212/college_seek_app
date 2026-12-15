@@ -1,7 +1,8 @@
 import "../../Student.css";
 import { Row, Col, Button } from "react-bootstrap";
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect, useRef, useState } from "react";
 
+const FILTER_MS = 380;
 const parseContactList = (value) => {
   if (!value) return [];
   const items = Array.isArray(value) ? value : String(value).split(/[,;|\n]+/);
@@ -99,7 +100,7 @@ function UniversitiesList({ universities, registerLetterRef }) {
                 )}
 
                 {emailList.length > 0 && (
-                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2 text-break">
                     <i className="bi bi-envelope-fill text-primary flex-shrink-0" />
                     <span>
                       {emailList.map((email, index) => (
@@ -118,8 +119,8 @@ function UniversitiesList({ universities, registerLetterRef }) {
                 )}
 
                 {university.facebook?.trim() && (
-                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
-                    <i className="bi bi-globe text-primary flex-shrink-0" />
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2 text-break">
+                    <i className="bi bi-facebook text-primary flex-shrink-0" />
                     <a
                       href={toUrl(university.facebook)}
                       target="_blank"
@@ -132,8 +133,8 @@ function UniversitiesList({ universities, registerLetterRef }) {
                 )}
 
                 {university.website?.trim() && (
-                  <p className="fs-7 d-flex align-items-center gap-2 mb-2">
-                    <i className="bi bi-facebook text-primary flex-shrink-0" />
+                  <p className="fs-7 d-flex align-items-center gap-2 mb-2 text-break">
+                    <i className="bi bi-globe text-primary flex-shrink-0" />
                     <a
                       href={toUrl(university.website)}
                       target="_blank"

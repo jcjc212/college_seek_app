@@ -108,7 +108,7 @@ function AdminSubmissionsPage() {
   if (loading) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
-        <LoadingSpinner message="Loading submissions..." fullScreen={true} />;
+        <LoadingSpinner message="Loading results..." fullScreen={true} />;
       </Container>
     );
   }

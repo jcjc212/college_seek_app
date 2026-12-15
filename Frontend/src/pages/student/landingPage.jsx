@@ -7,7 +7,7 @@ import Sprite0a from "../../assets/Sprite 0 a.svg";
 import Sprite0b from "../../assets/Sprite 0 b.svg";
 import Sprite1 from "../../assets/Sprite 1.png";
 import ScrollReveal from "../../components/common/ScrollReveal";
-
+import "../../Student.css";
 function LandingPage() {
   const navigate = useNavigate();
   const seekRef = useRef(null);
@@ -350,6 +350,8 @@ function LandingPage() {
               src={Sprite1}
               alt="Sprite 1"
               className="img-fluid mb-3 bg-transparent landing-sprite-1"
+              oncontextmenu="return false;"
+              ondragstart="return false;"
             />
           </div>
 

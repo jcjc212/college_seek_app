@@ -516,3 +516,10 @@ li:last-child {
 .vh-90 {
   height: 90vh;
 }
+
+img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}

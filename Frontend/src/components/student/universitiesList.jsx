@@ -1,6 +1,6 @@
-import React from "react";
 import "../../Student.css";
 import { Row, Col, Button } from "react-bootstrap";
+import React, { useMemo } from "react";
 
 const parseContactList = (value) => {
   if (!value) return [];
@@ -18,16 +18,35 @@ function removeHttps(value) {
   return (value || "").trim().replace(/^(https?:\/\/)?(www\.)?/i, "");
 }
 
-function UniversitiesList({ universities, programs }) {
-  const sortedUniversities = [...universities].sort((a, b) =>
-    (a.name || "").localeCompare(b.name || "", undefined, {
-      sensitivity: "base",
-    }),
-  );
+function getInitialLetter(name) {
+  const firstChar = (name || "").trim().charAt(0).toUpperCase();
+  return /[A-Z]/.test(firstChar) ? firstChar : "#";
+}
+function UniversitiesList({ universities, registerLetterRef }) {
+  const sortedUniversities = useMemo(() => {
+    return [...universities].sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "", undefined, {
+        sensitivity: "base",
+      }),
+    );
+  }, [universities]);
 
+  const firstIndexByLetter = useMemo(() => {
+    const map = {};
+    sortedUniversities.forEach((uni, i) => {
+      const letter = getInitialLetter(uni.name);
+      if (map[letter] === undefined) {
+        map[letter] = i;
+      }
+    });
+    return map;
+  }, [sortedUniversities]);
   return (
     <div className="mt-3">
-      {sortedUniversities.map((university) => {
+      {sortedUniversities.map((university, i) => {
+        const letter = getInitialLetter(university.name);
+        const isFirstForLetter = firstIndexByLetter[letter] === i;
+
         const fullAddress = [
           university.address,
           university.barangay,
@@ -45,6 +64,13 @@ function UniversitiesList({ universities, programs }) {
         return (
           <div
             key={university.id}
+            ref={
+              isFirstForLetter && registerLetterRef
+                ? (el) => registerLetterRef(letter, el)
+                : null
+            }
+            data-letter={letter}
+            style={{ scrollMarginTop: "5.5rem" }}
             className="mb-3 border border-primary-subtle bg-white rounded text-start p-4 university-card"
           >
             <Row className="h-100">

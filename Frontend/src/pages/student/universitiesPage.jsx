@@ -88,7 +88,7 @@ function StudUniv() {
   }
 
   return (
-    <Container className="px-md-0 ps-4 pe-4 pe-4 pe-sm-5">
+    <Container className="px-md-0 ps-4 pe-4 pe-sm-5">
       <div className="bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
         <Row className="align-items-center g-3 p-3">
           <Col xs={"auto"}>
@@ -154,12 +154,12 @@ function StudUniv() {
                 type="button"
                 disabled={!hasMatches}
                 onClick={() => handleJumpToLetter(letter)}
-                className={`btn btn-link p-0 text-decoration-none fw-semibold text-secondary text-opacity-75 ${
+                className={`btn btn-link p-0 text-decoration-none fw-semibold ${
                   isActive
-                    ? "text-primary text-decoration-underline"
+                    ? "text-primary text-opacity-100 text-decoration-underline"
                     : hasMatches
-                      ? "text-dark"
-                      : "text-muted opacity-50"
+                      ? "text-dark text-opacity-75"
+                      : "text-secondary text-opacity-25"
                 }`}
                 style={{ fontSize: "0.7rem", minWidth: "1.1rem" }}
               >

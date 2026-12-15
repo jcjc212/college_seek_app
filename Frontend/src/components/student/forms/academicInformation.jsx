@@ -71,16 +71,81 @@ function AcademicInformation({
   const selectedStrand = answers?.strand ?? null;
 
   const grade11Subjects = allStrandSubjects.filter(
-    (s) => Number(s.grade_level) === 11,
+    (subject) => Number(subject.grade_level) === 11
   );
 
   const grade12Subjects = allStrandSubjects.filter(
-    (s) => Number(s.grade_level) === 12,
+    (subject) => Number(subject.grade_level) === 12
   );
+
+  const getGradeVerification = (gradeLevel, expectedSubjects) => {
+    const gradeResults = (ocrResults || []).filter(
+      (item) =>
+        item.matched &&
+        Number(item.grade_level) === gradeLevel
+    );
+
+    const matchedById = new Map(
+      gradeResults.map((item) => [
+        Number(item.subject_id),
+        item,
+      ])
+    );
+
+    const rows = expectedSubjects.map((subject) => {
+      const result = matchedById.get(Number(subject.id));
+
+      if (!result) {
+        return { ...subject, status: "not-detected", grade: null };
+      }
+
+      if (result.grade === null || result.grade === undefined || result.grade === "") {
+        return {
+          ...subject,
+          status: "grade-missing",
+          grade: null,
+        };
+      } 
+
+      return {
+        ...subject,
+        status: "matched",
+        grade: result.grade,
+     };
+    });
+
+    const matchedCount = rows.filter(
+      (item) => item.status !== "not-detected"
+    ).length;
+
+    const gradeMissingCount = rows.filter(
+      (item) => item.status === "grade-missing"
+    ).length;
+
+    const missingCount = rows.filter(
+      (item) => item.status === "not-detected"
+    ).length;
+
+    return {
+      rows,
+      matchedCount: rows.filter(
+        (item) => item.status !== "not-detected"
+      ).length,
+      gradeMissingCount: rows.filter(
+        (item) => item.status === "grade-missing"
+      ).length,
+      missingCount: rows.filter(
+        (item) => item.status === "not-detected"
+      ).length,
+      total: expectedSubjects.length,
+    };
+  };
+
 
   const missingGrade11 = grade11Subjects.filter(
     (s) => !hasEnteredGrade(answers?.[`subject-${s.id}`]),
   );
+
   const allGrade11Answered =
     grade11Subjects.length === 0 || missingGrade11.length === 0;
 
@@ -196,33 +261,25 @@ function AcademicInformation({
   }, [BASEURL]);
 
   useEffect(() => {
-    setOcrResults(null);
-    setOcrError("");
-    setSubmitError("");
     if (!selectedStrand) {
       setAllStrandSubjects([]);
-      setSubjects([]);
+      setOcrResults(null);
       return;
     }
+
     fetch(`${BASEURL}/subjects/?strand=${selectedStrand}`)
       .then((response) => {
         if (!response.ok) {
-          throw new Error("Failed to load subjects");
+          throw new Error("Failed to load strand subjects.");
         }
         return response.json();
       })
-      .then((data) => {
-        setAllStrandSubjects(data);
-        setSubjects(
-          data.filter((s) => Number(s.grade_level) === selectedGrade),
-        );
-      })
+      .then(setAllStrandSubjects)
       .catch((error) => {
-        console.error("Error fetching subjects:", error);
+        console.error("Error fetching all strand subjects:", error);
         setAllStrandSubjects([]);
-        setSubjects([]);
       });
-  }, [selectedStrand, BASEURL]);
+    }, [selectedStrand]);
 
   useEffect(() => {
     setSubjects(
@@ -269,12 +326,13 @@ function AcademicInformation({
       if (!res.ok)
         throw new Error(data.error || "Scan failed. Please try again.");
 
-      const incoming = data.subjects || [];
-      incoming.forEach((s) => {
-        if (s.matched && s.subject_id != null && s.grade_band) {
-          onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
+      data.subjects.forEach((s) => {
+        if (s.matched && s.grade_band) {
+          onAnswer(`subject-${s.subject_id}`, s.grade_band);
         }
       });
+
+      setOcrResults(data.subjects);
 
       setOcrResults((prev) => {
         const existing = prev ?? [];
@@ -403,52 +461,172 @@ function AcademicInformation({
             {ocrError && <p className="text-danger">{ocrError}</p>}
 
             {ocrResults && (
-              <div className="border border-success rounded p-3 my-3">
-                <h5>Recognized Subjects and Grades</h5>
+            <>
+              {[
+                {
+                  title: "Grade 11",
+                  gradeLevel: 11,
+                  expectedSubjects: grade11Subjects,
+                },
+                {
+                  title: "Grade 12",
+                  gradeLevel: 12,
+                  expectedSubjects: grade12Subjects,
+                },
+              ].map((grade) => {
+                const verification = getGradeVerification(
+                  grade.gradeLevel,
+                  grade.expectedSubjects
+                );
 
-                {ocrResults.length === 0 ? (
-                  <p className="text-muted">
-                    No subjects or grades were recognized.
-                  </p>
-                ) : (
-                  ocrResults.map((item, index) => (
-                    <div
-                      key={index}
-                      className="d-flex justify-content-between align-items-center border-bottom py-2"
-                    >
-                      <div>
-                        <p className="mb-0">{item.extracted_name}</p>
+                const unmatchedSubjects = ocrResults.filter(
+                  (item) => !item.matched
+                );
 
-                        {item.matched && (
-                          <small className="text-success">
-                            Matched: {item.subject_name}
-                          </small>
-                        )}
+                const hasIssues =
+                  verification.missingCount > 0 ||
+                  verification.gradeMissingCount > 0 ||
+                  unmatchedSubjects.length > 0;
 
-                        {!item.matched && (
-                          <small className="text-danger">
-                            No matching subject found
-                          </small>
-                        )}
-                      </div>
+                const percentage =
+                  verification.total > 0
+                    ? (verification.matchedCount / verification.total) * 100
+                    : 0;
 
-                      <div className="text-end">
-                        <strong>{item.grade}</strong>
-                        {item.matched && (
-                          <small className="d-block text-success">
-                            Populated
-                          </small>
-                        )}
-                      </div>
+                return (
+                  <div
+                    key={grade.gradeLevel}
+                    className="border rounded p-3 my-3"
+                  >
+                    <h5 className="mb-3">
+                      {grade.title} — OCR Verification
+                    </h5>
+
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <strong>Subjects matched</strong>
+
+                      <span className="badge bg-success-subtle text-success">
+                        {verification.matchedCount} / {verification.total}
+                      </span>
                     </div>
-                  ))
-                )}
 
-                <p className="text-muted mt-3 mb-0">
-                  Review or edit your grades before submitting.
-                </p>
-              </div>
-            )}
+                    <div
+                      className="progress mb-3"
+                      style={{ height: "10px" }}
+                    >
+                      <div
+                        className="progress-bar bg-success"
+                        role="progressbar"
+                        style={{ width: `${percentage}%` }}
+                        aria-valuenow={verification.matchedCount}
+                        aria-valuemin="0"
+                        aria-valuemax={verification.total}
+                      />
+                    </div>
+
+                    {verification.rows.length === 0 ? (
+                      <p className="text-muted">
+                        No subjects are listed for this grade level in the selected strand.
+                      </p>
+                    ) : (
+                      verification.rows.map((subject) => (
+                        <div
+                          key={subject.id}
+                          className="d-flex justify-content-between align-items-center border-bottom py-2 gap-2"
+                        >
+                          <div>
+                            {subject.status === "matched" && (
+                              <span className="text-success">
+                                <i className="bi bi-check-circle me-2" />
+                                {subject.name}
+                              </span>
+                            )}
+
+                            {subject.status === "not-detected" && (
+                              <span className="text-danger">
+                                <i className="bi bi-exclamation-circle me-2" />
+                                {subject.name}
+                              </span>
+                            )}
+
+                            {subject.status === "grade-missing" && (
+                              <span className="text-warning">
+                                <i className="bi bi-exclamation-circle me-2" />
+                                {subject.name}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="text-end">
+                            {subject.status === "matched" && (
+                              <small className="text-success">
+                                Matched
+                              </small>
+                            )}
+
+                            {subject.status === "not-detected" && (
+                              <small className="text-danger">
+                                Not detected
+                              </small>
+                            )}
+
+                            {subject.status === "grade-missing" && (
+                              <small className="text-warning">
+                                Grade not detected
+                              </small>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+
+                    {hasIssues ? (
+                      <div className="border-top mt-3 pt-3">
+                        <h6 className="text-warning-emphasis">
+                          <i className="bi bi-exclamation-triangle me-2" />
+                          Some subjects were not detected or matched.
+                        </h6>
+
+                        <p className="text-muted mb-2">
+                          Please check that you selected the correct strand
+                          and uploaded the corresponding report card. If your
+                          selected strand is correct, check whether the missing
+                          subjects are visible in your report card or enter
+                          their grades manually.
+                        </p>
+
+                        {unmatchedSubjects.length > 0 && (
+                          <div className="mt-2">
+                            <small className="fw-semibold">
+                              Unrecognized subjects detected:
+                            </small>
+
+                            <ul className="mb-0">
+                              {unmatchedSubjects.map((item, index) => (
+                                <li key={index} className="text-danger">
+                                  {item.extracted_name}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-success fw-semibold mt-3 mb-0">
+                        <i className="bi bi-check-circle me-2" />
+                        All {grade.title} subjects were matched successfully!
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+
+              <p className="text-muted mt-2">
+                Please review the populated grades and correct any errors
+                before submitting.
+              </p>
+            </>
+          )}
 
             <div className="border border-primary-subtle p-3 rounded">
               <p>What grades did you get in each subject?</p>

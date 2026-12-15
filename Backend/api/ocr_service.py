@@ -242,10 +242,10 @@ def extract_subject_rows(pages):
             parser.feed(raw_text)
             for row in parser.rows:
                 subject_name, grade_values = _extract_row_subject_and_grades(row)
-                if subject_name and grade_values:
+                if subject_name:
                     extracted_subjects.append({
                         "name": subject_name,
-                        "final_grade": grade_values[-1],
+                        "final_grade": grade_values[-1] if grade_values else None,
                     })
             continue
 
@@ -258,16 +258,16 @@ def extract_subject_rows(pages):
                 parts = [p.strip() for p in line.split("\t") if p.strip()]
                 subject_name, grade_values = _extract_row_subject_and_grades(parts)
 
-                # Continuation line with only grades/remarks for the previous wrapped subject
                 if not subject_name and grade_values and extracted_subjects and extracted_subjects[-1]["final_grade"] is None:
                     extracted_subjects[-1]["final_grade"] = grade_values[-1]
                     continue
 
                 if subject_name:
                     extracted_subjects.append({
-                        "name": subject_name,
-                        "final_grade": grade_values[-1] if grade_values else None,
-                    })
+                    "name": subject_name,
+                    "final_grade": grade_values[-1] if grade_values else None,
+                })
+                    
             else:
                 tokens = clean_line.split()
                 continuation_grades = _parse_grade_cells(tokens)
@@ -299,15 +299,15 @@ def extract_subject_rows(pages):
                     flags=re.IGNORECASE,
                 ).strip()
 
-                if not grade_values or _is_noise_label(raw_subject):
+                if not raw_subject or _is_noise_label(raw_subject):
                     continue
 
                 extracted_subjects.append({
                     "name": raw_subject,
-                    "final_grade": grade_values[-1],
+                    "final_grade": grade_values[-1] if grade_values else None,
                 })
 
-    return [row for row in extracted_subjects if row.get("final_grade") is not None]
+    return extracted_subjects
 
 
 def normalize_subject_name(name):

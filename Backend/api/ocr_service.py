@@ -50,7 +50,6 @@ NOISE_TOKENS = {
 
 
 def prepare_upload_bytes(file_path):
-    """Resize and compress images under 1 MB so large student uploads succeed."""
     ext = os.path.splitext(file_path)[1].lower()
     if ext not in (".jpg", ".jpeg", ".png", ".webp"):
         with open(file_path, "rb") as f:

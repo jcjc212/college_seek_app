@@ -4,11 +4,14 @@ import time
 import traceback
 import base64
 import requests
+import difflib
+import dns.exception
+import dns.resolver
 from django.conf import settings
 from io import BytesIO
 from xml.sax.saxutils import escape
 from django.shortcuts import render, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, request
 from django.db import transaction
 from django.db.models import Prefetch
 from rest_framework.decorators import api_view, parser_classes, throttle_classes
@@ -37,7 +40,7 @@ from .ocr_service import (
     extract_subject_rows,
     match_subjects,
 )
-from django.core.validators import validate_email
+from django.core.validators import EmailValidator
 from django.core.exceptions import ValidationError
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -53,6 +56,7 @@ from reportlab.platypus import (
     KeepTogether,
 )
 import re
+
 
 @api_view(["GET"])
 def program_list(request):
@@ -1044,6 +1048,87 @@ class EmailThrottle(AnonRateThrottle):
     rate = "5/hour"
 
 
+COMMON_DOMAINS = [
+    "gmail.com",
+    "yahoo.com",
+    "yahoo.com.ph",
+    "outlook.com",
+    "hotmail.com",
+    "hotmail.co.uk",
+    "icloud.com",
+    "live.com",
+    "proton.me",
+    "protonmail.com",
+]
+
+def _domain_accepts_mail(domain):
+    try:
+        answers = dns.resolver.resolve(domain, "MX", lifetime=5)
+
+        return any(
+            str(record.exchange).rstrip(".")
+            for record in answers
+        )
+
+    except dns.resolver.NXDOMAIN:
+        return False
+
+    except dns.resolver.NoAnswer:
+        try:
+            dns.resolver.resolve(domain, "A", lifetime=5)
+            return True
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+            return False
+        except dns.exception.DNSException:
+            return None
+
+    except dns.exception.DNSException:
+        return None
+
+def check_email_address(email):
+    email = (email or "").strip()
+    local, _, domain = email.rpartition("@")
+    domain = domain.lower().rstrip(".")
+
+    if not local or not domain:
+        return False, "Please enter a complete email address (e.g., name@example.com).", ""
+
+    if "." not in domain:
+        return False, "Please check your email domain. It appears incomplete.", ""
+
+    if domain not in COMMON_DOMAINS:
+        close = difflib.get_close_matches(
+            domain, COMMON_DOMAINS, n=1, cutoff=0.8
+        )
+
+        if close:
+            suggestion = f"{local}@{close[0]}"
+            return (
+                False,
+                f"Did you mean {suggestion}?",
+                suggestion,
+            )
+
+    domain_status = _domain_accepts_mail(domain)
+
+    if domain_status is False:
+        return (
+            False,
+            "We couldn't find an email service for this domain. "
+            "Please check the spelling after the @.",
+            "",
+        )
+
+    if domain_status is None:
+        return (
+            False,
+            "We couldn't verify your email domain right now. "
+            "Please try again.",
+            "",
+        )
+
+    return True, "", ""
+
 @api_view(["POST"])
 @throttle_classes([EmailThrottle])
 def email_result(request, result_id):
@@ -1059,20 +1144,55 @@ def email_result(request, result_id):
             {"error": "BREVO_SENDER_EMAIL is not configured."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+    
+    to_email = request.data.get("email", "")
 
-    # Validate recipient email
-    to_email = request.data.get("email", "").strip()
-
-    try:
-        validate_email(to_email)
-    except ValidationError:
+    if not isinstance(to_email, str) or not to_email.strip():
         return Response(
-            {"error": "Please provide a valid email address."},
-            status=status.HTTP_400_BAD_REQUEST,
+            {"error": "Please enter your email address."},
+            status=400,
         )
 
+    to_email = to_email.strip()
+
     try:
-        # Find the assessment
+        EmailValidator()(to_email)
+
+    except ValidationError:
+        return Response(
+            {
+                "error": "Please enter a valid email address "
+                        "(e.g., name@example.com)."
+            },
+            status=400,
+        )
+
+    local_part, domain = to_email.rsplit("@", 1)
+
+    username_pattern = r"^[A-Za-z0-9]+(?:[._+-][A-Za-z0-9]+)*$"
+
+    if not re.fullmatch(username_pattern, local_part):
+        return Response(
+            {
+                "error": (
+                    "Please enter valid Email Address."
+                )
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+            
+    is_valid, message, suggestion = check_email_address(to_email)
+
+    if not is_valid:
+        return Response(
+            {
+                "error": message,
+                "suggestion": suggestion,
+            },
+            status=400,
+        )
+    
+    try:
         normalized_id = _normalize_result_id(result_id)
 
         submission = get_object_or_404(

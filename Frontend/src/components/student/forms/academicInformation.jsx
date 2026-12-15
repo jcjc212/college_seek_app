@@ -332,15 +332,16 @@ function AcademicInformation({
         }
       });
 
-      setOcrResults(data.subjects);
-
       setOcrResults((prev) => {
         const existing = prev ?? [];
+        const incoming = data.subjects ?? [];
+
         const incomingMatchedIds = new Set(
           incoming
             .filter((s) => s.matched && s.subject_id != null)
             .map((s) => Number(s.subject_id)),
         );
+
         const kept = existing.filter(
           (item) =>
             !(
@@ -349,8 +350,10 @@ function AcademicInformation({
               incomingMatchedIds.has(Number(item.subject_id))
             ),
         );
+
         return [...kept, ...incoming];
       });
+
     } catch (err) {
       setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
     } finally {

@@ -234,17 +234,18 @@ function ResultPage() {
               Enter your email address to receive a copy of your results
             </p>
             <br />
-            <Form onSubmit={handleSendEmail}>
+            <Form onSubmit={handleSendEmail} className = "w-75">
               <div className="d-flex justify-content-center gap-2">
                 <EmailAddress email={email} setEmail={setEmail} />
                 <SendButton disabled={sendingEmail} />
               </div>
-
-              {emailMessage && (
-                <p className={`small mt-2 mb-0 text-${emailMessage.type}`}>
-                  {emailMessage.text}
-                </p>
-              )}
+              <div className="d-flex justify-content-center mt-2">
+                {emailMessage && (
+                  <p className={`small mt-2 mb-0 text-${emailMessage.type}`}>
+                    {emailMessage.text}
+                  </p>
+                )}
+              </div>
             </Form>
           </div>
         </Col>

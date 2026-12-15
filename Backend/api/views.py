@@ -439,7 +439,7 @@ def scan_report_card(request):
             for chunk in uploaded_file.chunks():
                 temp_file.write(chunk)
 
-            temp_path = temp_file.name
+        temp_path = temp_file.name
 
         pages = extract_document(temp_path)
 
@@ -475,7 +475,11 @@ def scan_report_card(request):
             if item["subject_id"] in seen:
                 continue
             seen.add(item["subject_id"])
-            item["grade_band"] = categorize_grade(item["grade"]).value
+            item["grade_band"] = (
+                categorize_grade(item["grade"]).value 
+                if item["grade"] is not None 
+                else None
+            )
             item["grade_level"] = level_by_id.get(item["subject_id"])
             subjects.append(item)
 
@@ -485,17 +489,17 @@ def scan_report_card(request):
             "unmatched_count": 0,
         })
 
-    except Exception as error:
-        print("OCR processing error:", traceback.format_exc(), flush=True)
+    except Exception as exc:
+        print("SCAN_REPORT_CARD_ERROR:", traceback.format_exc(), flush=True)
+
         return Response(
-            {"error": f"Unable to process this document: {error}"},
+            {"error": "An error occurred while scanning the report card. Please try again."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
     finally:
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
-
 
 
 def generate_result_pdf(submission):

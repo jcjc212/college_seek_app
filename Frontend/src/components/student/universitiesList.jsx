@@ -70,8 +70,11 @@ function UniversitiesList({ universities, registerLetterRef }) {
       </p>
 
       {isFiltering ? (
-        <div className="pt-2 pb-4">
-          <LoadingSpinner message="Updating universities..." />
+        <div className="d-flex justify-content-center mt-2 mb-4">
+          <LoadingSpinner
+            message="Updating universities..."
+            fullScreen={false}
+          />
         </div>
       ) : (
         sortedUniversities.map((university, i) => {

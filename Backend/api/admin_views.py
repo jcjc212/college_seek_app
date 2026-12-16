@@ -590,7 +590,7 @@ def serialize_user_summary(user):
     }
 
 
-@admin_api(["GET", "POST"])
+@admin_api(["GET"])
 def admin_users(request):
     perms = get_user_permissions(request.user)
     if not perms["can_manage_users"]:
@@ -600,10 +600,8 @@ def admin_users(request):
         )
 
     User = get_user_model()
-
-    if request.method == "GET":
-        users = User.objects.select_related("admin_access").order_by("id")
-        return Response([serialize_user_summary(u) for u in users])
+    users = User.objects.select_related("admin_access").order_by("id")
+    return Response([serialize_user_summary(u) for u in users])
 
     email = str(request.data.get("email", "")).strip()
     password = str(request.data.get("password", ""))
@@ -666,3 +664,95 @@ def admin_users(request):
     )
 
     return Response(serialize_user_summary(new_user), status=status.HTTP_201_CREATED)
+
+
+@admin_api(["PATCH"])
+def admin_user_detail(request, user_id):
+    if not request.user.is_superuser:
+        return Response(
+            {"detail": "Only a Superadmin can modify or remove user access."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    User = get_user_model()
+    target = get_object_or_404(User, pk=user_id)
+
+    if target.pk == request.user.pk:
+        return Response(
+            {"detail": "You cannot modify or remove your own access."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if target.is_superuser:
+        return Response(
+            {"detail": "Superadmin accounts cannot be modified or removed here."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    remove_totally = bool(request.data.get("remove_access", False))
+
+    if remove_totally:
+        target.is_active = False
+        target.is_staff = False
+        target.save(update_fields=["is_active", "is_staff"])
+        AdminAccess.objects.filter(user=target).update(
+            can_edit_tables=False,
+            can_train_model=False,
+        )
+        Token.objects.filter(user=target).delete()
+        record_audit_log(
+            request.user,
+            "DEACTIVATE_USER",
+            f"User: {target.email or target.username}",
+            "Removed access completely (is_active=False, is_staff=False)",
+        )
+        return Response(serialize_user_summary(target), status=status.HTTP_200_OK)
+
+    access_obj, _ = AdminAccess.objects.get_or_create(user=target)
+    updated_fields = []
+
+    if "can_edit_tables" in request.data:
+        access_obj.can_edit_tables = bool(request.data.get("can_edit_tables"))
+        updated_fields.append("can_edit_tables")
+
+    if "can_train_model" in request.data:
+        access_obj.can_train_model = bool(request.data.get("can_train_model"))
+        updated_fields.append("can_train_model")
+
+    if updated_fields:
+        access_obj.save(update_fields=updated_fields)
+
+    next_active = target.is_active
+    if "is_active" in request.data:
+        next_active = bool(request.data.get("is_active"))
+        if next_active and not target.is_staff:
+            target.is_staff = True
+            target.save(update_fields=["is_active", "is_staff"])
+        else:
+            target.save(update_fields=["is_active"])
+        if not next_active:
+            Token.objects.filter(user=target).delete()
+
+    if not updated_fields and "is_active" not in request.data:
+        return Response(
+            {
+                "detail": "Provide can_edit_tables, can_train_model, is_active, or remove_access."
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    action = (
+        "ACTIVATE_USER"
+        if ("is_active" in request.data and next_active)
+        else "DEACTIVATE_USER"
+        if ("is_active" in request.data and not next_active)
+        else "UPDATE"
+    )
+    record_audit_log(
+        request.user,
+        action,
+        f"User: {target.email or target.username}",
+        f"Edit Tables: {access_obj.can_edit_tables}, Train Model: {access_obj.can_train_model}, Active: {target.is_active}",
+    )
+
+    return Response(serialize_user_summary(target), status=status.HTTP_200_OK)

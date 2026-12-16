@@ -16,7 +16,10 @@ const formatDate = (isoDate) =>
 const ACTION_BADGE = {
   CREATE: { bg: "success-subtle", text: "success" },
   CREATE_USER: { bg: "success-subtle", text: "success" },
+  ACTIVATE_USER: { bg: "success-subtle", text: "success" },
   UPDATE: { bg: "warning-subtle", text: "warning" },
+  ARCHIVE: { bg: "warning-subtle", text: "warning" },
+  DEACTIVATE_USER: { bg: "danger-subtle", text: "danger" },
   DELETE: { bg: "danger-subtle", text: "danger" },
   RETRAIN_MODEL: { bg: "primary-subtle", text: "primary" },
 };

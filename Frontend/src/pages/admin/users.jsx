@@ -9,12 +9,13 @@ import {
   Table,
   Card,
 } from "react-bootstrap";
-import { adminFetch, hasAdminPermission } from "../../utils/api";
+import { adminFetch, getAdminUser, hasAdminPermission } from "../../utils/api";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import SearchBar from "../../components/common/SearchBar";
 import TablePage from "../../components/admin/TablePage";
 
 const INITIAL_FORM = {
+  username: "",
   email: "",
   first_name: "",
   last_name: "",
@@ -24,7 +25,10 @@ const INITIAL_FORM = {
 };
 
 function AdminUsersPage() {
-  const canManageUsers = hasAdminPermission("can_manage_users");
+  const currentUser = getAdminUser();
+  const isSuperadmin = Boolean(currentUser?.is_superuser);
+  const canManageUsers = isSuperadmin || hasAdminPermission("can_manage_users");
+
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
@@ -36,6 +40,14 @@ function AdminUsersPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+
+  const [editingUser, setEditingUser] = useState(null);
+  const [accessForm, setAccessForm] = useState({
+    can_edit_tables: false,
+    can_train_model: false,
+    is_active: true,
+  });
+  const [savingAccess, setSavingAccess] = useState(false);
 
   const loadUsers = async () => {
     setLoading(true);
@@ -104,11 +116,66 @@ function AdminUsersPage() {
     }
   };
 
+  const handleOpenEditAccess = (targetUser) => {
+    setEditingUser(targetUser);
+    setAccessForm({
+      can_edit_tables: Boolean(targetUser.can_edit_tables),
+      can_train_model: Boolean(targetUser.can_train_model),
+      is_active: targetUser.is_active !== false,
+    });
+  };
+
+  const handleSaveAccess = async (e) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    setSavingAccess(true);
+    try {
+      const res = await adminFetch(`/admin/users/${editingUser.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify(accessForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Could not update user access.");
+        return;
+      }
+      setUsers((prev) => prev.map((u) => (u.id === editingUser.id ? data : u)));
+      setEditingUser(null);
+    } catch {
+      alert("Could not reach the server.");
+    } finally {
+      setSavingAccess(false);
+    }
+  };
+
+  const handleRemoveAccessTotally = async (targetUser) => {
+    const confirmed = window.confirm(
+      `Remove access completely for ${targetUser.full_name || targetUser.email}? This will revoke all permissions, sign them out, and deactivate their account.`,
+    );
+    if (!confirmed) return;
+
+    try {
+      const res = await adminFetch(`/admin/users/${targetUser.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify({ remove_access: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail || "Could not remove user access.");
+        return;
+      }
+      setUsers((prev) => prev.map((u) => (u.id === targetUser.id ? data : u)));
+    } catch {
+      alert("Could not reach the server.");
+    }
+  };
+
   const filteredUsers = users.filter((u) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
       u.email?.toLowerCase().includes(q) ||
+      u.username?.toLowerCase().includes(q) ||
       u.full_name?.toLowerCase().includes(q)
     );
   });
@@ -138,12 +205,11 @@ function AdminUsersPage() {
           </p>
         </div>
 
-        {canManageUsers && (
+        {/*{canManageUsers && (
           <Button variant="primary" size="sm" onClick={handleOpenModal}>
             <i className="bi bi-person-plus-fill me-1"></i>
             Add User
-          </Button>
-        )}
+          </Button> */}
       </div>
 
       <hr className="w-100 my-0 divider" />
@@ -177,23 +243,38 @@ function AdminUsersPage() {
                   Role
                 </th>
                 <th className="bg-primary-subtle admin-heading text-center">
+                  Status
+                </th>
+                <th className="bg-primary-subtle admin-heading text-center">
                   Edit Tables
                 </th>
                 <th className="bg-primary-subtle admin-heading text-center">
                   Train Model
                 </th>
+                {isSuperadmin && (
+                  <th className="bg-primary-subtle admin-heading text-center">
+                    Actions
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
               {displayedUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center text-muted py-4 fs-7">
+                  <td
+                    colSpan={isSuperadmin ? 7 : 6}
+                    className="text-center text-muted py-4 fs-7"
+                  >
                     No users found.
                   </td>
                 </tr>
               ) : (
                 displayedUsers.map((u) => {
                   const roleLabel = u.is_superuser ? "Superadmin" : "Staff";
+                  const isActive = u.is_active !== false;
+                  const canModifyRow =
+                    isSuperadmin && !u.is_superuser && u.id !== currentUser?.id;
+
                   return (
                     <tr key={u.id}>
                       <td className="text-start ps-3 fs-7 fw-semibold text-primary">
@@ -210,6 +291,15 @@ function AdminUsersPage() {
                         </Badge>
                       </td>
                       <td className="text-center fs-7">
+                        <Badge
+                          bg={isActive ? "success-subtle" : "danger-subtle"}
+                          text={isActive ? "success" : "danger"}
+                          className="fw-normal rounded-pill px-3 py-1"
+                        >
+                          {isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </td>
+                      <td className="text-center fs-7">
                         {u.can_edit_tables ? (
                           <i className="bi bi-check-circle-fill text-success"></i>
                         ) : (
@@ -223,6 +313,30 @@ function AdminUsersPage() {
                           <i className="bi bi-x-circle text-muted"></i>
                         )}
                       </td>
+                      {isSuperadmin && (
+                        <td className="text-center fs-7">
+                          {canModifyRow ? (
+                            <div className="d-inline-flex gap-1">
+                              <Button
+                                variant="outline-primary"
+                                size="sm"
+                                onClick={() => handleOpenEditAccess(u)}
+                              >
+                                Edit Access
+                              </Button>
+                              <Button
+                                variant="outline-danger"
+                                size="sm"
+                                onClick={() => handleRemoveAccessTotally(u)}
+                              >
+                                Remove Access
+                              </Button>
+                            </div>
+                          ) : (
+                            <span className="text-muted fs-8">—</span>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   );
                 })
@@ -241,6 +355,10 @@ function AdminUsersPage() {
           ) : (
             displayedUsers.map((u) => {
               const roleLabel = u.is_superuser ? "Superadmin" : "Staff";
+              const isActive = u.is_active !== false;
+              const canModifyRow =
+                isSuperadmin && !u.is_superuser && u.id !== currentUser?.id;
+
               return (
                 <Card key={u.id} className="border">
                   <Card.Body className="p-3">
@@ -258,8 +376,16 @@ function AdminUsersPage() {
                     </div>
                     <hr className="my-3 divider-light" />
                     <div className="d-flex justify-content-between align-items-center gap-2">
-                      <span className="fs-7 fw-semibold text-start">Name</span>
-                      <span className="fs-7 text-end">{u.full_name}</span>
+                      <span className="fs-7 fw-semibold text-start">
+                        Status
+                      </span>
+                      <Badge
+                        bg={isActive ? "success-subtle" : "danger-subtle"}
+                        text={isActive ? "success" : "danger"}
+                        className="fw-normal rounded-pill px-3 py-1"
+                      >
+                        {isActive ? "Active" : "Inactive"}
+                      </Badge>
                     </div>
                     <div className="d-flex justify-content-between align-items-center gap-2 mt-3">
                       <span className="fs-7 fw-semibold text-start">Email</span>
@@ -291,6 +417,25 @@ function AdminUsersPage() {
                         )}
                       </span>
                     </div>
+
+                    {canModifyRow && (
+                      <div className="d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
+                        <Button
+                          variant="outline-primary"
+                          size="sm"
+                          onClick={() => handleOpenEditAccess(u)}
+                        >
+                          Edit Access
+                        </Button>
+                        <Button
+                          variant="outline-danger"
+                          size="sm"
+                          onClick={() => handleRemoveAccessTotally(u)}
+                        >
+                          Remove Access
+                        </Button>
+                      </div>
+                    )}
                   </Card.Body>
                 </Card>
               );
@@ -307,6 +452,7 @@ function AdminUsersPage() {
         />
       </div>
 
+      {/* Add User Modal */}
       <Modal
         centered
         show={showAddModal}
@@ -335,7 +481,7 @@ function AdminUsersPage() {
                 name="username"
                 value={form.username}
                 onChange={handleFieldChange}
-                required
+                placeholder="Optional — auto-generated from email if blank"
               />
               {formErrors.username && (
                 <div className="text-danger fs-8 mt-1">
@@ -442,6 +588,88 @@ function AdminUsersPage() {
             </Button>
             <Button type="submit" variant="primary" size="sm" disabled={saving}>
               {saving ? "Saving..." : "Create User"}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
+
+      {/* Edit Access Modal (Superadmin) */}
+      <Modal
+        centered
+        show={Boolean(editingUser)}
+        onHide={() => setEditingUser(null)}
+        backdrop="static"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title className="fs-5 text-primary">
+            Edit User Access
+          </Modal.Title>
+        </Modal.Header>
+
+        <Form onSubmit={handleSaveAccess}>
+          <Modal.Body className="d-flex flex-column gap-3 text-start fs-7">
+            <div>
+              <div className="fw-semibold text-primary">
+                {editingUser?.full_name}
+              </div>
+              <div className="text-muted fs-8">{editingUser?.email}</div>
+            </div>
+
+            <div className="border rounded p-3 d-flex flex-column gap-2 bg-light">
+              <Form.Check
+                type="checkbox"
+                label="Allow adding, editing, and deleting table records"
+                checked={accessForm.can_edit_tables}
+                onChange={(e) =>
+                  setAccessForm((prev) => ({
+                    ...prev,
+                    can_edit_tables: e.target.checked,
+                  }))
+                }
+              />
+              <Form.Check
+                type="checkbox"
+                label="Allow uploading CSV and retraining the model"
+                checked={accessForm.can_train_model}
+                onChange={(e) =>
+                  setAccessForm((prev) => ({
+                    ...prev,
+                    can_train_model: e.target.checked,
+                  }))
+                }
+              />
+              <hr className="my-1" />
+              <Form.Check
+                type="checkbox"
+                label="Account active (can sign in to admin)"
+                checked={accessForm.is_active}
+                onChange={(e) =>
+                  setAccessForm((prev) => ({
+                    ...prev,
+                    is_active: e.target.checked,
+                  }))
+                }
+              />
+            </div>
+          </Modal.Body>
+
+          <Modal.Footer>
+            <Button
+              type="button"
+              variant="outline-primary"
+              size="sm"
+              onClick={() => setEditingUser(null)}
+              disabled={savingAccess}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={savingAccess}
+            >
+              {savingAccess ? "Saving..." : "Save Access"}
             </Button>
           </Modal.Footer>
         </Form>

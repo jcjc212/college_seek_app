@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import URLValidator
 from rest_framework import serializers
 from .models import (
     Program,
@@ -25,6 +27,72 @@ class UniversitySerializer(serializers.ModelSerializer):
     class Meta:
         model = University
         fields = "__all__"
+        extra_kwargs = {
+            "name": {"required": True, "allow_blank": False},
+            "type": {"required": True, "allow_blank": False, "allow_null": False},
+            "address": {"required": True, "allow_blank": False, "allow_null": False},
+            "barangay": {"required": True, "allow_blank": False, "allow_null": False},
+            "city": {"required": True, "allow_blank": False, "allow_null": False},
+            "province": {"required": True, "allow_blank": False, "allow_null": False},
+        }
+
+    def validate_name(self, value):
+        cleaned = str(value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("University name is required.")
+        return cleaned
+
+    def validate_type(self, value):
+        cleaned = str(value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("University type is required.")
+        return cleaned
+
+    def validate_address(self, value):
+        cleaned = str(value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("Address is required.")
+        return cleaned
+
+    def _validate_link(self, value, label):
+        if value in (None, ""):
+            return None
+        cleaned = str(value).strip()
+        validator = URLValidator(schemes=["http", "https"])
+        try:
+            validator(cleaned)
+        except DjangoValidationError:
+            raise serializers.ValidationError(
+                f"{label} must be a valid URL starting with http:// or https://."
+            )
+        return cleaned
+
+    def validate_barangay(self, value):
+        cleaned = str(value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("Barangay is required.")
+        return cleaned
+
+    def validate_city(self, value):
+        cleaned = str(value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("City is required.")
+        return cleaned
+
+    def validate_province(self, value):
+        cleaned = str(value or "").strip()
+        if not cleaned:
+            raise serializers.ValidationError("Province is required.")
+        return cleaned
+
+    def validate_website(self, value):
+        return self._validate_link(value, "Website")
+
+    def validate_facebook(self, value):
+        return self._validate_link(value, "Facebook")
+
+    def validate_admission_requirements(self, value):
+        return self._validate_link(value, "Admission Details")
 
     def get_programs(self, obj):
         return [

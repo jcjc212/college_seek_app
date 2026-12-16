@@ -11,11 +11,10 @@ from rest_framework.decorators import (
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
-from .models import Program, Submission, University
+from .models import AdminAccess, AuditLog, Program, Recommendation, Submission, University
 from .serializers import ProgramSerializer, UniversitySerializer
 from django.utils import timezone
 
-from .models import Program, Recommendation, Submission, University
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -59,12 +58,64 @@ def admin_api(methods):
         return api_view(methods)(fn)
     return wrap
 
+def record_audit_log(user, action, target, details=""):
+    actor = user if getattr(user, "is_authenticated", False) else None
+    AuditLog.objects.create(
+        actor=actor,
+        action=str(action).upper().strip(),
+        target=str(target).strip(),
+        details=str(details or "").strip(),
+    )
+
+
+def _actor_label(user):
+    if not user:
+        return "System"
+    full_name = f"{user.first_name} {user.last_name}".strip()
+    return full_name or user.email or user.username
 
 class AdminModelViewSet(viewsets.ModelViewSet):
     authentication_classes = [TokenAuthentication, SessionAuthentication]
     permission_classes = [IsAdminUser]
 
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            perms = get_user_permissions(request.user)
+            if not perms["can_edit_tables"]:
+                self.permission_denied(
+                    request,
+                    message="You do not have permission to modify table records.",
+                )
 
+    def perform_create(self, serializer):
+        obj = serializer.save()
+        record_audit_log(
+            self.request.user,
+            "CREATE",
+            f"{obj.__class__.__name__}: {obj}",
+            f"ID {obj.pk}",
+        )
+
+    def perform_update(self, serializer):
+        obj = serializer.save()
+        record_audit_log(
+            self.request.user,
+            "UPDATE",
+            f"{obj.__class__.__name__}: {obj}",
+            f"ID {obj.pk}",
+        )
+
+    def perform_destroy(self, instance):
+        label = f"{instance.__class__.__name__}: {instance}"
+        pk = instance.pk
+        instance.delete()
+        record_audit_log(
+            self.request.user,
+            "DELETE",
+            label,
+            f"ID {pk}",
+        )
 class UniversityViewSet(AdminModelViewSet):
     serializer_class = UniversitySerializer
 
@@ -131,7 +182,7 @@ def admin_login(request):
     token, _ = Token.objects.get_or_create(user=user)
     return Response({
         "token": token.key,
-        "user": {"id": user.id, "username": user.username, "email": user.email},
+        "user": serialize_user_summary(user),
     })
 
 
@@ -204,16 +255,7 @@ def submission_detail(request, result_id):
 
 
 def profile_data(user):
-    full_name = f"{user.first_name} {user.last_name}".strip()
-    return {
-        "id": user.id,
-        "username": user.username,
-        "email": user.email,
-        "first_name": user.first_name,
-        "last_name": user.last_name,
-        "full_name": full_name or user.username,
-        "role": "Superuser" if user.is_superuser else "Staff",
-    }
+    return serialize_user_summary(user)
 
 
 @admin_api(["GET", "PATCH"])
@@ -438,6 +480,11 @@ def submission_bulk_delete(request):
 @parser_classes([MultiPartParser, FormParser])
 def retrain_model(request):
     uploaded_file = request.FILES.get("file")
+    if not get_user_permissions(request.user)["can_train_model"]:
+        return Response(
+            {"error": "You do not have permission to retrain the model."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     if not uploaded_file:
         return Response(
             {"error": "Please upload a CSV file."},
@@ -475,8 +522,147 @@ def retrain_model(request):
             {"error": "Retraining failed due to a server error."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+    record_audit_log(
+        request.user,
+        "RETRAIN_MODEL",
+        "Recommendation Model",
+        f"File: {uploaded_file.name}, Valid rows: {summary.get('valid_rows', '—')}",
+    )
 
     return Response(
         {"message": "Model retrained and reloaded successfully.", **summary},
         status=status.HTTP_200_OK,
     )
+
+@admin_api(["GET"])
+def audit_logs(request):
+    logs = AuditLog.objects.select_related("actor").order_by("-created_at")[:500]
+    data = [
+        {
+            "id": log.id,
+            "date": local_date(log.created_at),
+            "actor": _actor_label(log.actor),
+            "action": log.action,
+            "target": log.target,
+            "details": log.details,
+        }
+        for log in logs
+    ]
+    return Response(data)
+
+
+def get_user_permissions(user):
+    if not user or not user.is_authenticated:
+        return {
+            "can_edit_tables": False,
+            "can_train_model": False,
+            "can_manage_users": False,
+        }
+    if user.is_superuser:
+        return {
+            "can_edit_tables": True,
+            "can_train_model": True,
+            "can_manage_users": True,
+        }
+    access = getattr(user, "admin_access", None)
+    return {
+        "can_edit_tables": bool(getattr(access, "can_edit_tables", False)),
+        "can_train_model": bool(getattr(access, "can_train_model", False)),
+        "can_manage_users": bool(getattr(access, "can_manage_users", True)),
+    }
+
+
+def serialize_user_summary(user):
+    perms = get_user_permissions(user)
+    full_name = f"{user.first_name} {user.last_name}".strip()
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "full_name": full_name or user.email or user.username,
+        "is_active": user.is_active,
+        "is_superuser": user.is_superuser,
+        "role": "Superadmin" if user.is_superuser else "Staff",
+        "date_joined": local_date(user.date_joined) if user.date_joined else None,
+        **perms,
+    }
+
+
+@admin_api(["GET", "POST"])
+def admin_users(request):
+    perms = get_user_permissions(request.user)
+    if not perms["can_manage_users"]:
+        return Response(
+            {"detail": "You do not have permission to manage users."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    User = get_user_model()
+
+    if request.method == "GET":
+        users = User.objects.select_related("admin_access").order_by("id")
+        return Response([serialize_user_summary(u) for u in users])
+
+    email = str(request.data.get("email", "")).strip()
+    password = str(request.data.get("password", ""))
+    first_name = str(request.data.get("first_name", "")).strip()
+    last_name = str(request.data.get("last_name", "")).strip()
+    can_edit_tables = bool(request.data.get("can_edit_tables", False))
+    can_train_model = bool(request.data.get("can_train_model", False))
+
+    errors = {}
+    if not email:
+        errors["email"] = ["Email is required."]
+    else:
+        try:
+            validate_email(email)
+        except DjangoValidationError:
+            errors["email"] = ["Enter a valid email address."]
+        else:
+            if User.objects.filter(email__iexact=email).exists():
+                errors["email"] = ["That email is already used by another account."]
+
+    if not password:
+        errors["password"] = ["Password is required."]
+    else:
+        try:
+            validate_password(password)
+        except DjangoValidationError as exc:
+            errors["password"] = list(exc.messages)
+
+    if errors:
+        return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+
+    base_username = email.split("@")[0][:25] or "admin"
+    username = base_username
+    suffix = 1
+    while User.objects.filter(username__iexact=username).exists():
+        username = f"{base_username[:20]}_{suffix}"
+        suffix += 1
+
+    new_user = User.objects.create_user(
+        username=username,
+        email=email,
+        password=password,
+        first_name=first_name,
+        last_name=last_name,
+        is_staff=True,
+        is_superuser=False,
+        is_active=True,
+    )
+    AdminAccess.objects.create(
+        user=new_user,
+        can_edit_tables=can_edit_tables,
+        can_train_model=can_train_model,
+        can_manage_users=True,
+    )
+    record_audit_log(
+        request.user,
+        "CREATE_USER",
+        f"User: {new_user.email}",
+        f"Edit Tables: {can_edit_tables}, Train Model: {can_train_model}",
+    )
+
+    return Response(serialize_user_summary(new_user), status=status.HTTP_201_CREATED)

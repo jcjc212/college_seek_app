@@ -220,6 +220,17 @@ function ViewUni({ university }) {
   );
 }
 
+const isValidHttpUrl = (value) => {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 function EditUni({ university, onRefresh }) {
   const extractProgramIds = (u, programsList = []) => {
     if (Array.isArray(u?.program_ids) && u.program_ids.length > 0) {
@@ -248,24 +259,23 @@ function EditUni({ university, onRefresh }) {
 
   const toForm = (u, programsList = []) => ({
     name: u?.name ?? "",
+    type: u?.type ?? "",
     website: u?.website ?? "",
     facebook: u?.facebook ?? "",
+    admission_requirements: u?.admission_requirements ?? "",
     address: u?.address ?? "",
-    type: u?.type ?? "",
     barangay: u?.barangay ?? "",
     city: u?.city ?? "",
     province: u?.province ?? "",
     phone: u?.phone ?? "",
     email: u?.email ?? "",
-    min_tuition: u?.min_tuition ?? "",
-    max_tuition: u?.max_tuition ?? "",
-    admission_requirements: u?.admission_requirements ?? "",
     program_ids: extractProgramIds(u, programsList),
   });
 
   const [form, setForm] = useState(toForm(university));
   const [show, setShow] = useState(false);
   const [allPrograms, setAllPrograms] = useState([]);
+  const [search, setSearch] = useState("");
 
   const handleShow = async () => {
     setForm(toForm(university, allPrograms));
@@ -294,6 +304,7 @@ function EditUni({ university, onRefresh }) {
       console.error("Failed to load edit university data:", err);
     }
   };
+
   const handleClose = () => setShow(false);
 
   const handleChange = (e) => {
@@ -316,27 +327,77 @@ function EditUni({ university, onRefresh }) {
       .filter(Boolean);
     return items.length > 0 ? items.join("\n") : null;
   };
+
   const handleSave = async () => {
-    if (!form.name.trim()) {
-      alert("University name is required.");
+    const missing = [];
+    if (!String(form.name || "").trim()) missing.push("University Name");
+    if (!String(form.type || "").trim()) missing.push("Type");
+    if (!String(form.address || "").trim()) missing.push("Address");
+    if (!String(form.barangay || "").trim()) missing.push("Barangay");
+    if (!String(form.city || "").trim()) missing.push("City");
+    if (!String(form.province || "").trim()) missing.push("Province");
+
+    if (missing.length > 0) {
+      alert(`Please fill in the required fields: ${missing.join(", ")}.`);
+      return;
+    }
+
+    if (!isValidHttpUrl(form.website)) {
+      alert("Website must be a valid link starting with http:// or https://.");
+      return;
+    }
+
+    if (!isValidHttpUrl(form.facebook)) {
+      alert("Facebook must be a valid link starting with http:// or https://.");
+      return;
+    }
+
+    if (!isValidHttpUrl(form.admission_requirements)) {
+      alert(
+        "Admission Details must be a valid link starting with http:// or https://.",
+      );
       return;
     }
 
     const empty = (v) => (String(v).trim() === "" ? null : String(v).trim());
+
+    try {
+      const existingRes = await adminFetch("/admin/universities/");
+      if (existingRes.ok) {
+        const existingList = await existingRes.json();
+        const targetName = form.name.trim().toLowerCase();
+        const duplicate = Array.isArray(existingList)
+          ? existingList.find(
+              (u) =>
+                u.id !== university.id &&
+                String(u?.name || "")
+                  .trim()
+                  .toLowerCase() === targetName,
+            )
+          : null;
+        if (duplicate) {
+          const proceed = window.confirm(
+            `Warning: Another university named "${duplicate.name}" already exists. Do you still want to save?`,
+          );
+          if (!proceed) return;
+        }
+      }
+    } catch {
+      // Proceed if pre-check lookup fails
+    }
+
     const payload = {
       name: form.name.trim(),
+      type: form.type === "" ? null : form.type,
       website: empty(form.website),
       facebook: empty(form.facebook),
+      admission_requirements: empty(form.admission_requirements),
       address: empty(form.address),
       barangay: empty(form.barangay),
       city: empty(form.city),
       province: empty(form.province),
       phone: formatMultiContact(form.phone),
       email: formatMultiContact(form.email),
-      min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
-      max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
-      type: form.type === "" ? null : form.type,
-      admission_requirements: form.admission_requirements,
       program_ids: form.program_ids,
     };
 
@@ -358,8 +419,6 @@ function EditUni({ university, onRefresh }) {
       alert("Could not reach the server.");
     }
   };
-
-  const [search, setSearch] = useState("");
 
   const filteredPrograms = allPrograms.filter((program) =>
     program.name.toLowerCase().includes(search.toLowerCase()),
@@ -392,10 +451,10 @@ function EditUni({ university, onRefresh }) {
         <Modal.Body className="d-flex flex-column gap-3 px-3 px-md-4 py-3 fs-7">
           <div className="border rounded p-3">
             <Row className="g-2">
-              <Col xs={12}>
+              <Col xs={12} md={8}>
                 <Form.Group>
                   <Form.Label className="fs-7 text-primary fw-semibold">
-                    University Name
+                    University Name <span className="text-danger">*</span>
                   </Form.Label>
                   <Form.Control
                     type="text"
@@ -403,7 +462,26 @@ function EditUni({ university, onRefresh }) {
                     name="name"
                     value={form.name}
                     onChange={handleChange}
+                    required
                   />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={4}>
+                <Form.Group>
+                  <Form.Label className="fs-7 text-primary fw-semibold">
+                    Type <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Form.Select
+                    size="sm"
+                    name="type"
+                    value={form.type}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select type...</option>
+                    <option value="Public">Public</option>
+                    <option value="Private">Private</option>
+                  </Form.Select>
                 </Form.Group>
               </Col>
             </Row>
@@ -414,28 +492,13 @@ function EditUni({ university, onRefresh }) {
             <Row className="g-2">
               <Col xs={12} md={6}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-1">Phone</Form.Label>
+                  <Form.Label className="fs-9 mb-1">Website</Form.Label>
                   <Form.Control
-                    as="textarea"
-                    rows={2}
+                    type="url"
                     size="sm"
-                    name="phone"
-                    placeholder="One per line or separated by commas"
-                    value={form.phone}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
-              </Col>
-              <Col xs={12} md={6}>
-                <Form.Group>
-                  <Form.Label className="fs-9 mb-1">Email</Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={2}
-                    size="sm"
-                    name="email"
-                    placeholder="One per line or separated by commas"
-                    value={form.email}
+                    name="website"
+                    placeholder="https://example.edu.ph"
+                    value={form.website}
                     onChange={handleChange}
                   />
                 </Form.Group>
@@ -444,10 +507,28 @@ function EditUni({ university, onRefresh }) {
                 <Form.Group>
                   <Form.Label className="fs-9 mb-1">Facebook</Form.Label>
                   <Form.Control
-                    type="text"
+                    type="url"
                     size="sm"
                     name="facebook"
+                    placeholder="https://facebook.com/..."
                     value={form.facebook}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="g-2 mt-2">
+              <Col xs={12}>
+                <Form.Group>
+                  <Form.Label className="fs-9 text-primary fw-semibold mb-1">
+                    Admission Details
+                  </Form.Label>
+                  <Form.Control
+                    type="url"
+                    size="sm"
+                    name="admission_requirements"
+                    placeholder="https://example.edu.ph/admissions"
+                    value={form.admission_requirements}
                     onChange={handleChange}
                   />
                 </Form.Group>
@@ -460,49 +541,61 @@ function EditUni({ university, onRefresh }) {
             <Row className="g-2">
               <Col xs={12}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-1">Address</Form.Label>
+                  <Form.Label className="fs-9 mb-1">
+                    Address <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
                     name="address"
                     value={form.address}
                     onChange={handleChange}
+                    required
                   />
                 </Form.Group>
               </Col>
               <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-1">Baranggay</Form.Label>
+                  <Form.Label className="fs-9 mb-1">
+                    Baranggay <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
                     name="barangay"
                     value={form.barangay}
                     onChange={handleChange}
+                    required
                   />
                 </Form.Group>
               </Col>
               <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-1">City</Form.Label>
+                  <Form.Label className="fs-9 mb-1">
+                    City <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="text"
+                    size="sm"
                     name="city"
                     value={form.city}
                     onChange={handleChange}
-                    size="sm"
+                    required
                   />
                 </Form.Group>
               </Col>
               <Col xs={12} md={4}>
                 <Form.Group>
-                  <Form.Label className="fs-9 mb-1">Province</Form.Label>
+                  <Form.Label className="fs-9 mb-1">
+                    Province <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     type="text"
                     size="sm"
                     name="province"
                     value={form.province}
                     onChange={handleChange}
+                    required
                   />
                 </Form.Group>
               </Col>
@@ -516,9 +609,11 @@ function EditUni({ university, onRefresh }) {
                 <Form.Group>
                   <Form.Label className="fs-9 mb-1">Phone</Form.Label>
                   <Form.Control
-                    type="text"
+                    as="textarea"
+                    rows={2}
                     size="sm"
                     name="phone"
+                    placeholder="One per line or separated by commas"
                     value={form.phone}
                     onChange={handleChange}
                   />
@@ -528,48 +623,12 @@ function EditUni({ university, onRefresh }) {
                 <Form.Group>
                   <Form.Label className="fs-9 mb-1">Email</Form.Label>
                   <Form.Control
-                    type="text"
+                    as="textarea"
+                    rows={2}
                     size="sm"
                     name="email"
+                    placeholder="One per line or separated by commas"
                     value={form.email}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
-              </Col>
-            </Row>
-          </div>
-
-          <div className="border rounded p-3">
-            <Row className="g-2">
-              <Col xs={12}>
-                <Form.Group>
-                  <Form.Label className="fs-7 text-primary fw-semibold mb-1">
-                    Type
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    size="sm"
-                    name="type"
-                    value={form.type}
-                    onChange={handleChange}
-                  />
-                </Form.Group>
-              </Col>
-            </Row>
-          </div>
-
-          <div className="border rounded p-3">
-            <Row className="g-2">
-              <Col xs={12}>
-                <Form.Group>
-                  <Form.Label className="fs-7 text-primary fw-semibold mb-1">
-                    Admission Details
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    size="sm"
-                    name="admission_requirements"
-                    value={form.admission_requirements}
                     onChange={handleChange}
                   />
                 </Form.Group>

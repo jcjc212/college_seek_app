@@ -92,12 +92,31 @@ function NavBar() {
               </Nav.Link>
               <Nav.Link
                 as={NavLink}
+                to="/admin/users"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                <i className="bi bi-people"></i>
+                Users
+              </Nav.Link>
+              <Nav.Link
+                as={NavLink}
                 to="/admin/profile"
                 className="d-flex gap-2 admin-nav rounded fs-7"
                 onClick={() => setExpanded(false)}
               >
                 <i className="bi bi-person-circle"></i>
                 Profile
+              </Nav.Link>
+
+              <Nav.Link
+                as={NavLink}
+                to="/admin/audit-logs"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                <i className="bi bi-journal-text"></i>
+                Audit Logs
               </Nav.Link>
 
               <Nav.Link

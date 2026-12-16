@@ -141,20 +141,6 @@ function StudUniv() {
             />
           </div>
         </div>
-
-        <p className="fs-7 text-primary mb-0 ms-md-auto flex-shrink-0">
-          Showing{" "}
-          <strong className="text-primary">
-            {filteredUniversities.length}
-          </strong>{" "}
-          {filteredUniversities.length === 1 ? "university" : "universities"}
-          {filteredUniversities.length !== universities.length && (
-            <>
-              {" "}
-              of <strong className="text-dark">{universities.length}</strong>
-            </>
-          )}
-        </p>
       </div>
 
       <UniversitiesList

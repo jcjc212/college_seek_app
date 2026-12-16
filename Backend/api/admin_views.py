@@ -263,11 +263,23 @@ def profile(request):
     user = request.user
 
     if request.method == "PATCH":
+        username = str(request.data.get("username", user.username)).strip()
         first = str(request.data.get("first_name", user.first_name)).strip()
         last = str(request.data.get("last_name", user.last_name)).strip()
         email = str(request.data.get("email", user.email)).strip()
 
         errors = {}
+        if not username:
+            errors["username"] = "Username is required."
+        elif len(username) > 150:
+            errors["username"] = "Too long."
+        else:
+            taken_username = (
+                get_user_model().objects.filter(username__iexact=username)
+                .exclude(pk=user.pk).exists()
+            )
+            if taken_username:
+                errors["username"] = "That username is already used by another account."
         if len(first) > 150:
             errors["first_name"] = "Too long."
         if len(last) > 150:
@@ -289,8 +301,13 @@ def profile(request):
         if errors:
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
-        user.first_name, user.last_name, user.email = first, last, email
-        user.save(update_fields=["first_name", "last_name", "email"])
+        user.username, user.first_name, user.last_name, user.email = (
+            username,
+            first,
+            last,
+            email,
+        )
+        user.save(update_fields=["username", "first_name", "last_name", "email"])
 
     return Response(profile_data(user))
 

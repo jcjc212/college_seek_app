@@ -1,5 +1,5 @@
 import { Card, ProgressBar, Badge } from "react-bootstrap";
-import { riasecResults } from "../../mockData";
+
 import {
   RealisticModal,
   InvestigativeModal,

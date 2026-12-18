@@ -1,17 +1,36 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Form, Button, Row, Col } from "react-bootstrap";
 import { adminFetch, setToken } from "../../utils/api";
+import CancelModal from "../../components/admin/CancelModal";
 
 function ChangePassword({ setChangePassword, onSuccess }) {
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
+  const isDirty = useMemo(
+    () => Boolean(form.current || form.next || form.confirm),
+    [form],
+  );
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const forceClose = () => {
+    setShowCancelConfirm(false);
+    setChangePassword(false);
+  };
+
+  const handleRequestCancel = () => {
+    if (saving) return;
+    if (isDirty) {
+      setShowCancelConfirm(true);
+    } else {
+      forceClose();
+    }
+  };
   const handleSave = async () => {
     if (form.next !== form.confirm) {
       setErrors({ confirm: "Passwords do not match." });
@@ -35,7 +54,7 @@ function ChangePassword({ setChangePassword, onSuccess }) {
       if (res.ok) {
         setToken(data.token); // the old token no longer works
         onSuccess();
-        setChangePassword(false);
+        forceClose();
       } else {
         setErrors(data);
       }
@@ -62,6 +81,7 @@ function ChangePassword({ setChangePassword, onSuccess }) {
             name === "current" ? "current-password" : "new-password"
           }
           onChange={handleChange}
+          disabled={saving}
         />
         {errors[errorKey] && (
           <div className="text-danger fs-8 mt-1">
@@ -91,7 +111,8 @@ function ChangePassword({ setChangePassword, onSuccess }) {
           variant="outline-primary"
           className="w-auto"
           size="sm"
-          onClick={() => setIsEditing(false)} // or setChangePassword(false)
+          onClick={handleRequestCancel}
+          disabled={saving}
         >
           Cancel
         </Button>
@@ -105,6 +126,16 @@ function ChangePassword({ setChangePassword, onSuccess }) {
           {saving ? "Saving..." : "Save"}
         </Button>
       </div>
+      <CancelModal
+        show={showCancelConfirm}
+        busy={saving}
+        onKeepEditing={() => setShowCancelConfirm(false)}
+        onConfirmCancel={forceClose}
+        title="Discard password changes?"
+        message="Are you sure you want to cancel? Any entered password fields will be cleared."
+        keepLabel="Keep Editing"
+        confirmLabel="Discard Changes"
+      />
     </>
   );
 }

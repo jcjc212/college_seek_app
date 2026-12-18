@@ -3,7 +3,7 @@ import "../../Student.css";
 import { Col, Row, Button } from "react-bootstrap";
 import { useState } from "react";
 import Sprite2 from "../../assets/Sprite 2.png";
-
+import "../../Student.css";
 function WhatPage({ targetRef, onHowClick }) {
   return (
     <div
@@ -47,6 +47,8 @@ function WhatPage({ targetRef, onHowClick }) {
               src={Sprite2}
               alt="Sprite 2"
               className="img-fluid mb-3 bg-transparent"
+              oncontextmenu="return false;"
+              ondragstart="return false;"
             />
           </div>
         </Col>

@@ -84,12 +84,40 @@ def program_list(request):
 
 @api_view(["GET"])
 def university_list(request):
-    active_programs = Program.objects.filter(is_active=True)
-    universities = (
-        University.objects.filter(programs__is_active=True)
-        .distinct()
-        .prefetch_related(
-            Prefetch("programs", queryset=active_programs),
+    try:
+        active_programs = Program.objects.filter(is_active=True)
+        universities = (
+            University.objects.filter(programs__is_active=True)
+            .distinct()
+            .prefetch_related(
+                Prefetch("programs", queryset=active_programs),
+            )
+        )
+        data = [
+            {
+                "id": u.id,
+                "name": u.name,
+                "type": u.type,
+                "address": u.address,
+                "barangay": u.barangay,
+                "city": u.city,
+                "province": u.province,
+                "email": u.email,
+                "phone": u.phone,
+                "website": u.website,
+                "facebook": u.facebook,
+                "scholarship_available": u.scholarship_available,
+                "programs": [p.name for p in u.programs.all()],
+                "admission_requirements": u.admission_requirements or "",
+            }
+            for u in universities
+        ]
+        return JsonResponse(data, safe=False)
+    except Exception as exc:
+        print("UNIVERSITY_LIST_ERROR:", traceback.format_exc(), flush=True)
+        return Response(
+            {"error": str(exc)},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
     )
 
@@ -318,9 +346,17 @@ def _normalize_result_id(raw_id):
     cleaned = re.sub(r"^result\s*id\s*:?\s*", "", (raw_id or "").strip(), flags=re.IGNORECASE)
     return cleaned.strip().upper()
 
+
+@api_view(["GET"])
 def result_detail(request, result_id):
     normalized_id = _normalize_result_id(result_id)
-    submission = get_object_or_404(Submission, result_id__iexact=normalized_id)
+    if not normalized_id:
+        return Response({"detail": "Result ID not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        submission = Submission.objects.get(result_id__iexact=normalized_id)
+    except (Submission.DoesNotExist, ValidationError):
+        return Response({"detail": "Result ID not found."}, status=status.HTTP_404_NOT_FOUND)
 
     score_rows = sorted(
         submission.riasec_scores.all(),
@@ -367,8 +403,6 @@ def result_detail(request, result_id):
                     "phone": u.phone,
                     "website": u.website,
                     "facebook": u.facebook,
-                    "min_tuition": u.min_tuition,
-                    "max_tuition": u.max_tuition,
                     "scholarship_available": u.scholarship_available,
                     "admission_requirements": split_lines(
                         u.admission_requirements

@@ -4,6 +4,12 @@ import UniversityMap from "./UniversityMap";
 import useHomeLocation from "../../utils/homeLocation";
 import { distanceKm, formatKm } from "../../utils/geo";
 
+const parseContactList = (value) => {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : String(value).split(/[,;|\n]+/);
+  return items.map((item) => String(item).trim()).filter(Boolean);
+};
+
 function UniversityResult({
   program,
   selectedLocation = [],
@@ -64,6 +70,8 @@ function UniversityResult({
             : rawAdmission && typeof rawAdmission !== "boolean"
               ? String(rawAdmission).trim()
               : "";
+        const emailList = parseContactList(university.email);
+        const formattedPhone = parseContactList(university.phone).join(" / ");
 
         return (
           <div
@@ -87,7 +95,7 @@ function UniversityResult({
                     size="sm"
                     className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
                   >
-                    Facebook
+                    Website
                   </Button>
                 )}
 
@@ -100,7 +108,7 @@ function UniversityResult({
                     size="sm"
                     className=" rounded-pill px-2 py-1 lh-1 fs-8 small-btn d-inline-flex align-items-center justify-content-center"
                   >
-                    Website
+                    Facebook
                   </Button>
                 )}
               </Col>
@@ -118,17 +126,27 @@ function UniversityResult({
               </p>
             )}
 
-            {university.email && (
+            {emailList.length > 0 && (
               <p className="fs-7 text-break mb-2">
                 <span className="fw-bold text-primary">Email:</span>{" "}
-                {university.email}
+                {emailList.map((email, index) => (
+                  <React.Fragment key={email}>
+                    {index > 0 && " / "}
+                    <a
+                      href={`mailto:${email}`}
+                      className="text-decoration-none text-reset"
+                    >
+                      {email}
+                    </a>
+                  </React.Fragment>
+                ))}
               </p>
             )}
 
-            {university.phone && (
+            {formattedPhone && (
               <p className="fs-7 text-break mb-0">
                 <span className="fw-bold text-primary">Phone:</span>{" "}
-                {university.phone}
+                {formattedPhone}
               </p>
             )}
 

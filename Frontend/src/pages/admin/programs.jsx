@@ -76,11 +76,13 @@ function AdminProgramsPage() {
       </div>
       <hr className="w-100 my-0 divider" />
       <div className="d-flex flex-column gap-2">
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-          placeholder="Search Programs..."
-        />
+        <div style={{ width: "100%", maxWidth: "200px" }}>
+          <SearchBar
+            search={search}
+            setSearch={setSearch}
+            placeholder="Search..."
+          />
+        </div>
         <ProgTable programs={displayedPrograms} onRefresh={loadPrograms} />
         <TablePage
           entriesPerPage={entriesPerPage}

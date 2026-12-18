@@ -368,6 +368,8 @@ function LandingPage() {
               src={Sprite1}
               alt="Sprite 1"
               className="img-fluid mb-3 bg-transparent landing-sprite-1"
+              oncontextmenu="return false;"
+              ondragstart="return false;"
             />
           </div>
 

@@ -101,11 +101,13 @@ function AdminUniversitiesPage() {
       <hr className="w-100 my-0 divider" />
 
       <div className="d-flex justify-content-between">
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-          placeholder="Search University..."
-        />
+        <div style={{ width: "100%", maxWidth: "200px" }}>
+          <SearchBar
+            search={search}
+            setSearch={setSearch}
+            placeholder="Search..."
+          />
+        </div>
 
         <UniversityFilter
           selectedLocation={selectedLocation}

@@ -6,6 +6,13 @@ import SearchBar from "../../components/common/SearchBar";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import UniversityMapModal from "../../components/student/MapModal";
 
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+function getInitialLetter(name) {
+  const firstChar = (name || "").trim().charAt(0).toUpperCase();
+  return /[A-Z]/.test(firstChar) ? firstChar : "#";
+}
+
 function StudUniv() {
   const [search, setSearch] = useState("");
   const [universities, setUniversities] = useState([]);
@@ -30,6 +37,41 @@ function StudUniv() {
       .finally(() => setLoading(false));
   }, [BASEURL]);
 
+  const filteredUniversities = useMemo(() => {
+    return universities.filter((university) => {
+      const matchesSearch = (university.name || "")
+        .toLowerCase()
+        .includes(search.toLowerCase());
+      const matchesLocation =
+        selectedLocation.length > 0
+          ? selectedLocation.includes(university.city)
+          : true;
+      const matchesType =
+        selectedType.length > 0 ? selectedType.includes(university.type) : true;
+
+      return matchesSearch && matchesLocation && matchesType;
+    });
+  }, [universities, search, selectedLocation, selectedType]);
+
+  const availableLetters = useMemo(() => {
+    return new Set(filteredUniversities.map((u) => getInitialLetter(u.name)));
+  }, [filteredUniversities]);
+
+  const registerLetterRef = useCallback((letter, el) => {
+    if (el) {
+      letterRefs.current[letter] = el;
+    } else {
+      delete letterRefs.current[letter];
+    }
+  }, []);
+
+  const handleJumpToLetter = (letter) => {
+    const target = letterRefs.current[letter];
+    if (!target) return;
+    setActiveLetter(letter);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   if (loading) {
     return (
       <LoadingSpinner message="Loading universities..." fullScreen={false} />
@@ -40,22 +82,8 @@ function StudUniv() {
     return <p className="text-center text-danger">Error: {error.message}</p>;
   }
 
-  const filteredUniversities = universities.filter((university) => {
-    const matchesSearch = (university.name || "")
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesLocation =
-      selectedLocation.length > 0
-        ? selectedLocation.includes(university.city)
-        : true;
-    const matchesType =
-      selectedType.length > 0 ? selectedType.includes(university.type) : true;
-
-    return matchesSearch && matchesLocation && matchesType;
-  });
-
   return (
-    <Container className="px-md-0 px-4">
+    <Container className="px-md-0 ps-4 pe-4 pe-sm-5">
       <div className="bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
         <Row className="align-items-center g-3 p-3">
           <Col xs={"auto"}>

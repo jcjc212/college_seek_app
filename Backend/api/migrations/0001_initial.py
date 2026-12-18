@@ -39,8 +39,6 @@ class Migration(migrations.Migration):
                 ('phone', models.TextField(blank=True, null=True)),
                 ('website', models.URLField(blank=True, null=True)),
                 ('facebook', models.URLField(blank=True, null=True)),
-                ('min_tuition', models.PositiveIntegerField(default=0)),
-                ('max_tuition', models.PositiveIntegerField(default=0)),
                 ('scholarship_available', models.BooleanField(default=False)),
             ],
         ),

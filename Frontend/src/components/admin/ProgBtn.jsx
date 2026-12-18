@@ -1,9 +1,10 @@
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Badge } from "react-bootstrap";
 import { ViewUni } from "./UniBtn";
 import SearchBar from "../common/SearchBar";
 import { adminFetch } from "../../utils/api";
+import CancelModal from "../../components/admin/CancelModal";
 
 function ViewProg({ program }) {
   const [show, setShow] = useState(false);
@@ -60,11 +61,13 @@ function ViewProg({ program }) {
               <p className="admin-heading text-primary">
                 Universities offering the program
               </p>
-              <SearchBar
-                search={search}
-                setSearch={setSearch}
-                placeholder="Search University..."
-              />
+              <div style={{ width: "100%", maxWidth: "200px" }}>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search..."
+                />
+              </div>
             </div>
             {filteredUniversities.map((university) => (
               <div
@@ -93,6 +96,12 @@ function EditProg({ program, onRefresh }) {
   const [allUniversities, setAllUniversities] = useState([]);
   const [careersText, setCareersText] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
+  const [initialSnapshot, setInitialSnapshot] = useState({
+    career: "",
+    universityIds: [],
+  });
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const toLines = (text) =>
     (text || "")
@@ -101,8 +110,14 @@ function EditProg({ program, onRefresh }) {
       .filter(Boolean);
 
   const handleShow = () => {
-    setCareersText(toLines(program.career).join("\n"));
-    setSelectedIds((program.universities || []).map((u) => u.id));
+    const formattedCareers = toLines(program.career).join("\n");
+    const initialIds = (program.universities || []).map((u) => u.id);
+    setCareersText(formattedCareers);
+    setSelectedIds(initialIds);
+    setInitialSnapshot({
+      career: formattedCareers,
+      universityIds: [...initialIds].sort((a, b) => a - b),
+    });
     setSearch("");
     setShow(true);
     adminFetch("/admin/universities/")
@@ -110,7 +125,29 @@ function EditProg({ program, onRefresh }) {
       .then((data) => setAllUniversities(data));
   };
 
-  const handleClose = () => setShow(false);
+  const isDirty = useMemo(() => {
+    const currentCareer = toLines(careersText).join("\n");
+    const currentIds = [...selectedIds].sort((a, b) => a - b);
+    return (
+      currentCareer !== initialSnapshot.career ||
+      JSON.stringify(currentIds) !==
+        JSON.stringify(initialSnapshot.universityIds)
+    );
+  }, [careersText, selectedIds, initialSnapshot]);
+
+  const forceClose = () => {
+    setShowCancelConfirm(false);
+    setShow(false);
+  };
+
+  const handleRequestClose = () => {
+    if (saving) return;
+    if (isDirty) {
+      setShowCancelConfirm(true);
+    } else {
+      forceClose();
+    }
+  };
 
   const toggleUniversity = (id) => {
     setSelectedIds((prev) =>
@@ -127,7 +164,7 @@ function EditProg({ program, onRefresh }) {
       });
       if (res.ok) {
         onRefresh();
-        handleClose();
+        forceClose();
       } else {
         const errors = await res.json();
         alert("Could not save:\n" + JSON.stringify(errors, null, 2));
@@ -135,6 +172,8 @@ function EditProg({ program, onRefresh }) {
     } catch (error) {
       console.error("Failed to update program:", error);
       alert("Could not reach the server.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -156,8 +195,9 @@ function EditProg({ program, onRefresh }) {
         centered
         scrollable
         show={show}
-        onHide={handleClose}
+        onHide={handleRequestClose}
         backdrop="static"
+        keyboard={!saving}
         size="lg"
       >
         <Modal.Header closeButton>
@@ -176,6 +216,7 @@ function EditProg({ program, onRefresh }) {
               size="sm"
               value={careersText}
               onChange={(e) => setCareersText(e.target.value)}
+              disabled={saving}
             />
           </div>
 
@@ -184,11 +225,13 @@ function EditProg({ program, onRefresh }) {
               <Form.Label className="fs-7 fw-semibold text-primary p-0 m-0">
                 Universities offering the program
               </Form.Label>
-              <SearchBar
-                search={search}
-                setSearch={setSearch}
-                placeholder="Search University..."
-              />
+              <div style={{ width: "100%", maxWidth: "200px" }}>
+                <SearchBar
+                  search={search}
+                  setSearch={setSearch}
+                  placeholder="Search..."
+                />
+              </div>
             </div>
             {filteredUniversities.map((university) => (
               <div
@@ -201,20 +244,41 @@ function EditProg({ program, onRefresh }) {
                   className="d-inline-flex align-items-center gap-2 m-0"
                   checked={selectedIds.includes(university.id)}
                   onChange={() => toggleUniversity(university.id)}
+                  disabled={saving}
                 />
               </div>
             ))}
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="outline-primary" onClick={handleClose}>
+          <Button
+            variant="outline-primary"
+            onClick={handleRequestClose}
+            disabled={saving}
+          >
             Cancel
           </Button>
-          <Button variant="primary" onClick={handleSave} className="text-white">
-            Save Changes
+          <Button
+            variant="primary"
+            onClick={handleSave}
+            className="text-white"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save Changes"}
           </Button>
         </Modal.Footer>
       </Modal>
+
+      <CancelModal
+        show={showCancelConfirm}
+        busy={saving}
+        onKeepEditing={() => setShowCancelConfirm(false)}
+        onConfirmCancel={forceClose}
+        title="Discard program changes?"
+        message={`Are you sure you want to cancel? Unsaved changes to ${program.name} will be lost.`}
+        keepEdits="Keep Editing"
+        cancelEdits="Discard Changes"
+      />
     </>
   );
 }

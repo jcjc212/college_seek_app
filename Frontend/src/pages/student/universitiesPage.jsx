@@ -1,15 +1,10 @@
-import React, {
-  useEffect,
-  useMemo,
-  useRef,
-  useCallback,
-  useState,
-} from "react";
-import { Row, Col, Container } from "react-bootstrap";
+import { React, useEffect, useState } from "react";
+import { Row, Col, Container, Button } from "react-bootstrap";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
 import SearchBar from "../../components/common/SearchBar";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+import UniversityMapModal from "../../components/student/MapModal";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -25,8 +20,8 @@ function StudUniv() {
   const [error, setError] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
-  const [activeLetter, setActiveLetter] = useState("");
-  const letterRefs = useRef({});
+  const [showMap, setShowMap] = useState(false);
+
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   useEffect(() => {
@@ -120,65 +115,36 @@ function StudUniv() {
         </Row>
       </div>
 
-      <div className="mt-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-md-between gap-2">
-        <div className="d-flex flex-row align-items-center gap-2 flex-grow-1 min-w-0">
-          <div
-            className="flex-grow-1 flex-md-grow-0 min-w-0"
-            style={{ width: "100%", maxWidth: "340px" }}
-          >
-            <SearchBar
-              search={search}
-              setSearch={setSearch}
-              placeholder="Search University"
-            />
-          </div>
-          <div className="flex-shrink-0">
-            <UniversityFilter
-              selectedLocation={selectedLocation}
-              setSelectedLocation={setSelectedLocation}
-              selectedType={selectedType}
-              setSelectedType={setSelectedType}
-            />
-          </div>
-        </div>
+
+      <div className="mt-3 d-flex align-items-center gap-2">
+        <SearchBar
+          search={search}
+          setSearch={setSearch}
+          placeholder="Search University"
+        />
+        <UniversityFilter
+          selectedLocation={selectedLocation}
+          setSelectedLocation={setSelectedLocation}
+          selectedType={selectedType}
+          setSelectedType={setSelectedType}
+        />
+        <Button
+          variant="brand"
+          className="text-nowrap text-white ms-auto"
+          onClick={() => setShowMap(true)}
+        >
+          <i className="bi bi-geo-alt-fill me-1" />
+          View Map
+        </Button>
       </div>
 
-      <UniversitiesList
-        universities={filteredUniversities}
-        totalCount={universities.length}
-        registerLetterRef={registerLetterRef}
-      />
+      <UniversitiesList universities={filteredUniversities} />
 
-      {filteredUniversities.length > 0 && (
-        <nav
-          aria-label="Jump to university initial letter"
-          className=" position-fixed end-0 top-50 translate-middle-y z-3 d-flex flex-column align-items-center py-2 px-md-1 px-0 me-1 shadow-sm bg-white bg-opacity-25 rounded-pill"
-          style={{ userSelect: "none", lineHeight: 1.15 }}
-        >
-          {ALPHABET.map((letter) => {
-            const hasMatches = availableLetters.has(letter);
-            const isActive = activeLetter === letter;
-            return (
-              <button
-                key={letter}
-                type="button"
-                disabled={!hasMatches}
-                onClick={() => handleJumpToLetter(letter)}
-                className={`btn btn-link p-0 text-decoration-none fw-semibold ${
-                  isActive
-                    ? "text-primary text-opacity-100 text-decoration-underline"
-                    : hasMatches
-                      ? "text-dark text-opacity-75"
-                      : "text-secondary text-opacity-25"
-                }`}
-                style={{ fontSize: "0.7rem", minWidth: "1.1rem" }}
-              >
-                {letter}
-              </button>
-            );
-          })}
-        </nav>
-      )}
+      <UniversityMapModal
+        show={showMap}
+        onHide={() => setShowMap(false)}
+        universities={filteredUniversities}
+      />
     </Container>
   );
 }

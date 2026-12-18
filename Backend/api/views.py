@@ -119,6 +119,34 @@ def university_list(request):
             {"error": str(exc)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+    )
+
+    data = [
+        {
+            "id": u.id,
+            "name": u.name,
+            "type": u.type,
+            "address": u.address,
+            "barangay": u.barangay,
+            "city": u.city,
+            "province": u.province,
+            "latitude": u.latitude,
+            "longitude": u.longitude,
+            "email": u.email,
+            "phone": u.phone,
+            "website": u.website,
+            "facebook": u.facebook,
+            "scholarship_available": u.scholarship_available,
+            "programs": [
+                p.name for p in u.programs.all()
+            ],
+            "admission_requirements": u.admission_requirements or "",
+        }
+
+        for u in universities
+    ]
+    return JsonResponse(data, safe=False)
+
 def riasec_question_list(request):
     rq = RiasecQuestion.objects.all()
     category = request.GET.get("category")

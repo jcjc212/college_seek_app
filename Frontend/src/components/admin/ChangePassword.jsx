@@ -52,8 +52,10 @@ function ChangePassword({ setChangePassword, onSuccess }) {
       }
       const data = await res.json();
       if (res.ok) {
-        setToken(data.token); // the old token no longer works
-        onSuccess();
+        if (data?.token) {
+          setToken(data.token); // the old token no longer works
+        }
+        onSuccess?.();
         forceClose();
       } else {
         setErrors(data);

@@ -120,8 +120,8 @@
 .bg-gradient {
   background: linear-gradient(
     180deg,
-    var(--color-brand-lighter),
-    var(--color-brand-light)
+    var(--color-brand-dark),
+    var(--color-brand-darker)
   ) !important;
 }
 

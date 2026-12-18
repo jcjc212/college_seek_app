@@ -2,7 +2,7 @@ import { Table, Badge, Card, Row, Col } from "react-bootstrap";
 import "../../admin.css";
 import { ViewUni, EditUni, DeleteUni } from "./UniBtn";
 
-function UniTable({ universities = [], onRefresh }) {
+function UniTable({ universities = [], onRefresh, onActionSuccess }) {
   return (
     <>
       <div className="rounded overflow-hidden border border-primary-subtle d-none d-md-block">
@@ -63,8 +63,16 @@ function UniTable({ universities = [], onRefresh }) {
                 <hr className="my-3 divider-light" />
                 <div className="d-flex justify-content-end gap-1">
                   <ViewUni university={university} />
-                  <EditUni university={university} onRefresh={onRefresh} />
-                  <DeleteUni university={university} onRefresh={onRefresh} />
+                  <EditUni
+                    university={university}
+                    onRefresh={onRefresh}
+                    onSuccess={onActionSuccess}
+                  />
+                  <DeleteUni
+                    university={university}
+                    onRefresh={onRefresh}
+                    onSuccess={onActionSuccess}
+                  />
                 </div>
               </Card.Body>
             </Card>

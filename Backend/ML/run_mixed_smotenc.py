@@ -5,7 +5,7 @@ import joblib
 from nb_model import MixedNaiveBayes
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score, precision_score
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold
 
 BASE_ML_DIR = Path(__file__).resolve().parent
@@ -103,12 +103,55 @@ def top_k_hit(truth, ranked, k):
   return float(np.mean([actual in row[:k] for actual, row in zip(truth, ranked)]))
 
 
-def mrr_score(truth, ranked):
-  rr = []
-  for actual, row in zip(truth, ranked):
-    matches = np.where(row == actual)[0]
-    rr.append(1.0 / (int(matches[0]) + 1) if len(matches) > 0 else 0.0)
-  return float(np.mean(rr))
+def compute_top1_and_top5_metrics(truth, top1_pred, ranked_arr, classes):
+  truth_arr = np.asarray(truth, dtype=object)
+  top1_arr = np.asarray(top1_pred, dtype=object)
+  ranked_np = np.asarray(ranked_arr, dtype=object)
+
+  top1_acc = float(accuracy_score(truth_arr, top1_arr))
+  top1_prec = float(
+      precision_score(
+          truth_arr, top1_arr, labels=classes, average="macro", zero_division=0
+      )
+  )
+  top1_rec = float(
+      recall_score(
+          truth_arr, top1_arr, labels=classes, average="macro", zero_division=0
+      )
+  )
+  top1_f1 = float(
+      f1_score(
+          truth_arr, top1_arr, labels=classes, average="macro", zero_division=0
+      )
+  )
+
+  top5_hits = np.array(
+      [1 if actual in row[:5] else 0 for actual, row in zip(truth_arr, ranked_np)],
+      dtype=float,
+  )
+  top5_acc = float(np.mean(top5_hits))
+  top5_prec = float(np.mean(top5_hits / 5.0))
+  top5_rec = top5_acc
+  top5_f1 = (
+      float((2.0 * top5_prec * top5_rec) / (top5_prec + top5_rec))
+      if (top5_prec + top5_rec) > 0.0
+      else 0.0
+  )
+
+  return {
+      "top1": {
+          "accuracy": round(top1_acc * 100, 2),
+          "precision": round(top1_prec * 100, 2),
+          "recall": round(top1_rec * 100, 2),
+          "f1_score": round(top1_f1 * 100, 2),
+      },
+      "top5": {
+          "accuracy": round(top5_acc * 100, 2),
+          "precision": round(top5_prec * 100, 2),
+          "recall": round(top5_rec * 100, 2),
+          "f1_score": round(top5_f1 * 100, 2),
+      },
+  }
 
 
 def prepare_dataset(raw_df: pd.DataFrame):
@@ -187,41 +230,9 @@ def train_from_dataframe(
       "balanced_rows": int(len(y_full)),
       "programs_count": int(len(classes)),
       "programs": sorted(classes.tolist()),
-      "metrics": {
-          "top1_accuracy": round(
-              float(accuracy_score(all_true, all_pred)) * 100, 2
-          ),
-          "macro_precision": round(
-              float(
-                  precision_score(
-                      all_true,
-                      all_pred,
-                      labels=classes,
-                      average="macro",
-                      zero_division=0,
-                  )
-              )
-- 100,
-              2,
-          ),
-          "macro_f1": round(
-              float(
-                  f1_score(
-                      all_true,
-                      all_pred,
-                      labels=classes,
-                      average="macro",
-                      zero_division=0,
-                  )
-              )
-- 100,
-              2,
-          ),
-          "top3_hit_rate": round(top_k_hit(all_true, ranked_arr, 3) * 100, 2),
-          "top4_hit_rate": round(top_k_hit(all_true, ranked_arr, 4) * 100, 2),
-          "top5_hit_rate": round(top_k_hit(all_true, ranked_arr, 5) * 100, 2),
-          "mrr": round(mrr_score(all_true, ranked_arr), 4),
-      },
+      "metrics": compute_top1_and_top5_metrics(
+          all_true, all_pred, ranked_arr, classes
+      ),
   }
 
 
@@ -229,32 +240,31 @@ def main():
   raw_df = pd.read_csv(DEFAULT_DATA_PATH)
   _, X_num, X_str, y, classes = prepare_dataset(raw_df)
   all_true, all_pred, ranked_arr = run_5fold_cv(X_num, X_str, y)
+  cv_metrics = compute_top1_and_top5_metrics(all_true, all_pred, ranked_arr, classes)
 
   print("=== LEAK-FREE 5-FOLD CV ===")
-  print(f"Top-1 Accuracy:    {accuracy_score(all_true, all_pred) * 100:.2f}%")
-  print(
-      "Macro Precision:  "
-      f" {precision_score(all_true, all_pred, labels=classes, average='macro', zero_division=0) * 100:.2f}%"
-  )
-  print(
-      "Macro F1:         "
-      f" {f1_score(all_true, all_pred, labels=classes, average='macro', zero_division=0) * 100:.2f}%"
-  )
-  print(f"Top-3 Hit Rate:    {top_k_hit(all_true, ranked_arr, 3) * 100:.2f}%")
-  print(f"Top-4 Hit Rate:    {top_k_hit(all_true, ranked_arr, 4) * 100:.2f}%")
-  print(f"Top-5 Hit Rate:    {top_k_hit(all_true, ranked_arr, 5) * 100:.2f}%")
-  print(f"MRR:               {mrr_score(all_true, ranked_arr):.4f}")
+  print("Top-1:")
+  print(f"  Accuracy:  {cv_metrics['top1']['accuracy']:.2f}%")
+  print(f"  Precision: {cv_metrics['top1']['precision']:.2f}%")
+  print(f"  Recall:    {cv_metrics['top1']['recall']:.2f}%")
+  print(f"  F1-Score:  {cv_metrics['top1']['f1_score']:.2f}%")
+  print("Top-5:")
+  print(f"  Accuracy:  {cv_metrics['top5']['accuracy']:.2f}%")
+  print(f"  Precision: {cv_metrics['top5']['precision']:.2f}%")
+  print(f"  Recall:    {cv_metrics['top5']['recall']:.2f}%")
+  print(f"  F1-Score:  {cv_metrics['top5']['f1_score']:.2f}%")
 
   configs = {
-      "Standard (w=1.0, a=1.0)": (1.0, 1.0, 1e-9),
-      "Tuned    (w=3.0, a=0.001)": (0.001, 3.0, 0.3),
+      "Standard (w=1.0, a=1.0, v=1e-9)": (1.0, 1.0, 1e-9),
+      "Tuned    (w=3.0, a=0.001, v=0.3)": (0.001, 3.0, 0.3),
   }
   rskf = RepeatedStratifiedKFold(
       n_splits=5, n_repeats=5, random_state=RANDOM_STATE
   )
-  print("\n=== REPEATED 5x5 CV COMPARISON (Real Test Folds) ===")
+  print("\n=== TUNING: REPEATED 5x5 CV (Top-1 & Top-5) ===")
   for label, (a, w, v) in configs.items():
-    t1, t3, t4, t5, precs, mrrs = [], [], [], [], [], []
+    t1_acc, t1_prec, t1_rec, t1_f1 = [], [], [], []
+    t5_acc, t5_prec, t5_rec, t5_f1 = [], [], [], []
     for split_i, (tr_idx, te_idx) in enumerate(rskf.split(X_num, y), start=1):
       num_tr, str_tr, y_tr = resample_fold_train(
           X_num[tr_idx], X_str[tr_idx], y[tr_idx], RANDOM_STATE + split_i
@@ -266,21 +276,24 @@ def main():
           m.predict_top_k(X_num[te_idx], X_str[te_idx], k=5), dtype=object
       )
       truth = y[te_idx]
-      t1.append(np.mean(rk[:, 0] == truth))
-      t3.append(top_k_hit(truth, rk, 3))
-      t4.append(top_k_hit(truth, rk, 4))
-      t5.append(top_k_hit(truth, rk, 5))
-      precs.append(
-          precision_score(
-              truth, preds, labels=classes, average="macro", zero_division=0
-          )
-      )
-      mrrs.append(mrr_score(truth, rk))
+      fold_m = compute_top1_and_top5_metrics(truth, preds, rk, classes)
+
+      t1_acc.append(fold_m["top1"]["accuracy"])
+      t1_prec.append(fold_m["top1"]["precision"])
+      t1_rec.append(fold_m["top1"]["recall"])
+      t1_f1.append(fold_m["top1"]["f1_score"])
+
+      t5_acc.append(fold_m["top5"]["accuracy"])
+      t5_prec.append(fold_m["top5"]["precision"])
+      t5_rec.append(fold_m["top5"]["recall"])
+      t5_f1.append(fold_m["top5"]["f1_score"])
+
     print(
-        f"{label:28s} | Top-1: {np.mean(t1)*100:5.2f}% | "
-        f"Prec: {np.mean(precs)*100:5.2f}% | "
-        f"Top-3: {np.mean(t3)*100:5.2f}% | Top-4: {np.mean(t4)*100:5.2f}% | "
-        f"Top-5: {np.mean(t5)*100:5.2f}% | MRR: {np.mean(mrrs):.4f}"
+        f"{label} | "
+        f"Top-1 [Acc: {np.mean(t1_acc):.2f}%, Prec: {np.mean(t1_prec):.2f}%, "
+        f"Rec: {np.mean(t1_rec):.2f}%, F1: {np.mean(t1_f1):.2f}%] | "
+        f"Top-5 [Acc: {np.mean(t5_acc):.2f}%, Prec: {np.mean(t5_prec):.2f}%, "
+        f"Rec: {np.mean(t5_rec):.2f}%, F1: {np.mean(t5_f1):.2f}%]"
     )
 
 

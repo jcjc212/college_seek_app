@@ -116,7 +116,7 @@ function NavBar() {
                 onClick={() => setExpanded(false)}
               >
                 <i className="bi bi-journal-text"></i>
-                Audit Logs
+                Logs
               </Nav.Link>
 
               <Nav.Link

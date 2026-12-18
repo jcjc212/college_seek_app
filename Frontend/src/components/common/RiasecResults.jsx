@@ -1,5 +1,4 @@
 import { Row, Col, Card, ProgressBar } from "react-bootstrap";
-import { riasecResults } from "../../mockData";
 
 function RiasecResults() {
   return (

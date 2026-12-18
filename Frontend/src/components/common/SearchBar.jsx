@@ -1,4 +1,3 @@
-import { submissions, programs, universities } from "../../mockData";
 import { useState } from "react";
 import { Form } from "react-bootstrap";
 

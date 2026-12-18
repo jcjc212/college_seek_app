@@ -1,14 +1,19 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../../../Student.css";
-import { Container, Button, ToggleButton, ButtonGroup } from "react-bootstrap";
-import { useState, useEffect, useRef } from "react";
+import { Container, Button, ToggleButton, ButtonGroup, Pagination } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { ViewResult, BackButton } from "../../common/seekappButton";
+import {
+  ViewResult,
+  BackButton,
+  NextButton,
+} from "../../common/seekappButton";
 import StrandForm from "../strandForm";
 import ShsSubject from "../shsSubject";
 import LoadingSpinner from "../../common/LoadingSpinner";
 import { clearAssessmentDraft } from "../assessmentDraft";
 import { addResultToHistory } from "../assessmentHistory";
+
+const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
 const gradeOpt = [
   { name: "Grade 11", value: 11 },
@@ -46,152 +51,317 @@ const getMidpoint = (band) => {
 const hasEnteredGrade = (val) =>
   val !== undefined && val !== null && String(val).trim() !== "";
 
-function AcademicInformation({
+const shrinkImage = (file, maxSide = 1600) =>
+  new Promise((resolve) => {
+    if (!file.type.startsWith("image/")) return resolve(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas
+        .getContext("2d")
+        .drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.85);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+
+
+export function AcademicStrand({
   answers,
   onAnswer,
   onNext,
   onBack,
   isFirstStep,
-  isLastStep,
 }) {
-  const navigate = useNavigate();
   const [strands, setStrands] = useState([]);
-  const [allStrandSubjects, setAllStrandSubjects] = useState([]);
-  const [subjects, setSubjects] = useState([]);
-  const [selectedGrade, setSelectedGrade] = useState(11);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [strandError, setStrandError] = useState("");
+
+  const selectedStrand = answers?.strand ?? null;
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`${BASEURL}/strands/`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to load strands");
+        return response.json();
+      })
+      .then(setStrands)
+      .catch(setError)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleNext = () => {
+    if (!selectedStrand) {
+      setStrandError("Please select your Senior High School strand.");
+      return;
+    }
+    setStrandError("");
+    onNext();
+  };
+
+  return (
+    <Container className="px-4 px-md-0">
+      <div className="bg-white border border-primary-subtle mx-auto m-3 w-md-75 p-md-5 p-4 text-start d-flex flex-column gap-3 rounded">
+        <h3 className="text-primary-emphasis">Academic Information</h3>
+
+        <div className="border border-primary-subtle p-3 rounded">
+          <p>
+            What strand did you take in Senior High School?{" "}
+            <span className="text-danger">*</span>
+          </p>
+
+          {loading ? (
+            <LoadingSpinner message="Loading strands..." fullScreen={false} />
+          ) : error ? (
+            <p className="text-danger mb-0">Error: {error.message}</p>
+          ) : (
+            <StrandForm
+              strands={strands}
+              selectedStrand={selectedStrand}
+              setSelectedStrand={(id) => {
+                setStrandError("");
+                onAnswer("strand", id);
+              }}
+            />
+          )}
+        </div>
+
+        {strandError && (
+          <div className="alert alert-danger py-2 mb-0" role="alert">
+            {strandError}
+          </div>
+        )}
+
+        <div className="d-flex justify-content-end m-2">
+          {!isFirstStep && <BackButton onBack={onBack} />}
+          <NextButton onNext={handleNext} />
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+export function Grade11Standing({ answers, onAnswer, onBack, isFirstStep }) {
+  const navigate = useNavigate();
+  const selectedStrand = answers?.strand ?? null;
+
+  const [allStrandSubjects, setAllStrandSubjects] = useState([]);
+  const [selectedGrade, setSelectedGrade] = useState(11);
   const [submitting, setSubmitting] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [ocrResults, setOcrResults] = useState(null);
   const [ocrError, setOcrError] = useState("");
   const [submitError, setSubmitError] = useState("");
+  const [elapsed, setElapsed] = useState(0);
+  const abortRef = useRef(null);
+  const [ocrPage, setOcrPage] = useState(0);
 
-  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
-  const selectedStrand = answers?.strand ?? null;
+  useEffect(() => {
+    if (!selectedStrand) {
+      setAllStrandSubjects([]);
+      setOcrResults(null);
+      return;
+    }
+    fetch(`${BASEURL}/subjects/?strand=${selectedStrand}`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to load strand subjects.");
+        return response.json();
+      })
+      .then(setAllStrandSubjects)
+      .catch((err) => {
+        console.error("Error fetching strand subjects:", err);
+        setAllStrandSubjects([]);
+      });
+  }, [selectedStrand]);
+
+  useEffect(() => {
+    if (!scanning) {
+      setElapsed(0);
+      return;
+    }
+    const timer = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [scanning]);
 
   const grade11Subjects = allStrandSubjects.filter(
-    (subject) => Number(subject.grade_level) === 11,
+    (s) => Number(s.grade_level) === 11,
   );
-
   const grade12Subjects = allStrandSubjects.filter(
-    (subject) => Number(subject.grade_level) === 12,
+    (s) => Number(s.grade_level) === 12,
   );
-
-  const getGradeVerification = (gradeLevel, expectedSubjects) => {
-    const gradeResults = (ocrResults || []).filter(
-      (item) => item.matched && Number(item.grade_level) === gradeLevel,
-    );
-
-    const matchedById = new Map(
-      gradeResults.map((item) => [Number(item.subject_id), item]),
-    );
-
-    const rows = expectedSubjects.map((subject) => {
-      const result = matchedById.get(Number(subject.id));
-
-      if (!result) {
-        return { ...subject, status: "not-detected", grade: null };
-      }
-
-      if (
-        result.grade === null ||
-        result.grade === undefined ||
-        result.grade === ""
-      ) {
-        return {
-          ...subject,
-          status: "grade-missing",
-          grade: null,
-        };
-      }
-
-      return {
-        ...subject,
-        status: "matched",
-        grade: result.grade,
-      };
-    });
-
-    const matchedCount = rows.filter(
-      (item) => item.status !== "not-detected",
-    ).length;
-
-    const gradeMissingCount = rows.filter(
-      (item) => item.status === "grade-missing",
-    ).length;
-
-    const missingCount = rows.filter(
-      (item) => item.status === "not-detected",
-    ).length;
-
-    return {
-      rows,
-      matchedCount: rows.filter((item) => item.status !== "not-detected")
-        .length,
-      gradeMissingCount: rows.filter((item) => item.status === "grade-missing")
-        .length,
-      missingCount: rows.filter((item) => item.status === "not-detected")
-        .length,
-      total: expectedSubjects.length,
-    };
-  };
+  const subjects = selectedGrade === 11 ? grade11Subjects : grade12Subjects;
 
   const missingGrade11 = grade11Subjects.filter(
     (s) => !hasEnteredGrade(answers?.[`subject-${s.id}`]),
   );
-
-  const allGrade11Answered =
-    grade11Subjects.length === 0 || missingGrade11.length === 0;
-
   const grade11Completed = grade11Subjects.length - missingGrade11.length;
-
   const grade12Completed = grade12Subjects.filter((s) =>
     hasEnteredGrade(answers?.[`subject-${s.id}`]),
   ).length;
 
+  const getGradeVerification = (gradeLevel, expectedSubjects) => {
+    const matchedById = new Map(
+      (ocrResults || [])
+        .filter(
+          (item) => item.matched && Number(item.grade_level) === gradeLevel,
+        )
+        .map((item) => [Number(item.subject_id), item]),
+    );
+
+    const rows = expectedSubjects.map((subject) => {
+      const result = matchedById.get(Number(subject.id));
+      if (!result) return { ...subject, status: "not-detected" };
+      if (!hasEnteredGrade(result.grade) && !hasEnteredGrade(result.grade_band))
+        return { ...subject, status: "grade-missing" };
+      return { ...subject, status: "matched" };
+    });
+
+    return {
+      rows,
+      matchedCount: rows.filter((r) => r.status === "matched").length,
+      gradeMissingCount: rows.filter((r) => r.status === "grade-missing")
+        .length,
+      missingCount: rows.filter((r) => r.status === "not-detected").length,
+      total: expectedSubjects.length,
+    };
+  };
+
+  const ocrPanels = [
+    { title: "Grade 11", level: 11, expected: grade11Subjects },
+    { title: "Grade 12", level: 12, expected: grade12Subjects },
+      ].filter((p) => p.expected.length > 0);
+
+    const safeOcrIndex = Math.min(
+      ocrPage,
+        Math.max(ocrPanels.length - 1, 0),
+    );
+
+    const currentPanel = ocrPanels[safeOcrIndex];
+
+    const v = currentPanel
+      ? getGradeVerification(currentPanel.level, currentPanel.expected)
+      : null;
+      const hasIssues = v ? v.missingCount > 0 || v.gradeMissingCount > 0 : false;
+      const percentage = v && v.total > 0 ? (v.matchedCount / v.total) * 100 : 0;
+
+  const unmatchedSubjects = (ocrResults || []).filter((i) => !i.matched);
+
+  const handleScan = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setScanning(true);
+    setOcrError("");
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const upload = await shrinkImage(file);
+      const formData = new FormData();
+      formData.append(
+        "file",
+        upload,
+        file.type.startsWith("image/") ? "report-card.jpg" : file.name,
+      );
+      formData.append("strand", selectedStrand);
+
+      const res = await fetch(`${BASEURL}/scan-report-card/`, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal,
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        console.error("Server sent non-JSON:", res.status, text.slice(0, 500));
+        throw new Error(`Server error (${res.status}). Please try again.`);
+      }
+      if (!res.ok) {
+        throw new Error(
+          data.error || data.detail || "Scan failed. Please try again.",
+        );
+      }
+
+      const incoming = data.subjects ?? [];
+
+      incoming.forEach((s) => {
+        if (s.matched && s.subject_id != null && s.grade_band) {
+          onAnswer(`subject-${Number(s.subject_id)}`, s.grade_band);
+        }
+      });
+
+      setOcrResults((prev) => { 
+        const existing = prev ?? [];
+        const incomingIds = new Set(
+          incoming
+            .filter((s) => s.matched && s.subject_id != null)
+            .map((s) => Number(s.subject_id)),
+        );
+        const kept = existing.filter(
+          (item) =>
+            !(
+              item.matched &&
+              item.subject_id != null &&
+              incomingIds.has(Number(item.subject_id))
+            ),
+        );
+        return [...kept, ...incoming];
+      });
+      setOcrPage(0);
+    } catch (err) {
+      setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
+    } finally {
+      setScanning(false);
+      abortRef.current = null;
+    }
+  };
+
+  const hasScannedBefore = Array.isArray(ocrResults) && ocrResults.length > 0;
+  const uploadButtonLabel = hasScannedBefore
+    ? "Upload Another G11/G12 Card"
+    : "Upload G11/G12 Card";
+
   const handleSubmit = async () => {
     setSubmitError("");
+
     if (!selectedStrand) {
-      setSubmitError("Please select your Senior High School strand.");
+      setSubmitError("Please go back and select your Senior High School strand.");
       return;
     }
-
     if (missingGrade11.length > 0) {
       setSelectedGrade(11);
-      setSubmitError(`Please enter grades for all Grade 11 subjects`);
+      setSubmitError("Please enter grades for all Grade 11 subjects.");
       return;
     }
 
     const riasec_answers = Object.entries(answers || {})
       .filter(([key, value]) => /^\d+$/.test(key) && hasEnteredGrade(value))
-      .map(([key, value]) => ({
-        question: Number(key),
-        value: Number(value),
-      }));
+      .map(([key, value]) => ({ question: Number(key), value: Number(value) }));
 
-    const grades = Object.entries(answers || {})
+    // only subjects that belong to the CURRENT strand
+    const allowedIds = new Set(allStrandSubjects.map((s) => Number(s.id)));
+
+    const enteredGrades = Object.entries(answers || {})
       .filter(([key, value]) => {
         if (!key.startsWith("subject-")) return false;
-        const rawId = key.slice("subject-".length);
-        const subjectId = Number(rawId);
-        return (
-          /^\d+$/.test(rawId) &&
-          Number.isSafeInteger(subjectId) &&
-          subjectId > 0 &&
-          hasEnteredGrade(value)
-        );
+        const id = Number(key.slice("subject-".length));
+        return allowedIds.has(id) && hasEnteredGrade(value);
       })
       .map(([key, value]) => ({
         subject: Number(key.slice("subject-".length)),
         grade_band: value,
-      }));
-
-    const enteredGrades = grades
-      .map((g) => ({
-        subject: g.subject,
-        grade_band: g.grade_band,
-        midpoint: getMidpoint(g.grade_band),
+        midpoint: getMidpoint(value),
       }))
       .filter((g) => g.midpoint !== null);
 
@@ -206,7 +376,6 @@ function AcademicInformation({
         : null;
 
     setSubmitting(true);
-
     try {
       const res = await fetch(`${BASEURL}/submissions/`, {
         method: "POST",
@@ -241,189 +410,23 @@ function AcademicInformation({
     }
   };
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`${BASEURL}/strands/`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to load strands");
-        }
-        return response.json();
-      })
-      .then(setStrands)
-      .catch(setError)
-      .finally(() => setLoading(false));
-  }, [BASEURL]);
-
-  useEffect(() => {
-    if (!selectedStrand) {
-      setAllStrandSubjects([]);
-      setOcrResults(null);
-      return;
-    }
-
-    fetch(`${BASEURL}/subjects/?strand=${selectedStrand}`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to load strand subjects.");
-        }
-        return response.json();
-      })
-      .then(setAllStrandSubjects)
-      .catch((error) => {
-        console.error("Error fetching all strand subjects:", error);
-        setAllStrandSubjects([]);
-      });
-  }, [selectedStrand]);
-
-  useEffect(() => {
-    setSubjects(
-      allStrandSubjects.filter((s) => Number(s.grade_level) === selectedGrade),
-    );
-  }, [allStrandSubjects, selectedGrade]);
-
-  const handleScan = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    setScanning(true);
-    setOcrError("");
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    try {
-      const upload = await shrinkImage(file);
-      const formData = new FormData();
-      formData.append(
-        "file",
-        upload,
-        file.type.startsWith("image/") ? "report-card.jpg" : file.name,
-      );
-      formData.append("strand", selectedStrand);
-
-      const res = await fetch(`${BASEURL}/scan-report-card/`, {
-        method: "POST",
-        body: formData,
-        signal: controller.signal,
-      });
-
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        console.error("Server sent non-JSON:", res.status, text.slice(0, 500));
-        throw new Error(
-          `Server error (${res.status}). Check the Django terminal.`,
-        );
-      }
-      if (!res.ok)
-        throw new Error(data.error || "Scan failed. Please try again.");
-
-      const incoming = Array.isArray(data.subjects) ? data.subjects : [];
-
-      incoming.forEach((s) => {
-        if (s.matched && s.grade_band) {
-          onAnswer(`subject-${s.subject_id}`, s.grade_band);
-        }
-      });
-
-      setOcrResults((prev) => {
-        const existing = prev ?? [];
-        const incomingMatchedIds = new Set(
-          incoming
-            .filter((s) => s.matched && s.subject_id != null)
-            .map((s) => Number(s.subject_id)),
-        );
-        const kept = existing.filter(
-          (item) =>
-            !(
-              item.matched &&
-              item.subject_id != null &&
-              incomingMatchedIds.has(Number(item.subject_id))
-            ),
-        );
-        return [...kept, ...incoming];
-      });
-    } catch (err) {
-      setOcrError(err.name === "AbortError" ? "Scan cancelled." : err.message);
-    } finally {
-      setScanning(false);
-      abortRef.current = null;
-    }
-  };
-
-  const abortRef = useRef(null);
-  const [elapsed, setElapsed] = useState(0);
-
-  useEffect(() => {
-    if (!scanning) {
-      setElapsed(0);
-      return;
-    }
-    const timer = setInterval(() => setElapsed((s) => s + 1), 1000);
-    return () => clearInterval(timer);
-  }, [scanning]);
-
-  const shrinkImage = (file, maxSide = 1600) =>
-    new Promise((resolve) => {
-      if (!file.type.startsWith("image/")) return resolve(file); // PDFs pass through
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas
-          .getContext("2d")
-          .drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(img.src);
-        canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.85);
-      };
-      img.onerror = () => resolve(file);
-      img.src = URL.createObjectURL(file);
-    });
-
-  const hasScannedBefore = Array.isArray(ocrResults) && ocrResults.length > 0;
-  const uploadButtonLabel = hasScannedBefore
-    ? "Upload Another G11/G12 Card"
-    : "Upload G11/G12 Card";
-
   return (
     <Container className="px-4 px-md-0">
       <div className="bg-white border border-primary-subtle mx-auto m-3 w-md-75 p-md-5 p-4 text-start d-flex flex-column gap-3 rounded">
         <h3 className="text-primary-emphasis">Academic Information</h3>
 
-        <div className="border border-primary-subtle p-3 rounded">
-          <p>
-            What strand did you take in Senior High School?{" "}
-            <span className="text-danger">*</span>
+        {!selectedStrand ? (
+          <p className="text-danger">
+            No strand selected. Please go back and choose your strand.
           </p>
-
-          {loading ? (
-            <LoadingSpinner message="Loading strands..." fullScreen={false} />
-          ) : error ? (
-            <p className="text-danger mb-0">Error: {error.message}</p>
-          ) : (
-            <StrandForm
-              strands={strands}
-              selectedStrand={selectedStrand}
-              setSelectedStrand={(id) => onAnswer("strand", id)}
-            />
-          )}
-        </div>
-
-        {/* Everything below stays completely hidden until a strand is selected */}
-        {selectedStrand && (
+        ) : (
           <>
             <div className="d-flex justify-content-end align-items-center flex-wrap gap-2">
-              {!scanning && (
+              {!scanning ? (
                 <small className="text-muted">
                   Optional — scan report card to auto-fill grades
                 </small>
-              )}
-              {scanning && (
+              ) : (
                 <>
                   <small className="text-muted">
                     Scanning... {elapsed}s (up to 1 min)
@@ -444,7 +447,6 @@ function AcademicInformation({
                 hidden
                 onChange={handleScan}
               />
-
               <Button
                 onClick={() => document.getElementById("reportCard").click()}
                 disabled={scanning}
@@ -453,166 +455,128 @@ function AcademicInformation({
               </Button>
             </div>
 
-            {ocrError && <p className="text-danger">{ocrError}</p>}
+            {ocrError && <p className="text-danger mb-0">{ocrError}</p>}
 
-            {ocrResults && (
+            {ocrResults && currentPanel && v && (
               <>
-                {[
-                  {
-                    title: "Grade 11",
-                    gradeLevel: 11,
-                    expectedSubjects: grade11Subjects,
-                  },
-                  {
-                    title: "Grade 12",
-                    gradeLevel: 12,
-                    expectedSubjects: grade12Subjects,
-                  },
-                ].map((grade) => {
-                  const verification = getGradeVerification(
-                    grade.gradeLevel,
-                    grade.expectedSubjects,
-                  );
+                <div className="border rounded p-3">
+                  <h5 className="mb-3">
+                    {currentPanel.title} — OCR Verification{" "}
+                    <small className="text-muted">
+                      (Page {safeOcrIndex + 1} of {ocrPanels.length})
+                    </small>
+                  </h5>
 
-                  const unmatchedSubjects = ocrResults.filter(
-                    (item) => !item.matched,
-                  );
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <strong>Subjects matched</strong>
+                    <span className="badge bg-success-subtle text-success">
+                      {v.matchedCount} / {v.total}
+                    </span>
+                  </div>
 
-                  const hasIssues =
-                    verification.missingCount > 0 ||
-                    verification.gradeMissingCount > 0 ||
-                    unmatchedSubjects.length > 0;
-
-                  const percentage =
-                    verification.total > 0
-                      ? (verification.matchedCount / verification.total) * 100
-                      : 0;
-
-                  return (
+                  <div className="progress mb-3" style={{ height: "10px" }}>
                     <div
-                      key={grade.gradeLevel}
-                      className="border rounded p-3 my-3"
+                      className="progress-bar bg-success"
+                      role="progressbar"
+                      style={{ width: `${percentage}%` }}
+                      aria-valuenow={v.matchedCount}
+                      aria-valuemin="0"
+                      aria-valuemax={v.total}
+                    />
+                  </div>
+
+                  {v.rows.map((subject) => (
+                    <div
+                      key={subject.id}
+                      className="d-flex justify-content-between align-items-center border-bottom py-2 gap-2"
                     >
-                      <h5 className="mb-3">{grade.title} — OCR Verification</h5>
-
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <strong>Subjects matched</strong>
-
-                        <span className="badge bg-success-subtle text-success">
-                          {verification.matchedCount} / {verification.total}
-                        </span>
-                      </div>
-
-                      <div className="progress mb-3" style={{ height: "10px" }}>
-                        <div
-                          className="progress-bar bg-success"
-                          role="progressbar"
-                          style={{ width: `${percentage}%` }}
-                          aria-valuenow={verification.matchedCount}
-                          aria-valuemin="0"
-                          aria-valuemax={verification.total}
+                      <span
+                        className={
+                          subject.status === "matched"
+                            ? "text-success"
+                            : subject.status === "grade-missing"
+                              ? "text-warning"
+                              : "text-danger"
+                        }
+                      >
+                        <i
+                          className={`bi ${
+                            subject.status === "matched"
+                              ? "bi-check-circle"
+                              : "bi-exclamation-circle"
+                          } me-2`}
                         />
-                      </div>
-
-                      {verification.rows.length === 0 ? (
-                        <p className="text-muted">
-                          No subjects are listed for this grade level in the
-                          selected strand.
-                        </p>
-                      ) : (
-                        verification.rows.map((subject) => (
-                          <div
-                            key={subject.id}
-                            className="d-flex justify-content-between align-items-center border-bottom py-2 gap-2"
-                          >
-                            <div>
-                              {subject.status === "matched" && (
-                                <span className="text-success">
-                                  <i className="bi bi-check-circle me-2" />
-                                  {subject.name}
-                                </span>
-                              )}
-
-                              {subject.status === "not-detected" && (
-                                <span className="text-danger">
-                                  <i className="bi bi-exclamation-circle me-2" />
-                                  {subject.name}
-                                </span>
-                              )}
-
-                              {subject.status === "grade-missing" && (
-                                <span className="text-warning">
-                                  <i className="bi bi-exclamation-circle me-2" />
-                                  {subject.name}
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="text-end">
-                              {subject.status === "matched" && (
-                                <small className="text-success">Matched</small>
-                              )}
-
-                              {subject.status === "not-detected" && (
-                                <small className="text-danger">
-                                  Not detected
-                                </small>
-                              )}
-
-                              {subject.status === "grade-missing" && (
-                                <small className="text-warning">
-                                  Grade not detected
-                                </small>
-                              )}
-                            </div>
-                          </div>
-                        ))
-                      )}
-
-                      {hasIssues ? (
-                        <div className="border-top mt-3 pt-3">
-                          <h6 className="text-warning-emphasis">
-                            <i className="bi bi-exclamation-triangle me-2" />
-                            Some subjects were not detected or matched.
-                          </h6>
-
-                          <p className="text-muted mb-2">
-                            Please check that you selected the correct strand
-                            and uploaded the corresponding report card. If your
-                            selected strand is correct, check whether the
-                            missing subjects are visible in your report card or
-                            enter their grades manually.
-                          </p>
-
-                          {unmatchedSubjects.length > 0 && (
-                            <div className="mt-2">
-                              <small className="fw-semibold">
-                                Unrecognized subjects detected:
-                              </small>
-
-                              <ul className="mb-0">
-                                {unmatchedSubjects.map((item, index) => (
-                                  <li key={index} className="text-danger">
-                                    {item.extracted_name}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <p className="text-success fw-semibold mt-3 mb-0">
-                          <i className="bi bi-check-circle me-2" />
-                          All {grade.title} subjects were matched successfully!
-                        </p>
-                      )}
+                        {subject.name}
+                      </span>
+                      <small
+                        className={
+                          subject.status === "matched"
+                            ? "text-success"
+                            : subject.status === "grade-missing"
+                              ? "text-warning"
+                              : "text-danger"
+                        }
+                      >
+                        {subject.status === "matched" && "Matched"}
+                        {subject.status === "not-detected" && "Not detected"}
+                        {subject.status === "grade-missing" && "Grade not detected"}
+                      </small>
                     </div>
-                  );
-                })}
+                  ))}
 
-                <p className="text-muted mt-2">
-                  Please review the populated grades and correct any errors
-                  before submitting.
+                  {hasIssues ? (
+                    <p className="text-warning-emphasis small mt-3 mb-0">
+                      <i className="bi bi-exclamation-triangle me-2" />
+                      {currentPanel.level === 12 && v.matchedCount === 0
+                        ? "No Grade 12 subjects were detected. Grade 12 is optional, so you can skip it or enter the grades manually below."
+                        : "Some subjects were not detected. Check that you selected the correct strand and uploaded the matching report card, or enter those grades manually below."}
+                    </p>
+                  ) : (
+                    <p className="text-success fw-semibold mt-3 mb-0">
+                      <i className="bi bi-check-circle me-2" />
+                      All {currentPanel.title} subjects were matched successfully!
+                    </p>
+                  )}
+                </div>
+
+                {ocrPanels.length > 1 && (
+                  <Pagination className="justify-content-center mb-0">
+                    <Pagination.Prev
+                      disabled={safeOcrIndex === 0}
+                      onClick={() => setOcrPage(safeOcrIndex - 1)}
+                    />
+                    {ocrPanels.map((panel, index) => (
+                      <Pagination.Item
+                        key={panel.level}
+                        active={index === safeOcrIndex}
+                        onClick={() => setOcrPage(index)}
+                      >
+                        {index + 1}
+                      </Pagination.Item>
+                    ))}
+                    <Pagination.Next
+                      disabled={safeOcrIndex === ocrPanels.length - 1}
+                      onClick={() => setOcrPage(safeOcrIndex + 1)}
+                    />
+                  </Pagination>
+                )}
+
+                {unmatchedSubjects.length > 0 && (
+                  <div>
+                    <small className="fw-semibold">Unrecognized rows (ignored):</small>
+                    <ul className="mb-0">
+                      {unmatchedSubjects.map((item, index) => (
+                        <li key={index} className="text-danger">
+                          {item.extracted_name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <p className="text-muted small mb-0">
+                  Please review the populated grades and correct any errors before
+                  submitting.
                 </p>
               </>
             )}
@@ -667,7 +631,7 @@ function AcademicInformation({
           </>
         )}
 
-        <p className="text-muted small mt-3">
+        <p className="text-muted small mt-3 mb-0">
           Note: Recommendations are limited to 10 available college programs.
           University currently covers institutions in Biñan, Santa Rosa,
           Cabuyao, and Calamba only.
@@ -678,6 +642,7 @@ function AcademicInformation({
             {submitError}
           </div>
         )}
+
         <div className="d-flex justify-content-end m-2">
           {!isFirstStep && <BackButton onBack={onBack} />}
           <ViewResult onNext={handleSubmit} disabled={submitting} />
@@ -686,5 +651,3 @@ function AcademicInformation({
     </Container>
   );
 }
-
-export default AcademicInformation;

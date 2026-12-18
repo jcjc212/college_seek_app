@@ -7,7 +7,8 @@ import Sprite0a from "../../assets/Sprite 0 a.svg";
 import Sprite0b from "../../assets/Sprite 0 b.svg";
 import Sprite1 from "../../assets/Sprite 1.png";
 import ScrollReveal from "../../components/common/ScrollReveal";
-import "../../Student.css";
+import Spinner from 'react-bootstrap/Spinner';
+
 function LandingPage() {
   const navigate = useNavigate();
   const seekRef = useRef(null);
@@ -20,6 +21,7 @@ function LandingPage() {
 
   const [resultIdInput, setResultIdInput] = useState("");
   const [resultLookupError, setResultLookupError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   const handleViewResults = async (e) => {
@@ -31,6 +33,7 @@ function LandingPage() {
     }
 
     setResultLookupError("");
+    setIsLoading(true);
 
     try {
       const res = await fetch(
@@ -53,6 +56,8 @@ function LandingPage() {
       setResultLookupError(
         "Could not check your Result ID right now. Please try again.",
       );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -84,7 +89,6 @@ function LandingPage() {
 
           <div>
             <Row className="d-flex justify-content-center align-items-stretch m-1 p-md-5">
-              {/*seek my college card*/}
               <Col className="bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded landing-card">
                 <div>
                   <Row className="g-2 text-start">
@@ -301,9 +305,23 @@ function LandingPage() {
                         <Button
                           type="submit"
                           variant="brand"
+                          disabled = {isLoading}
                           className="fs-6 fw-bold p-2 w-100 text-white"
                         >
-                          <i className="bi bi-search"></i>
+                          {isLoading ? (
+                            <>
+                              <Spinner
+                                as="span"
+                                animation="border"
+                                size="sm"
+                                role="status"
+                                aria-hidden="true"
+                                className="me-2"
+                              />
+                            </>
+                          ) : (
+                            <i className="bi bi-search"></i>
+                          )}
                         </Button>
                       </Col>
                     </Row>

@@ -27,12 +27,15 @@ import ProfilePage from "./pages/admin/profile";
 import DashboardPage from "./pages/admin/dashboard";
 import SubResults from "./components/admin/SubResults";
 import AdminUsersPage from "./pages/admin/users";
+import NotFoundPage from "./pages/NotFoundPage";
+
 function App() {
   return (
     <Router>
       <div className="app-wrapper">
         <div className="App app-content">
           <Routes>
+            <Route path="*" element={<NotFoundPage />} />
             {/* Student section */}
             <Route path="/" element={<StudentLayout />}>
               <Route index element={<Navigate to="home" replace />} />

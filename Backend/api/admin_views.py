@@ -24,7 +24,8 @@ from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-
+from django.core.paginator import EmptyPage, Paginator
+from rest_framework.pagination import PageNumberPagination
 import logging
 import sys
 from pathlib import Path
@@ -116,8 +117,24 @@ class AdminModelViewSet(viewsets.ModelViewSet):
             label,
             f"ID {pk}",
         )
+
+class AdminTablePagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = "page_size"
+    max_page_size = 100
+
+    def get_paginated_response(self, data):
+        return Response({
+            "count": self.page.paginator.count,
+            "page": self.page.number,
+            "page_size": self.get_page_size(self.request),
+            "total_pages": self.page.paginator.num_pages,
+            "results": data,
+        })
+
 class UniversityViewSet(AdminModelViewSet):
     serializer_class = UniversitySerializer
+    pagination_class = AdminTablePagination
 
     def get_queryset(self):
         active_programs_qs = Program.objects.filter(is_active=True).order_by("name")
@@ -133,46 +150,34 @@ class UniversityViewSet(AdminModelViewSet):
         if self.action == "list":
             archived = self.request.query_params.get("archived", "").lower()
             if archived in ("true", "1"):
-                return qs.filter(is_archived=True)
-            return qs.filter(is_archived=False)
+                qs = qs.filter(is_archived=True)
+            else:
+                qs = qs.filter(is_archived=False)
+
+            search = str(self.request.query_params.get("search", "")).strip()
+            if search:
+                qs = qs.filter(name__icontains=search)
+
+            city_param = str(self.request.query_params.get("city", "")).strip()
+            if city_param:
+                cities = [c.strip() for c in city_param.split(",") if c.strip()]
+                if cities:
+                    qs = qs.filter(city__in=cities)
+
+            type_param = str(self.request.query_params.get("type", "")).strip()
+            if type_param:
+                types = [t.strip() for t in type_param.split(",") if t.strip()]
+                if types:
+                    qs = qs.filter(type__in=types)
 
         return qs
-
-
-    @action(detail=True, methods=["post"])
-    def archive(self, request, pk=None):
-        university = self.get_object()
-        university.is_archived = True
-        university.archived_at = timezone.now()
-        university.save(update_fields=["is_archived", "archived_at"])
-        return Response({"status": "archived"}, status=status.HTTP_200_OK)
-
-    @action(detail=True, methods=["post"])
-    def restore(self, request, pk=None):
-        university = self.get_object()
-        university.is_archived = False
-        university.archived_at = None
-        university.save(update_fields=["is_archived", "archived_at"])
-        return Response({"status": "restored"}, status=status.HTTP_200_OK)
-
-    def destroy(self, request, *args, **kwargs):
-        university = self.get_object()
-        if not university.is_archived:
-            return Response(
-                {"detail": "Archive this university before permanently deleting it."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        university.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
 class ProgramViewSet(AdminModelViewSet):
     serializer_class = ProgramSerializer
 
     def get_queryset(self):
         active_programs_qs = Program.objects.filter(is_active=True)
         active_universities_qs = (
-            University.objects.filter(programs__is_active=True)
+            University.objects.filter(is_archived=False, programs__is_active=True)
             .distinct()
             .prefetch_related(Prefetch("programs", queryset=active_programs_qs))
             .order_by(Lower("name"))
@@ -188,7 +193,6 @@ class ProgramViewSet(AdminModelViewSet):
             )
             .order_by(Lower("name"))
         )
-    
 class LoginThrottle(AnonRateThrottle):
     rate = "10/min"
 
@@ -263,17 +267,53 @@ def submission_list(request):
         .prefetch_related(Prefetch("recommendations", queryset=recs))
         .order_by("-created_at")
     )
-    data = []
-    for s in submissions:
+
+    search = str(request.query_params.get("search", "")).strip()
+    if search:
+        submissions = submissions.filter(result_id__icontains=search)
+
+    start_date = str(request.query_params.get("start_date", "")).strip()
+    end_date = str(request.query_params.get("end_date", "")).strip()
+    if start_date:
+        submissions = submissions.filter(created_at__date__gte=start_date)
+    if end_date:
+        submissions = submissions.filter(created_at__date__lte=end_date)
+
+    try:
+        page_size = int(request.query_params.get("page_size", 15))
+    except (TypeError, ValueError):
+        page_size = 15
+    page_size = max(1, min(page_size, 100))
+
+    try:
+        page_number = int(request.query_params.get("page", 1))
+    except (TypeError, ValueError):
+        page_number = 1
+    page_number = max(1, page_number)
+
+    paginator = Paginator(submissions, page_size)
+    try:
+        page_obj = paginator.page(page_number)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages or 1)
+
+    results = []
+    for s in page_obj.object_list:
         first = next(iter(s.recommendations.all()), None)
-        data.append({
+        results.append({
             "result_id": s.result_id,
             "date_submitted": local_date(s.created_at),
             "strand": s.strand.name if s.strand else None,
             "top_recommendation": first.program.name if first else None,
         })
-    return Response(data)
 
+    return Response({
+        "count": paginator.count,
+        "page": page_obj.number,
+        "page_size": page_size,
+        "total_pages": paginator.num_pages,
+        "results": results,
+    })
 @admin_api(["GET", "DELETE"])
 def submission_detail(request, result_id):
     submission = get_object_or_404(

@@ -126,14 +126,21 @@ function EditProg({ program, onRefresh, onSuccess }) {
     setLoadingUniversities(true);
     setShow(true);
 
-    adminFetch("/admin/universities/")
+    adminFetch("/admin/universities/?page_size=200")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Request failed (${res.status})`);
         }
         return res.json();
       })
-      .then((data) => setAllUniversities(Array.isArray(data) ? data : []))
+      .then((data) => {
+        const rows = Array.isArray(data?.results)
+          ? data.results
+          : Array.isArray(data)
+            ? data
+            : [];
+        setAllUniversities(rows);
+      })
       .catch((err) => {
         console.error("Failed to load universities:", err);
         setUniversitiesError("Could not load universities.");

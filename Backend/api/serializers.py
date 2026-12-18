@@ -114,11 +114,13 @@ class ProgramSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def get_universities(self, obj):
-        # Reads from prefetched active_universities if attached, otherwise falls back safely
         universities = getattr(obj, "prefetched_active_universities", None)
-        if universities is None:
+        if not universities:
             universities = list(
-                obj.universities.filter(programs__is_active=True).distinct()
+                obj.universities.filter(
+                    is_archived=False,
+                    programs__is_active=True,
+                ).distinct()
             )
         return UniversitySerializer(
             universities, many=True, context=self.context

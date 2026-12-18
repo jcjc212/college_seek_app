@@ -22,7 +22,7 @@ function SubTable({
 
   return (
     <>
-      <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-md-block">
+      <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-lg-block">
         <Table className="mb-0 align-middle">
           <thead className="fs-7">
             <tr>
@@ -81,7 +81,7 @@ function SubTable({
         </Table>
       </div>
 
-      <div className="d-md-none d-flex flex-column gap-3 mt-3">
+      <div className="d-lg-none d-flex flex-column gap-3 mt-3">
         {submissions.map((submission) => (
           <Card key={submission.result_id} className="border">
             <Card.Body className="p-3">

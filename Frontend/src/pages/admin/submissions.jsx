@@ -4,15 +4,18 @@ import ResultFilter from "../../components/admin/ResultFilter";
 import SubTable from "../../components/admin/SubTable";
 import TablePage from "../../components/admin/TablePage";
 import "../../admin.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { adminFetch } from "../../utils/api";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function AdminSubmissionsPage() {
   const [submissions, setSubmissions] = useState([]);
+  const [totalEntries, setTotalEntries] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [entriesPerPage, setEntriesPerPage] = useState(10);
@@ -21,8 +24,35 @@ function AdminSubmissionsPage() {
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
-  const fetchSubmissions = () => {
-    adminFetch("/admin/submissions/")
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setSelectedIds([]);
+  }, [debouncedSearch, startDate, endDate, entriesPerPage]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [currentPage]);
+
+  const fetchSubmissions = useCallback(() => {
+    setTableLoading(true);
+    setError(null);
+
+    const params = new URLSearchParams({
+      page: String(currentPage),
+      page_size: String(entriesPerPage),
+    });
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    if (startDate) params.set("start_date", startDate);
+    if (endDate) params.set("end_date", endDate);
+
+    adminFetch(`/admin/submissions/?${params.toString()}`)
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Request failed (${res.status})`);
@@ -30,25 +60,20 @@ function AdminSubmissionsPage() {
         return res.json();
       })
       .then((data) => {
-        setSubmissions(Array.isArray(data) ? data : []);
+        setSubmissions(Array.isArray(data.results) ? data.results : []);
+        setTotalEntries(Number(data.count) || 0);
         setSelectedIds([]);
       })
       .catch((err) => setError(err))
-      .finally(() => setLoading(false));
-  };
+      .finally(() => {
+        setLoading(false);
+        setTableLoading(false);
+      });
+  }, [currentPage, entriesPerPage, debouncedSearch, startDate, endDate]);
 
   useEffect(() => {
     fetchSubmissions();
-  }, []);
-
-  useEffect(() => {
-    setCurrentPage(1);
-    setSelectedIds([]);
-  }, [search, startDate, endDate, entriesPerPage]);
-
-  useEffect(() => {
-    setSelectedIds([]);
-  }, [currentPage]);
+  }, [fetchSubmissions]);
 
   const handleToggleSelect = (resultId) => {
     setSelectedIds((prev) =>
@@ -87,28 +112,10 @@ function AdminSubmissionsPage() {
     }
   };
 
-  const filteredSubmissions = submissions.filter((submission) => {
-    const matchesSearch = (submission.result_id || "")
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    const matchesDate =
-      (startDate !== "" ? submission.date_submitted >= startDate : true) &&
-      (endDate !== "" ? submission.date_submitted <= endDate : true);
-
-    return matchesSearch && matchesDate;
-  });
-
-  const startIndex = (currentPage - 1) * entriesPerPage;
-  const endIndex = startIndex + entriesPerPage;
-  const totalEntries = filteredSubmissions.length;
-
-  const displayedSubmissions = filteredSubmissions.slice(startIndex, endIndex);
-
   if (loading) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
-        <LoadingSpinner message="Loading results..." fullScreen={true} />;
+        <LoadingSpinner message="Loading results..." fullScreen={true} />
       </Container>
     );
   }
@@ -160,13 +167,20 @@ function AdminSubmissionsPage() {
             />
           </div>
         </div>
-        <SubTable
-          submissions={displayedSubmissions}
-          onRefresh={fetchSubmissions}
-          selectedIds={selectedIds}
-          onToggleSelect={handleToggleSelect}
-          onToggleSelectAll={handleToggleSelectAll}
-        />
+        <div
+          style={{
+            opacity: tableLoading ? 0.6 : 1,
+            transition: "opacity 0.15s",
+          }}
+        >
+          <SubTable
+            submissions={submissions}
+            onRefresh={fetchSubmissions}
+            selectedIds={selectedIds}
+            onToggleSelect={handleToggleSelect}
+            onToggleSelectAll={handleToggleSelectAll}
+          />
+        </div>
         <TablePage
           entriesPerPage={entriesPerPage}
           setEntriesPerPage={setEntriesPerPage}

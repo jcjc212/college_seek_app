@@ -229,7 +229,7 @@ function AdminUsersPage() {
           />
         </div>
 
-        <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-md-block bg-white">
+        <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-lg-block bg-white">
           <Table className="mb-0 align-middle">
             <thead className="fs-7">
               <tr>
@@ -280,7 +280,9 @@ function AdminUsersPage() {
                       <td className="text-start ps-3 fs-7 fw-semibold text-primary">
                         {u.full_name}
                       </td>
-                      <td className="text-start ps-3 fs-7">{u.email || "—"}</td>
+                      <td className="text-start text-break ps-3 fs-7">
+                        {u.email || "—"}
+                      </td>
                       <td className="text-center fs-7">
                         <Badge
                           bg={u.is_superuser ? "primary-subtle" : "secondary"}
@@ -345,7 +347,7 @@ function AdminUsersPage() {
           </Table>
         </div>
 
-        <div className="d-md-none d-flex flex-column gap-3 mt-3">
+        <div className="d-lg-none d-flex flex-column gap-3 mt-3">
           {displayedUsers.length === 0 ? (
             <Card className="border">
               <Card.Body className="p-3 text-center text-muted fs-7">

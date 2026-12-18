@@ -7,11 +7,8 @@ function TablePage({
   currentPage,
   totalEntries,
 }) {
-  const pageNumbers = [];
-
-  for (let i = 1; i <= Math.ceil(totalEntries / entriesPerPage); i++) {
-    pageNumbers.push(i);
-  }
+  const totalPages = Math.max(1, Math.ceil(totalEntries / entriesPerPage));
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
@@ -55,11 +52,11 @@ function TablePage({
         ))}
         <Pagination.Next
           onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === pageNumbers[pageNumbers.length - 1]}
+          disabled={currentPage >= totalPages}
         />
         <Pagination.Last
-          onClick={() => handlePageChange(pageNumbers[pageNumbers.length - 1])}
-          disabled={currentPage === pageNumbers[pageNumbers.length - 1]}
+          onClick={() => handlePageChange(totalPages)}
+          disabled={currentPage >= totalPages}
         />
       </Pagination>
     </div>

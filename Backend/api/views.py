@@ -119,7 +119,6 @@ def university_list(request):
             {"error": str(exc)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
-    )
 
     data = [
         {

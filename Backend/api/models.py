@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 import string, secrets
+from django.conf import settings
 
 def generate_result_id():
     alphabet = string.ascii_uppercase + string.digits
@@ -178,3 +179,36 @@ class Recommendation(models.Model):
     class Meta:
         unique_together = ("submission", "program")
         ordering = ["rank"]
+
+class AdminAccess(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_access",
+    )
+    can_edit_tables = models.BooleanField(default=False)
+    can_train_model = models.BooleanField(default=False)
+    can_manage_users = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"AdminAccess({self.user.username})"
+
+class AuditLog(models.Model):
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="audit_logs",
+    )
+    action = models.CharField(max_length=32)
+    target = models.CharField(max_length=120)
+    details = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        actor_label = self.actor.email or self.actor.username if self.actor else "System"
+        return f"[{self.action}] {self.target} by {actor_label}"

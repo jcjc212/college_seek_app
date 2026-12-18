@@ -10,6 +10,7 @@ import {
 import { useState, useEffect } from "react";
 import { adminFetch } from "../../utils/api";
 import "../../admin.css";
+import { useNavigate } from "react-router-dom";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 
 function DashboardPage() {
@@ -20,6 +21,7 @@ function DashboardPage() {
     totals: { results: 0, programs: 0, universities: 0 },
     programs: [],
   });
+  const navigate = useNavigate();
 
   useEffect(() => {
     adminFetch("/admin/dashboard/")
@@ -72,6 +74,9 @@ function DashboardPage() {
       <Row>
         <Col className="p-2">
           <Card
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate("/admin/submissions")}
             className="rounded-3 text-primary-emphasis p-3 border"
             bg="primary-subtle"
           >
@@ -88,6 +93,9 @@ function DashboardPage() {
         </Col>
         <Col className="p-2">
           <Card
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate("/admin/programs")}
             className="rounded-3 text-primary-emphasis py-3 border"
             bg="primary-subtle"
           >
@@ -104,6 +112,9 @@ function DashboardPage() {
         </Col>
         <Col className="p-2">
           <Card
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate("/admin/universities")}
             className="rounded-3 text-primary-emphasis py-3 border"
             bg="primary-subtle"
           >

@@ -14,6 +14,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from decouple import config
 import certifi
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,7 +25,6 @@ load_dotenv(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-from django.core.exceptions import ImproperlyConfigured
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
 
@@ -35,15 +35,22 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
 
+DEFAULT_ALLOWED_HOSTS = [
+    "collegeseekapp-production.up.railway.app",
+    "college-seek-app-backend-6ac6.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
+
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
 else:
-    ALLOWED_HOSTS = [
+    env_hosts = [
         host.strip()
         for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
         if host.strip()
     ]
-
+    ALLOWED_HOSTS = list(dict.fromkeys(DEFAULT_ALLOWED_HOSTS + env_hosts))
 # CORS: local development + deployed frontend
 LOCAL_ORIGINS = [
     "http://localhost:3000",
@@ -52,7 +59,8 @@ LOCAL_ORIGINS = [
 ]
 
 PRODUCTION_ORIGINS = [
-    "https://college-seek-app-frontend.onrender.com",
+    "https://college-seek-app.vercel.app",
+    "https://college-seek-app.onrender.com"
 ]
 
 CORS_ALLOWED_ORIGINS = []
@@ -69,22 +77,30 @@ CORS_ALLOWED_ORIGINS.extend(
     ).split(",")
     if origin.strip()
 )
-
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(CORS_ALLOWED_ORIGINS))
 
 # CSRF trusted origins
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
+DEFAULT_CSRF_ORIGINS = [
+    "https://college-seek-app.vercel.app",
+    "https://college-seek-app.onrender.com",
+    "https://college-seek-app-backend-6ac6.onrender.com",
+    "https://collegeseekapp-production.up.railway.app",
+]
+
+env_csrf_origins = [
+    origin.strip().rstrip("/")
     for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
-
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(DEFAULT_CSRF_ORIGINS + env_csrf_origins))
 # Render HTTPS settings
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = (
+        os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "False").lower() == "true"
+    )
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
     # Enable HSTS after confirming the deployed service uses HTTPS.
     SECURE_HSTS_SECONDS = int(
@@ -146,14 +162,17 @@ WSGI_APPLICATION = 'seek_app.wsgi.application'
 
 DATABASES = {
     'default': {
-       'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('SUPABASE_DB_NAME'),
         'USER': os.environ.get('SUPABASE_DB_USER'),
         'PASSWORD': os.environ.get('SUPABASE_DB_PASSWORD'),
         'HOST': os.environ.get('SUPABASE_DB_HOST'),
         'PORT': os.environ.get('SUPABASE_DB_PORT'),
+        'CONN_MAX_AGE': 0,
+        'CONN_HEALTH_CHECKS': True,
         'OPTIONS': {
             'sslmode': 'require',
+            'connect_timeout': 10,
         },
     }
 }
@@ -221,4 +240,4 @@ if DEBUG:
 
 BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL")
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173" if DEBUG else "https://college-seek-app.onrender.com",)
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173" if DEBUG else "https://college-seek-app.vercel.app",)

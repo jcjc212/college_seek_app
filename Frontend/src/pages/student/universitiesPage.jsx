@@ -1,10 +1,22 @@
-import { React, useEffect } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  useState,
+} from "react";
 import { Row, Col, Container } from "react-bootstrap";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
-import { useState } from "react";
 import SearchBar from "../../components/common/SearchBar";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+function getInitialLetter(name) {
+  const firstChar = (name || "").trim().charAt(0).toUpperCase();
+  return /[A-Z]/.test(firstChar) ? firstChar : "#";
+}
 
 function StudUniv() {
   const [search, setSearch] = useState("");
@@ -13,7 +25,8 @@ function StudUniv() {
   const [error, setError] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
-
+  const [activeLetter, setActiveLetter] = useState("");
+  const letterRefs = useRef({});
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
   useEffect(() => {
@@ -29,6 +42,41 @@ function StudUniv() {
       .finally(() => setLoading(false));
   }, [BASEURL]);
 
+  const filteredUniversities = useMemo(() => {
+    return universities.filter((university) => {
+      const matchesSearch = (university.name || "")
+        .toLowerCase()
+        .includes(search.toLowerCase());
+      const matchesLocation =
+        selectedLocation.length > 0
+          ? selectedLocation.includes(university.city)
+          : true;
+      const matchesType =
+        selectedType.length > 0 ? selectedType.includes(university.type) : true;
+
+      return matchesSearch && matchesLocation && matchesType;
+    });
+  }, [universities, search, selectedLocation, selectedType]);
+
+  const availableLetters = useMemo(() => {
+    return new Set(filteredUniversities.map((u) => getInitialLetter(u.name)));
+  }, [filteredUniversities]);
+
+  const registerLetterRef = useCallback((letter, el) => {
+    if (el) {
+      letterRefs.current[letter] = el;
+    } else {
+      delete letterRefs.current[letter];
+    }
+  }, []);
+
+  const handleJumpToLetter = (letter) => {
+    const target = letterRefs.current[letter];
+    if (!target) return;
+    setActiveLetter(letter);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   if (loading) {
     return (
       <LoadingSpinner message="Loading universities..." fullScreen={false} />
@@ -39,22 +87,8 @@ function StudUniv() {
     return <p className="text-center text-danger">Error: {error.message}</p>;
   }
 
-  const filteredUniversities = universities.filter((university) => {
-    const matchesSearch = (university.name || "")
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesLocation =
-      selectedLocation.length > 0
-        ? selectedLocation.includes(university.city)
-        : true;
-    const matchesType =
-      selectedType.length > 0 ? selectedType.includes(university.type) : true;
-
-    return matchesSearch && matchesLocation && matchesType;
-  });
-
   return (
-    <Container className="px-md-0 px-4">
+    <Container className="px-md-0 ps-4 pe-4 pe-sm-5">
       <div className="bg-card-gradient mt-5 p-4 rounded text-start d-flex align-items-center text-white">
         <Row className="align-items-center g-3 p-3">
           <Col xs={"auto"}>
@@ -86,21 +120,65 @@ function StudUniv() {
         </Row>
       </div>
 
-      <div className="mt-3 d-flex align-items-center gap-2">
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-          placeholder="Search University"
-        />
-        <UniversityFilter
-          selectedLocation={selectedLocation}
-          setSelectedLocation={setSelectedLocation}
-          selectedType={selectedType}
-          setSelectedType={setSelectedType}
-        />
+      <div className="mt-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-md-between gap-2">
+        <div className="d-flex flex-row align-items-center gap-2 flex-grow-1 min-w-0">
+          <div
+            className="flex-grow-1 flex-md-grow-0 min-w-0"
+            style={{ width: "100%", maxWidth: "340px" }}
+          >
+            <SearchBar
+              search={search}
+              setSearch={setSearch}
+              placeholder="Search University"
+            />
+          </div>
+          <div className="flex-shrink-0">
+            <UniversityFilter
+              selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
+              selectedType={selectedType}
+              setSelectedType={setSelectedType}
+            />
+          </div>
+        </div>
       </div>
 
-      <UniversitiesList universities={filteredUniversities} />
+      <UniversitiesList
+        universities={filteredUniversities}
+        totalCount={universities.length}
+        registerLetterRef={registerLetterRef}
+      />
+
+      {filteredUniversities.length > 0 && (
+        <nav
+          aria-label="Jump to university initial letter"
+          className=" position-fixed end-0 top-50 translate-middle-y z-3 d-flex flex-column align-items-center py-2 px-md-1 px-0 me-1 shadow-sm bg-white bg-opacity-25 rounded-pill"
+          style={{ userSelect: "none", lineHeight: 1.15 }}
+        >
+          {ALPHABET.map((letter) => {
+            const hasMatches = availableLetters.has(letter);
+            const isActive = activeLetter === letter;
+            return (
+              <button
+                key={letter}
+                type="button"
+                disabled={!hasMatches}
+                onClick={() => handleJumpToLetter(letter)}
+                className={`btn btn-link p-0 text-decoration-none fw-semibold ${
+                  isActive
+                    ? "text-primary text-opacity-100 text-decoration-underline"
+                    : hasMatches
+                      ? "text-dark text-opacity-75"
+                      : "text-secondary text-opacity-25"
+                }`}
+                style={{ fontSize: "0.7rem", minWidth: "1.1rem" }}
+              >
+                {letter}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </Container>
   );
 }

@@ -99,12 +99,27 @@ def compute_grade_averages(grade_entries):
         for k in ("core", "applied", "specialized")
     )
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-ML_DIR = BASE_DIR / "ML"
-MODEL_PATH = ML_DIR / "college_seek_model.joblib"
+def _resolve_model_assets():
+    here = Path(__file__).resolve()
+    candidate_dirs = [
+        here.parent.parent / "ML",
+        here.parent / "ML",
+        here.parent.parent.parent / "ML",
+        here.parent.parent,
+    ]
+    for folder in candidate_dirs:
+        model_file = folder / "college_seek_model.joblib"
+        if model_file.exists():
+            return folder, model_file
+    default_dir = here.parent.parent / "ML"
+    return default_dir, default_dir / "college_seek_model.joblib"
+
+
+ML_DIR, MODEL_PATH = _resolve_model_assets()
 
 _CACHED_MODEL = None
 _MODEL_LOADED = False
+
 
 # loads NB model
 def _load_ml_model():

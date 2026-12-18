@@ -108,7 +108,7 @@ function AdminSubmissionsPage() {
   if (loading) {
     return (
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
-        <LoadingSpinner message="Loading submissions..." fullScreen={true} />;
+        <LoadingSpinner message="Loading results..." fullScreen={true} />;
       </Container>
     );
   }
@@ -134,11 +134,13 @@ function AdminSubmissionsPage() {
       <hr className="w-100 my-0 divider" />
       <div className="d-flex flex-column gap-2">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <SearchBar
-            search={search}
-            setSearch={setSearch}
-            placeholder="Search Result ID..."
-          />
+          <div style={{ width: "100%", maxWidth: "200px" }}>
+            <SearchBar
+              search={search}
+              setSearch={setSearch}
+              placeholder="Search..."
+            />
+          </div>
           <div className="d-flex align-items-center gap-2">
             {selectedIds.length > 0 && (
               <Button

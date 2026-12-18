@@ -4,9 +4,10 @@ import { adminFetch } from "../../utils/api";
 
 function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
   const [form, setForm] = useState({
-    first_name: adminProfile.first_name,
-    last_name: adminProfile.last_name,
-    email: adminProfile.email,
+    first_name: adminProfile.first_name || "",
+    last_name: adminProfile.last_name || "",
+    username: adminProfile.username || "",
+    email: adminProfile.email || "",
   });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -72,6 +73,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       <Form className="d-flex flex-column gap-3 mb-3 text-start fs-7 p-2">
         {field("First Name", "first_name")}
         {field("Last Name", "last_name")}
+        {field("Username", "username")}
         {field("Email Address", "email", "email")}
         <Row>
           <Col xs={12} md={4} className="fw-bold">

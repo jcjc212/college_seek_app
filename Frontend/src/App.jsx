@@ -2,7 +2,7 @@ import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import PuzzleBackground from "./components/common/PuzzleBackground";
-import { React, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -17,6 +17,7 @@ import AdminSubmissionsPage from "./pages/admin/submissions";
 import AdminProgramsPage from "./pages/admin/programs";
 import AdminUniversitiesPage from "./pages/admin/universities";
 import AdminModelPage from "./pages/admin/model";
+import AdminAuditLogsPage from "./pages/admin/auditLogs";
 import LandingPage from "./pages/student/landingPage";
 import StudProgram from "./pages/student/programsPage";
 import StudUniv from "./pages/student/universitiesPage";
@@ -25,7 +26,7 @@ import ResultPage from "./pages/student/resultPage";
 import ProfilePage from "./pages/admin/profile";
 import DashboardPage from "./pages/admin/dashboard";
 import SubResults from "./components/admin/SubResults";
-
+import AdminUsersPage from "./pages/admin/users";
 function App() {
   return (
     <Router>
@@ -49,12 +50,14 @@ function App() {
               element={<ResetPassword />}
             />
             <Route path="/admin" element={<AdminLayout />}>
+              <Route path="users" element={<AdminUsersPage />} />
               <Route index element={<Navigate to="submissions" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="submissions" element={<AdminSubmissionsPage />} />
               <Route path="programs" element={<AdminProgramsPage />} />
               <Route path="universities" element={<AdminUniversitiesPage />} />
               <Route path="model" element={<AdminModelPage />} />
+              <Route path="audit-logs" element={<AdminAuditLogsPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="logout" element={<Navigate to="/admin/login" />} />
               <Route path="/admin/results/:id" element={<SubResults />} />

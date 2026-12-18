@@ -71,8 +71,8 @@
 .btn-primary:hover,
 .btn-primary:active,
 .btn-primary.active {
-  background-color: var(--color-brand-darker) !important;
-  border-color: var(--color-brand-darker) !important;
+  background-color: var(--color-brand-dark) !important;
+  border-color: var(--color-brand-dark) !important;
   color: white !important;
 }
 

@@ -27,16 +27,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AlterField(
             model_name='university',
-            name='max_tuition',
-            field=models.TextField(default=0),
-        ),
-        migrations.AlterField(
-            model_name='university',
-            name='min_tuition',
-            field=models.TextField(default=0),
-        ),
-        migrations.AlterField(
-            model_name='university',
             name='name',
             field=models.TextField(max_length=200),
         ),

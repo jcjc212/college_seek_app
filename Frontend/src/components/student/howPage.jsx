@@ -1,6 +1,6 @@
 import { Col, Row, Button } from "react-bootstrap";
 import Sprite3 from "../../assets/Sprite 3.png";
-
+import "../../Student.css";
 function HowPage({ targetRef, onSeekClick }) {
   return (
     <div
@@ -14,6 +14,8 @@ function HowPage({ targetRef, onSeekClick }) {
               src={Sprite3}
               alt="Sprite 3"
               className="img-fluid mb-3 bg-transparent"
+              oncontextmenu="return false;"
+              ondragstart="return false;"
             />
           </div>
         </Col>

@@ -84,11 +84,13 @@ function StudProgram() {
       </div>
 
       <div className="mt-3 d-flex align-items-center gap-2">
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-          placeholder="Search Program"
-        />
+        <div style={{ width: "100%", maxWidth: "200px" }}>
+          <SearchBar
+            search={search}
+            setSearch={setSearch}
+            placeholder="Search..."
+          />
+        </div>
       </div>
 
       <ProgramsList programs={filteredProgram} />

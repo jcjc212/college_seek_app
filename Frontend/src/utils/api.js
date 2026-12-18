@@ -32,3 +32,19 @@ export async function adminFetch(path, options = {}) {
 }
 
 export const setToken = (token) => localStorage.setItem("adminToken", token);
+
+export const getAdminUser = () => {
+  try {
+    const raw = localStorage.getItem("adminUser");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const hasAdminPermission = (perm) => {
+  const user = getAdminUser();
+  if (!user) return false;
+  if (user.is_superuser) return true;
+  return Boolean(user[perm]);
+};

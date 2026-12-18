@@ -1,4 +1,4 @@
-import { React, useEffect, useState, useMemo } from "react";
+import { React, useEffect, useState, useMemo, useCallback } from "react";
 import { Row, Col, Container, Button } from "react-bootstrap";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";

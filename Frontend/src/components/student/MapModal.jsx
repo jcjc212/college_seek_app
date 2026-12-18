@@ -19,8 +19,6 @@ const puloSchool = {
   longitude: 121.1323062,
 };
 
-const LAGUNA_CENTER = [puloSchool.latitude, puloSchool.longitude];
-
 const SchoolIcon = L.divIcon({
   className: "",
   html: '<div style="font-size:30px;line-height:30px;">🏫</div>',
@@ -135,10 +133,10 @@ function UniversityMapModal({ show, onHide, universities }) {
         </div>
 
         <MapContainer
-          center={LAGUNA_CENTER}
-          zoom={12}
-          style={{ height: "65vh", width: "100%" }}
-          scrollWheelZoom
+            center={[puloSchool.latitude, puloSchool.longitude]}
+            zoom={12}
+            style={{ height: "65vh", width: "100%" }}
+            scrollWheelZoom
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

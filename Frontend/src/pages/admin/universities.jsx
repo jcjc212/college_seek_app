@@ -1,4 +1,4 @@
-import { Container } from "react-bootstrap";
+import { Container, Button } from "react-bootstrap";
 import SearchBar from "../../components/common/SearchBar";
 import UniTable from "../../components/admin/uniTable";
 import "../../admin.css";
@@ -9,6 +9,7 @@ import { useState, useEffect, useCallback } from "react";
 import { adminFetch } from "../../utils/api";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import FeedbackToast from "../../components/admin/FeedbackToast";
+import { RestoreUni } from "../../components/admin/UniBtn";
 
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
@@ -19,6 +20,7 @@ function AdminUniversitiesPage() {
   const [universities, setUniversities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [viewMode, setViewMode] = useState("active");
 
   const [toast, setToast] = useState({
     show: false,
@@ -36,7 +38,8 @@ function AdminUniversitiesPage() {
         setLoading(true);
       }
       setError(null);
-      adminFetch("/admin/universities/")
+      const query = viewMode === "archived" ? "?archived=true" : "";
+      adminFetch(`/admin/universities/${query}`)
         .then((response) => {
           if (!response.ok) {
             throw new Error(`Request failed (${response.status})`);
@@ -59,7 +62,7 @@ function AdminUniversitiesPage() {
           }
         });
     },
-    [showToast],
+    [viewMode, showToast],
   );
 
   const handleActionSuccess = useCallback(
@@ -74,11 +77,11 @@ function AdminUniversitiesPage() {
 
   useEffect(() => {
     loadUniversities();
-  }, []);
+  }, [loadUniversities]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedLocation, selectedType, entriesPerPage]);
+  }, [search, selectedLocation, selectedType, entriesPerPage, viewMode]);
 
   const toastElement = (
     <FeedbackToast
@@ -94,18 +97,6 @@ function AdminUniversitiesPage() {
       <>
         <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
           <LoadingSpinner message="Loading universities..." fullScreen={true} />
-          ;
-        </Container>
-        {toastElement}
-      </>
-    );
-  }
-
-  if (error) {
-    return (
-      <>
-        <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
-          <p className="text-center text-danger my-5">Error: {error.message}</p>
         </Container>
         {toastElement}
       </>
@@ -148,7 +139,7 @@ function AdminUniversitiesPage() {
 
   return (
     <>
-      <Container className="py-4  px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
+      <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
         <div className="d-flex justify-content-between">
           <div className="d-flex gap-1 flex-column text-start">
             <h5 className="d-flex justify-content-start admin-heading m-0">
@@ -159,17 +150,19 @@ function AdminUniversitiesPage() {
             </p>
           </div>
 
-          <AddUni
-            onRefresh={() => loadUniversities(true)}
-            onSuccess={() =>
-              handleActionSuccess("University added successfully.")
-            }
-          />
+          {viewMode === "active" && (
+            <AddUni
+              onRefresh={() => loadUniversities(true)}
+              onSuccess={() =>
+                handleActionSuccess("University added successfully.")
+              }
+            />
+          )}
         </div>
 
         <hr className="w-100 my-0 divider" />
 
-        <div className="d-flex justify-content-between">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div style={{ width: "100%", maxWidth: "200px" }}>
             <SearchBar
               search={search}
@@ -178,16 +171,42 @@ function AdminUniversitiesPage() {
             />
           </div>
 
-          <UniversityFilter
-            selectedLocation={selectedLocation}
-            setSelectedLocation={setSelectedLocation}
-            selectedType={selectedType}
-            setSelectedType={setSelectedType}
-          />
+          <div className="d-flex align-items-center gap-2">
+            <div
+              className="btn-group"
+              role="group"
+              aria-label="University status filter"
+            >
+              <Button
+                size="sm"
+                variant={viewMode === "active" ? "primary" : "outline-primary"}
+                onClick={() => setViewMode("active")}
+              >
+                Active
+              </Button>
+              <Button
+                size="sm"
+                variant={
+                  viewMode === "archived" ? "primary" : "outline-primary"
+                }
+                onClick={() => setViewMode("archived")}
+              >
+                Archived
+              </Button>
+            </div>
+
+            <UniversityFilter
+              selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
+              selectedType={selectedType}
+              setSelectedType={setSelectedType}
+            />
+          </div>
         </div>
 
         <UniTable
           universities={displayedUniversities}
+          viewMode={viewMode}
           onRefresh={() => loadUniversities(true)}
           onActionSuccess={handleActionSuccess}
         />

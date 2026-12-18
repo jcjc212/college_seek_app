@@ -44,6 +44,8 @@ class University(models.Model):
     website = models.URLField(blank=True, null=True)
     admission_requirements = models.TextField(blank=True, null=True)  
     scholarship_available = models.BooleanField(default=False, null=True, blank=True)
+    is_archived = models.BooleanField(default=False, db_index=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     programs = models.ManyToManyField(

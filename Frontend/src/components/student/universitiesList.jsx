@@ -24,7 +24,6 @@ function getInitialLetter(name) {
   const firstChar = (name || "").trim().charAt(0).toUpperCase();
   return /[A-Z]/.test(firstChar) ? firstChar : "#";
 }
-const TOTAL_UNIVERSITIES = 48;
 
 function UniversitiesList({ universities, registerLetterRef }) {
   const [isFiltering, setIsFiltering] = useState(false);
@@ -65,10 +64,6 @@ function UniversitiesList({ universities, registerLetterRef }) {
 
   return (
     <div className="mt-3">
-      <p className="text-start text-muted fs-7 mb-3">
-        Showing {sortedUniversities.length} of {TOTAL_UNIVERSITIES} universities
-      </p>
-
       {isFiltering ? (
         <div className="d-flex justify-content-center mt-2 mb-4">
           <LoadingSpinner

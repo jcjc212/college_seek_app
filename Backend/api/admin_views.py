@@ -6,7 +6,7 @@ from rest_framework import status, viewsets
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import (
-    api_view, authentication_classes, permission_classes, throttle_classes,
+    api_view, authentication_classes, permission_classes, throttle_classes, action,
 )
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
@@ -121,7 +121,7 @@ class UniversityViewSet(AdminModelViewSet):
 
     def get_queryset(self):
         active_programs_qs = Program.objects.filter(is_active=True).order_by("name")
-        return (
+        qs = (
             University.objects.filter(programs__is_active=True)
             .distinct()
             .prefetch_related(
@@ -129,6 +129,41 @@ class UniversityViewSet(AdminModelViewSet):
             )
             .order_by(Lower("name"))
         )
+
+        if self.action == "list":
+            archived = self.request.query_params.get("archived", "").lower()
+            if archived in ("true", "1"):
+                return qs.filter(is_archived=True)
+            return qs.filter(is_archived=False)
+
+        return qs
+
+
+    @action(detail=True, methods=["post"])
+    def archive(self, request, pk=None):
+        university = self.get_object()
+        university.is_archived = True
+        university.archived_at = timezone.now()
+        university.save(update_fields=["is_archived", "archived_at"])
+        return Response({"status": "archived"}, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"])
+    def restore(self, request, pk=None):
+        university = self.get_object()
+        university.is_archived = False
+        university.archived_at = None
+        university.save(update_fields=["is_archived", "archived_at"])
+        return Response({"status": "restored"}, status=status.HTTP_200_OK)
+
+    def destroy(self, request, *args, **kwargs):
+        university = self.get_object()
+        if not university.is_archived:
+            return Response(
+                {"detail": "Archive this university before permanently deleting it."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        university.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ProgramViewSet(AdminModelViewSet):
@@ -773,3 +808,4 @@ def admin_user_detail(request, user_id):
     )
 
     return Response(serialize_user_summary(target), status=status.HTTP_200_OK)
+

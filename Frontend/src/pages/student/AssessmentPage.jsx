@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PrivacyConsent from "../../components/student/forms/privacyConsent";
 import PersonalInterest from "../../components/student/forms/personalInterest";
-import {AcademicStrand, Grade11Standing} from "../../components/student/forms/academicInformation";
+import {AcademicStrand, Grade11Standing, Grade12Standing} from "../../components/student/forms/academicInformation";
 import AcademicInstruction from "../../components/student/forms/academicInstruction";
 import RiasecForm from "../../components/student/forms/riasecForm";
 import AssessmentProgress from "../../components/student/assessmentProgress";
@@ -123,7 +123,7 @@ function AssessmentPage() {
     },
     {
       label: "Academics",
-      pages: [{ Page: AcademicInstruction }, { Page: AcademicStrand }, { Page: Grade11Standing}],
+      pages: [{ Page: AcademicInstruction }, { Page: AcademicStrand }, { Page: Grade11Standing}, {Page: Grade12Standing}],
     },
   ];
 

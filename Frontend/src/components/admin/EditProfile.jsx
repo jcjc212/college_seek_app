@@ -1,20 +1,52 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Form, Button, Row, Col } from "react-bootstrap";
 import { adminFetch } from "../../utils/api";
+import CancelModal from "../../components/admin/CancelModal";
 
 function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
-  const [form, setForm] = useState({
-    first_name: adminProfile.first_name || "",
-    last_name: adminProfile.last_name || "",
-    username: adminProfile.username || "",
-    email: adminProfile.email || "",
+  const toForm = (profile) => ({
+    first_name: profile?.first_name || "",
+    last_name: profile?.last_name || "",
+    username: profile?.username || "",
+    email: profile?.email || "",
   });
+
+  const normalizeForm = (f) => ({
+    first_name: String(f?.first_name || "").trim(),
+    last_name: String(f?.last_name || "").trim(),
+    username: String(f?.username || "").trim(),
+    email: String(f?.email || "").trim(),
+  });
+  const [form, setForm] = useState(() => toForm(adminProfile));
+  const [initialForm, setInitialForm] = useState(() => toForm(adminProfile));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(normalizeForm(form)) !==
+      JSON.stringify(normalizeForm(initialForm)),
+    [form, initialForm],
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const forceClose = () => {
+    setShowCancelConfirm(false);
+    setIsEditing(false);
+  };
+
+  const handleRequestCancel = () => {
+    if (saving) return;
+    if (isDirty) {
+      setShowCancelConfirm(true);
+    } else {
+      forceClose();
+    }
   };
 
   const handleSave = async () => {
@@ -28,7 +60,8 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       const data = await res.json();
       if (res.ok) {
         setAdminProfile(data);
-        setIsEditing(false);
+        setInitialForm(toForm(data));
+        forceClose();
       } else {
         setErrors(data);
       }
@@ -52,6 +85,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
           value={form[name]}
           className="fs-7"
           onChange={handleChange}
+          disabled={saving}
         />
         {errors[name] && (
           <div className="text-danger fs-8 mt-1">{errors[name]}</div>
@@ -88,7 +122,8 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
           variant="outline-primary"
           className="w-auto"
           size="sm"
-          onClick={() => setIsEditing(false)} // or setChangePassword(false)
+          onClick={handleRequestCancel}
+          disabled={saving}
         >
           Cancel
         </Button>
@@ -102,6 +137,17 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
           {saving ? "Saving..." : "Save"}
         </Button>
       </div>
+
+      <CancelModal
+        show={showCancelConfirm}
+        busy={saving}
+        onKeepEditing={() => setShowCancelConfirm(false)}
+        onConfirmCancel={forceClose}
+        title="Discard profile changes?"
+        message="Are you sure you want to cancel? Any unsaved changes to your profile will be lost."
+        keepLabel="Keep Editing"
+        confirmLabel="Discard Changes"
+      />
     </>
   );
 }

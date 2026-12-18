@@ -27,8 +27,6 @@ function AddUni({ onRefresh }) {
     province: "",
     phone: "",
     email: "",
-    min_tuition: "",
-    max_tuition: "",
     admission_requirements: "",
     program_ids: [],
   };
@@ -136,8 +134,6 @@ function AddUni({ onRefresh }) {
       province: form.province.trim(),
       phone: formatMultiContact(form.phone),
       email: formatMultiContact(form.email),
-      min_tuition: form.min_tuition === "" ? 0 : Number(form.min_tuition),
-      max_tuition: form.max_tuition === "" ? 0 : Number(form.max_tuition),
       admission_requirements: empty(form.admission_requirements),
       program_ids: form.program_ids,
     };

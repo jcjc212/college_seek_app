@@ -68,8 +68,7 @@ function AdminAuditLogsPage() {
     return (
       item.actor?.toLowerCase().includes(q) ||
       item.action?.toLowerCase().includes(q) ||
-      item.target?.toLowerCase().includes(q) ||
-      item.details?.toLowerCase().includes(q)
+      item.target?.toLowerCase().includes(q)
     );
   });
 
@@ -130,15 +129,12 @@ function AdminAuditLogsPage() {
                 <th className="bg-primary-subtle admin-heading text-start ps-3">
                   Target
                 </th>
-                <th className="bg-primary-subtle admin-heading text-start ps-3">
-                  Details
-                </th>
               </tr>
             </thead>
             <tbody>
               {displayedLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center text-muted py-4 fs-7">
+                  <td colSpan={4} className="text-center text-muted py-4 fs-7">
                     No audit logs found.
                   </td>
                 </tr>
@@ -163,11 +159,8 @@ function AdminAuditLogsPage() {
                           {log.action}
                         </Badge>
                       </td>
-                      <td className="text-start ps-3 fs-7 fw-semibold text-primary">
+                      <td className="text-start ps-3 fs-7 text-primary">
                         {log.target}
-                      </td>
-                      <td className="text-start ps-3 fs-7">
-                        {log.details || "—"}
                       </td>
                     </tr>
                   );
@@ -193,8 +186,8 @@ function AdminAuditLogsPage() {
               return (
                 <Card key={log.id} className="border">
                   <Card.Body className="p-3">
-                    <div className="d-flex justify-content-between align-items-center gap-2">
-                      <h6 className="fw-bold text-primary text-start mb-0">
+                    <div className="d-flex justify-content-between text-break align-items-center gap-2">
+                      <h6 className="text-primary text-start mb-0">
                         {log.target}
                       </h6>
                       <Badge
@@ -215,14 +208,6 @@ function AdminAuditLogsPage() {
                     <div className="d-flex justify-content-between align-items-center gap-2 mt-3">
                       <span className="fs-7 fw-semibold text-start">User</span>
                       <span className="fs-7 text-end">{log.actor}</span>
-                    </div>
-                    <div className="d-flex justify-content-between align-items-center gap-2 mt-3">
-                      <span className="fs-7 fw-semibold text-start">
-                        Details
-                      </span>
-                      <span className="fs-7 text-end text-break">
-                        {log.details || "—"}
-                      </span>
                     </div>
                   </Card.Body>
                 </Card>

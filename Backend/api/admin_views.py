@@ -553,7 +553,7 @@ def retrain_model(request):
 
 @admin_api(["GET"])
 def audit_logs(request):
-    logs = AuditLog.objects.select_related("actor").order_by("-created_at")[:500]
+    logs = AuditLog.objects.select_related("actor").order_by("-created_at")[:50]
     data = [
         {
             "id": log.id,

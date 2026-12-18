@@ -19,6 +19,7 @@ function CancelModal({
       size="md"
       backdrop="static"
       keyboard={!busy}
+      style={{ "--bs-modal-margin": "1rem" }}
     >
       <Modal.Header closeButton={!busy}>
         <Modal.Title className="fs-5  text-primary">{title}</Modal.Title>

@@ -232,7 +232,7 @@ const isValidHttpUrl = (value) => {
   }
 };
 
-function EditUni({ university, onRefresh }) {
+function EditUni({ university, onRefresh, onSuccess }) {
   const extractProgramIds = (u, programsList = []) => {
     if (Array.isArray(u?.program_ids) && u.program_ids.length > 0) {
       return u.program_ids
@@ -455,7 +455,11 @@ function EditUni({ university, onRefresh }) {
       });
 
       if (res.ok) {
-        onRefresh();
+        if (onSuccess) {
+          onSuccess("University updated successfully.");
+        } else {
+          onRefresh?.();
+        }
         forceClose();
       } else {
         const errors = await res.json();
@@ -759,7 +763,7 @@ function EditUni({ university, onRefresh }) {
   );
 }
 
-function DeleteUni({ university, onRefresh }) {
+function DeleteUni({ university, onRefresh, onSuccess }) {
   const [show, setShow] = useState(false);
 
   const handleShow = () => setShow(true);
@@ -774,7 +778,11 @@ function DeleteUni({ university, onRefresh }) {
         },
       );
       if (response.ok) {
-        onRefresh();
+        if (onSuccess) {
+          onSuccess("University deleted successfully.");
+        } else {
+          onRefresh?.();
+        }
         handleClose();
       }
     } catch (error) {

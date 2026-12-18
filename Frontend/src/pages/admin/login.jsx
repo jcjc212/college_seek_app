@@ -85,7 +85,7 @@ function LogIn() {
   return (
     <Container
       fluid
-      className="d-flex justify-content-center align-items-center min-vh-100 bg-primary bg-gradient admin-pages"
+      className="d-flex justify-content-center align-items-center min-vh-100 bg-gradient admin-pages"
     >
       {!forgotPassword && (
         <Card style={{ width: "400px" }} className="p-2">

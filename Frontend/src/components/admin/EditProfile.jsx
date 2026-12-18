@@ -3,7 +3,12 @@ import { Form, Button, Row, Col } from "react-bootstrap";
 import { adminFetch } from "../../utils/api";
 import CancelModal from "../../components/admin/CancelModal";
 
-function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
+function EditProfile({
+  adminProfile,
+  setAdminProfile,
+  setIsEditing,
+  onSuccess,
+}) {
   const toForm = (profile) => ({
     first_name: profile?.first_name || "",
     last_name: profile?.last_name || "",
@@ -61,6 +66,7 @@ function EditProfile({ adminProfile, setAdminProfile, setIsEditing }) {
       if (res.ok) {
         setAdminProfile(data);
         setInitialForm(toForm(data));
+        onSuccess?.("Profile updated successfully.");
         forceClose();
       } else {
         setErrors(data);

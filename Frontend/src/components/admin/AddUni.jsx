@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Modal, Form, Row, Col } from "react-bootstrap";
 import "../../admin.css";
 import SearchBar from "../common/SearchBar";
 import { adminFetch } from "../../utils/api";
+import CancelModal from "../admin/CancelModal";
 
 const isValidHttpUrl = (value) => {
   const trimmed = String(value || "").trim();
@@ -15,21 +16,40 @@ const isValidHttpUrl = (value) => {
   }
 };
 
-function AddUni({ onRefresh }) {
-  const emptyForm = {
-    name: "",
-    type: "",
-    website: "",
-    facebook: "",
-    address: "",
-    barangay: "",
-    city: "",
-    province: "",
-    phone: "",
-    email: "",
-    admission_requirements: "",
-    program_ids: [],
-  };
+const EMPTY_FORM = {
+  name: "",
+  type: "",
+  website: "",
+  facebook: "",
+  address: "",
+  barangay: "",
+  city: "",
+  province: "",
+  phone: "",
+  email: "",
+  admission_requirements: "",
+  program_ids: [],
+};
+
+function AddUni({ onRefresh, onSuccess }) {
+  const normalizeForm = (f) => ({
+    name: String(f?.name ?? "").trim(),
+    type: String(f?.type ?? "").trim(),
+    website: String(f?.website ?? "").trim(),
+    facebook: String(f?.facebook ?? "").trim(),
+    address: String(f?.address ?? "").trim(),
+    barangay: String(f?.barangay ?? "").trim(),
+    city: String(f?.city ?? "").trim(),
+    province: String(f?.province ?? "").trim(),
+    phone: String(f?.phone ?? "").trim(),
+    email: String(f?.email ?? "").trim(),
+    admission_requirements: String(f?.admission_requirements ?? "").trim(),
+    program_ids: [
+      ...new Set(
+        (Array.isArray(f?.program_ids) ? f.program_ids : []).map(Number),
+      ),
+    ].sort((a, b) => a - b),
+  });
 
   const toggleProgram = (id) =>
     setForm((prev) => ({
@@ -39,26 +59,55 @@ function AddUni({ onRefresh }) {
         : [...prev.program_ids, id],
     }));
 
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(EMPTY_FORM);
   const [show, setShow] = useState(false);
   const [allPrograms, setAllPrograms] = useState([]);
 
+  const [search, setSearch] = useState("");
+
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+
+  const [saving, setSaving] = useState(false);
+
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(normalizeForm(form)) !==
+      JSON.stringify(normalizeForm(EMPTY_FORM)),
+    [form],
+  );
+
   const handleShow = () => {
+    setForm(EMPTY_FORM);
+    setSearch("");
+    setShowCancelConfirm(false);
     setShow(true);
     adminFetch("/admin/programs/")
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setAllPrograms(Array.isArray(data) ? data : []))
       .catch(() => {});
   };
-  const handleClose = () => {
-    setForm(emptyForm);
+
+  const forceClose = () => {
+    setShowCancelConfirm(false);
+    setForm(EMPTY_FORM);
+    setSearch("");
     setShow(false);
+  };
+
+  const handleRequestClose = () => {
+    if (saving) return;
+    if (isDirty) {
+      setShowCancelConfirm(true);
+    } else {
+      forceClose();
+    }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
   const handleSave = async () => {
     const missing = [];
     if (!form.name.trim()) missing.push("University Name");
@@ -119,9 +168,7 @@ function AddUni({ onRefresh }) {
           if (!proceed) return;
         }
       }
-    } catch {
-      // Proceed if pre-check lookup fails
-    }
+    } catch {}
 
     const payload = {
       name: form.name.trim(),
@@ -137,6 +184,8 @@ function AddUni({ onRefresh }) {
       admission_requirements: empty(form.admission_requirements),
       program_ids: form.program_ids,
     };
+
+    setSaving(true);
     try {
       const res = await adminFetch("/admin/universities/", {
         method: "POST",
@@ -144,8 +193,9 @@ function AddUni({ onRefresh }) {
       });
 
       if (res.ok) {
-        onRefresh();
-        handleClose();
+        onRefresh?.();
+        onSuccess?.("University added successfully.");
+        forceClose();
       } else {
         const errors = await res.json();
         alert("Could not save:\n" + JSON.stringify(errors, null, 2));
@@ -153,13 +203,16 @@ function AddUni({ onRefresh }) {
     } catch (error) {
       console.error("Failed to add university:", error);
       alert("Could not reach the server.");
+    } finally {
+      // Always release the save lock even if the request fails.
+      setSaving(false);
     }
   };
-  const [search, setSearch] = useState("");
 
   const filteredPrograms = allPrograms.filter((program) =>
     program.name.toLowerCase().includes(search.toLowerCase()),
   );
+
   return (
     <>
       <Button variant="primary" size="sm" onClick={handleShow}>
@@ -171,11 +224,18 @@ function AddUni({ onRefresh }) {
         centered
         scrollable
         show={show}
-        onHide={handleClose}
+        onHide={handleRequestClose}
         backdrop="static"
+        backdropClassName="cancel-modal-backdrop"
+        keyboard={!saving}
         size="lg"
+        style={{
+          "--bs-modal-margin": "1rem",
+          paddingLeft: "1rem",
+          paddingRight: "1rem",
+        }}
       >
-        <Modal.Header closeButton>
+        <Modal.Header closeButton={!saving}>
           <Modal.Title className="fs-5 text-primary">
             Add University
           </Modal.Title>
@@ -195,6 +255,7 @@ function AddUni({ onRefresh }) {
                     name="name"
                     value={form.name}
                     onChange={handleChange}
+                    disabled={saving}
                     required
                   />
                 </Form.Group>
@@ -209,6 +270,7 @@ function AddUni({ onRefresh }) {
                     name="type"
                     value={form.type}
                     onChange={handleChange}
+                    disabled={saving}
                     required
                   >
                     <option value="">Select type...</option>
@@ -234,6 +296,7 @@ function AddUni({ onRefresh }) {
                     placeholder="https://example.edu.ph"
                     value={form.website}
                     onChange={handleChange}
+                    disabled={saving}
                   />
                 </Form.Group>
               </Col>
@@ -247,6 +310,7 @@ function AddUni({ onRefresh }) {
                     placeholder="https://facebook.com/..."
                     value={form.facebook}
                     onChange={handleChange}
+                    disabled={saving}
                   />
                 </Form.Group>
               </Col>
@@ -264,11 +328,13 @@ function AddUni({ onRefresh }) {
                     placeholder="https://example.edu.ph/admissions"
                     value={form.admission_requirements}
                     onChange={handleChange}
+                    disabled={saving}
                   />
                 </Form.Group>
               </Col>
             </Row>
           </div>
+
           <div className="border rounded p-3">
             <div className="fs-7 text-primary fw-semibold mb-2">Location</div>
             <Row className="g-2">
@@ -283,6 +349,7 @@ function AddUni({ onRefresh }) {
                     name="address"
                     value={form.address}
                     onChange={handleChange}
+                    disabled={saving}
                     required
                   />
                 </Form.Group>
@@ -298,6 +365,7 @@ function AddUni({ onRefresh }) {
                     name="barangay"
                     value={form.barangay}
                     onChange={handleChange}
+                    disabled={saving}
                     required
                   />
                 </Form.Group>
@@ -313,6 +381,7 @@ function AddUni({ onRefresh }) {
                     name="city"
                     value={form.city}
                     onChange={handleChange}
+                    disabled={saving}
                     required
                   />
                 </Form.Group>
@@ -328,6 +397,7 @@ function AddUni({ onRefresh }) {
                     name="province"
                     value={form.province}
                     onChange={handleChange}
+                    disabled={saving}
                     required
                   />
                 </Form.Group>
@@ -349,6 +419,7 @@ function AddUni({ onRefresh }) {
                     placeholder="One per line or separated by commas"
                     value={form.phone}
                     onChange={handleChange}
+                    disabled={saving}
                   />
                 </Form.Group>
               </Col>
@@ -363,6 +434,7 @@ function AddUni({ onRefresh }) {
                     placeholder="One per line or separated by commas"
                     value={form.email}
                     onChange={handleChange}
+                    disabled={saving}
                   />
                 </Form.Group>
               </Col>
@@ -394,6 +466,7 @@ function AddUni({ onRefresh }) {
                     size="sm"
                     checked={form.program_ids.includes(program.id)}
                     onChange={() => toggleProgram(program.id)}
+                    disabled={saving}
                   />
                 </div>
               ))}
@@ -402,15 +475,30 @@ function AddUni({ onRefresh }) {
         </Modal.Body>
 
         <Modal.Footer>
-          <Button variant="outline-primary" onClick={handleClose}>
+          <Button
+            variant="outline-primary"
+            onClick={handleRequestClose}
+            disabled={saving}
+          >
             Cancel
           </Button>
 
-          <Button variant="primary" onClick={handleSave}>
-            Save
+          <Button variant="primary" onClick={handleSave} disabled={saving}>
+            {saving ? "Saving..." : "Save"}
           </Button>
         </Modal.Footer>
       </Modal>
+
+      <CancelModal
+        show={showCancelConfirm}
+        busy={saving}
+        onKeepEditing={() => setShowCancelConfirm(false)}
+        onConfirmCancel={forceClose}
+        title="Discard new university?"
+        message={`Are you sure you want to cancel? Unsaved details for ${form.name.trim() || "this university"} will be lost.`}
+        keepLabel="Keep Editing"
+        confirmLabel="Discard"
+      />
     </>
   );
 }

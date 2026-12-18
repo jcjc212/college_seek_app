@@ -5,7 +5,7 @@ import { ViewUni } from "./UniBtn";
 import SearchBar from "../common/SearchBar";
 import { adminFetch } from "../../utils/api";
 import CancelModal from "../../components/admin/CancelModal";
-
+import LoadingSpinner from "../../components/common/LoadingSpinner";
 function ViewProg({ program }) {
   const [show, setShow] = useState(false);
   const handleShow = () => setShow(true);
@@ -90,12 +90,14 @@ function ViewProg({ program }) {
   );
 }
 
-function EditProg({ program, onRefresh }) {
+function EditProg({ program, onRefresh, onSuccess }) {
   const [show, setShow] = useState(false);
   const [search, setSearch] = useState("");
   const [allUniversities, setAllUniversities] = useState([]);
   const [careersText, setCareersText] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
+  const [loadingUniversities, setLoadingUniversities] = useState(false);
+  const [universitiesError, setUniversitiesError] = useState(null);
   const [initialSnapshot, setInitialSnapshot] = useState({
     career: "",
     universityIds: [],
@@ -119,10 +121,24 @@ function EditProg({ program, onRefresh }) {
       universityIds: [...initialIds].sort((a, b) => a - b),
     });
     setSearch("");
+    setShowCancelConfirm(false);
+    setUniversitiesError(null);
+    setLoadingUniversities(true);
     setShow(true);
+
     adminFetch("/admin/universities/")
-      .then((res) => res.json())
-      .then((data) => setAllUniversities(data));
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Request failed (${res.status})`);
+        }
+        return res.json();
+      })
+      .then((data) => setAllUniversities(Array.isArray(data) ? data : []))
+      .catch((err) => {
+        console.error("Failed to load universities:", err);
+        setUniversitiesError("Could not load universities.");
+      })
+      .finally(() => setLoadingUniversities(false));
   };
 
   const isDirty = useMemo(() => {
@@ -157,17 +173,19 @@ function EditProg({ program, onRefresh }) {
 
   const handleSave = async () => {
     const career = toLines(careersText).join("\n");
+    setSaving(true);
     try {
       const res = await adminFetch(`/admin/programs/${program.id}/`, {
         method: "PATCH",
         body: JSON.stringify({ career, university_ids: selectedIds }),
       });
       if (res.ok) {
-        onRefresh();
+        if (onSuccess) {
+          onSuccess("Program updated successfully.");
+        } else {
+          onRefresh?.();
+        }
         forceClose();
-      } else {
-        const errors = await res.json();
-        alert("Could not save:\n" + JSON.stringify(errors, null, 2));
       }
     } catch (error) {
       console.error("Failed to update program:", error);
@@ -233,21 +251,34 @@ function EditProg({ program, onRefresh }) {
                 />
               </div>
             </div>
-            {filteredUniversities.map((university) => (
-              <div
-                className="border rounded p-1 mt-2 d-flex align-items-center"
-                key={university.id}
-              >
-                <Form.Check
-                  type="checkbox"
-                  label={university.name}
-                  className="d-inline-flex align-items-center gap-2 m-0"
-                  checked={selectedIds.includes(university.id)}
-                  onChange={() => toggleUniversity(university.id)}
-                  disabled={saving}
+            {loadingUniversities ? (
+              <div className="py-4">
+                <LoadingSpinner
+                  message="Loading universities..."
+                  fullScreen={false}
                 />
               </div>
-            ))}
+            ) : universitiesError ? (
+              <p className="text-danger fs-7 my-2">{universitiesError}</p>
+            ) : filteredUniversities.length === 0 ? (
+              <p className="text-muted fs-7 my-2">No universities found.</p>
+            ) : (
+              filteredUniversities.map((university) => (
+                <div
+                  className="border rounded p-1 mt-2 d-flex align-items-center"
+                  key={university.id}
+                >
+                  <Form.Check
+                    type="checkbox"
+                    label={university.name}
+                    className="d-inline-flex align-items-center gap-2 m-0"
+                    checked={selectedIds.includes(university.id)}
+                    onChange={() => toggleUniversity(university.id)}
+                    disabled={saving}
+                  />
+                </div>
+              ))
+            )}
           </div>
         </Modal.Body>
         <Modal.Footer>

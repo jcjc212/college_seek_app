@@ -42,8 +42,6 @@ class University(models.Model):
     phone = models.CharField(max_length=100, blank=True, null=True)
     facebook = models.URLField(blank=True, null=True)
     website = models.URLField(blank=True, null=True)
-    min_tuition = models.PositiveIntegerField(default=0, null=True, blank=True)
-    max_tuition = models.PositiveIntegerField(default=0, null=True, blank=True)
     admission_requirements = models.TextField(blank=True, null=True)  
     scholarship_available = models.BooleanField(default=False, null=True, blank=True)
     latitude = models.FloatField(null=True, blank=True)

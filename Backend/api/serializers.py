@@ -20,7 +20,6 @@ class UniversitySerializer(serializers.ModelSerializer):
         source="programs",
         required=False,
     )
-
     class Meta:
         model = University
         fields = "__all__"

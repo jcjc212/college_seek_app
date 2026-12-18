@@ -102,12 +102,12 @@ def university_list(request):
             "barangay": u.barangay,
             "city": u.city,
             "province": u.province,
+            "latitude": u.latitude,
+            "longitude": u.longitude,
             "email": u.email,
             "phone": u.phone,
             "website": u.website,
             "facebook": u.facebook,
-            "min_tuition": u.min_tuition,
-            "max_tuition": u.max_tuition,
             "scholarship_available": u.scholarship_available,
             "programs": [
                 p.name for p in u.programs.all()

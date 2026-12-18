@@ -1,10 +1,10 @@
-import { React, useEffect } from "react";
-import { Row, Col, Container } from "react-bootstrap";
+import { React, useEffect, useState } from "react";
+import { Row, Col, Container, Button } from "react-bootstrap";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
-import { useState } from "react";
 import SearchBar from "../../components/common/SearchBar";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
+import UniversityMapModal from "../../components/student/MapModal";
 
 function StudUniv() {
   const [search, setSearch] = useState("");
@@ -13,6 +13,7 @@ function StudUniv() {
   const [error, setError] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
+  const [showMap, setShowMap] = useState(false);
 
   const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
@@ -86,6 +87,7 @@ function StudUniv() {
         </Row>
       </div>
 
+
       <div className="mt-3 d-flex align-items-center gap-2">
         <SearchBar
           search={search}
@@ -98,9 +100,23 @@ function StudUniv() {
           selectedType={selectedType}
           setSelectedType={setSelectedType}
         />
+        <Button
+          variant="brand"
+          className="text-nowrap text-white ms-auto"
+          onClick={() => setShowMap(true)}
+        >
+          <i className="bi bi-geo-alt-fill me-1" />
+          View Map
+        </Button>
       </div>
 
       <UniversitiesList universities={filteredUniversities} />
+
+      <UniversityMapModal
+        show={showMap}
+        onHide={() => setShowMap(false)}
+        universities={filteredUniversities}
+      />
     </Container>
   );
 }

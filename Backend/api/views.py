@@ -84,41 +84,41 @@ def program_list(request):
 
 @api_view(["GET"])
 def university_list(request):
-    active_programs = Program.objects.filter(is_active=True)
-    universities = (
-        University.objects.filter(programs__is_active=True)
-        .distinct()
-        .prefetch_related(
-            Prefetch("programs", queryset=active_programs),
+    try:
+        active_programs = Program.objects.filter(is_active=True)
+        universities = (
+            University.objects.filter(programs__is_active=True)
+            .distinct()
+            .prefetch_related(
+                Prefetch("programs", queryset=active_programs),
+            )
         )
-    )
-
-    data = [
-        {
-            "id": u.id,
-            "name": u.name,
-            "type": u.type,
-            "address": u.address,
-            "barangay": u.barangay,
-            "city": u.city,
-            "province": u.province,
-            "email": u.email,
-            "phone": u.phone,
-            "website": u.website,
-            "facebook": u.facebook,
-            "min_tuition": u.min_tuition,
-            "max_tuition": u.max_tuition,
-            "scholarship_available": u.scholarship_available,
-            "programs": [
-                p.name for p in u.programs.all()
-            ],
-            "admission_requirements": u.admission_requirements or "",
-        }
-
-        for u in universities
-    ]
-    return JsonResponse(data, safe=False)
-
+        data = [
+            {
+                "id": u.id,
+                "name": u.name,
+                "type": u.type,
+                "address": u.address,
+                "barangay": u.barangay,
+                "city": u.city,
+                "province": u.province,
+                "email": u.email,
+                "phone": u.phone,
+                "website": u.website,
+                "facebook": u.facebook,
+                "scholarship_available": u.scholarship_available,
+                "programs": [p.name for p in u.programs.all()],
+                "admission_requirements": u.admission_requirements or "",
+            }
+            for u in universities
+        ]
+        return JsonResponse(data, safe=False)
+    except Exception as exc:
+        print("UNIVERSITY_LIST_ERROR:", traceback.format_exc(), flush=True)
+        return Response(
+            {"error": str(exc)},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
 def riasec_question_list(request):
     rq = RiasecQuestion.objects.all()
     category = request.GET.get("category")
@@ -375,8 +375,6 @@ def result_detail(request, result_id):
                     "phone": u.phone,
                     "website": u.website,
                     "facebook": u.facebook,
-                    "min_tuition": u.min_tuition,
-                    "max_tuition": u.max_tuition,
                     "scholarship_available": u.scholarship_available,
                     "admission_requirements": split_lines(
                         u.admission_requirements

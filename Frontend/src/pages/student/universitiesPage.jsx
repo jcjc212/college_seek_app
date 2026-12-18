@@ -1,4 +1,4 @@
-import { React, useEffect, useState } from "react";
+import { React, useEffect, useState, useMemo } from "react";
 import { Row, Col, Container, Button } from "react-bootstrap";
 import UniversityFilter from "../../components/common/UniversityFilter";
 import UniversitiesList from "../../components/student/universitiesList";
@@ -114,7 +114,6 @@ function StudUniv() {
           </Col>
         </Row>
       </div>
-
 
       <div className="mt-3 d-flex align-items-center gap-2">
         <SearchBar

@@ -3,7 +3,7 @@ import { Table, Button, Row, Col, Card } from "react-bootstrap";
 import { ViewProg, EditProg } from "./ProgBtn";
 import "../../admin.css";
 
-function ProgTable({ programs, onRefresh }) {
+function ProgTable({ programs, onRefresh, onActionSuccess }) {
   return (
     <>
       <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-md-block">
@@ -60,7 +60,11 @@ function ProgTable({ programs, onRefresh }) {
               <hr className="my-2 divider-light" />
               <div className="d-flex justify-content-end gap-1">
                 <ViewProg program={program} />
-                <EditProg program={program} onRefresh={onRefresh} />
+                <EditProg
+                  program={program}
+                  onRefresh={onRefresh}
+                  onSuccess={onActionSuccess}
+                />
               </div>
             </Card.Body>
           </Card>

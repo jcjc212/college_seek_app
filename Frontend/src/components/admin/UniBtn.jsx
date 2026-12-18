@@ -232,7 +232,7 @@ const isValidHttpUrl = (value) => {
   }
 };
 
-function EditUni({ university, onRefresh }) {
+function EditUni({ university, onRefresh, onSuccess }) {
   const extractProgramIds = (u, programsList = []) => {
     if (Array.isArray(u?.program_ids) && u.program_ids.length > 0) {
       return u.program_ids
@@ -455,7 +455,11 @@ function EditUni({ university, onRefresh }) {
       });
 
       if (res.ok) {
-        onRefresh();
+        if (onSuccess) {
+          onSuccess("University updated successfully.");
+        } else {
+          onRefresh?.();
+        }
         forceClose();
       } else {
         const errors = await res.json();
@@ -759,26 +763,45 @@ function EditUni({ university, onRefresh }) {
   );
 }
 
-function DeleteUni({ university, onRefresh }) {
+function DeleteUni({ university, onRefresh, onSuccess }) {
   const [show, setShow] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const handleShow = () => setShow(true);
-  const handleClose = () => setShow(false);
+  const handleShow = () => {
+    setErrorMsg("");
+    setShow(true);
+  };
+  const handleClose = () => {
+    if (submitting) return;
+    setShow(false);
+  };
 
-  const handleDelete = async () => {
+  const handleArchive = async () => {
+    setSubmitting(true);
+    setErrorMsg("");
     try {
       const response = await adminFetch(
-        `/admin/universities/${university.id}/`,
+        `/admin/universities/${university.id}/archive/`,
         {
-          method: "DELETE",
+          method: "POST",
         },
       );
       if (response.ok) {
-        onRefresh();
-        handleClose();
+        if (onSuccess) {
+          onSuccess("University archived.");
+        } else {
+          onRefresh?.();
+        }
+        setShow(false);
+      } else {
+        setErrorMsg("Could not archive this university. Please try again.");
       }
     } catch (error) {
-      console.error("Failed to delete university:", error);
+      console.error("Failed to archive university:", error);
+      setErrorMsg("Could not reach the server.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -788,28 +811,49 @@ function DeleteUni({ university, onRefresh }) {
         variant="outline-danger"
         onClick={handleShow}
         className="table-btn"
+        title="Archive university"
       >
-        <i className="bi bi-trash-fill"></i>
+        <i className="bi bi-archive-fill"></i>
       </Button>
 
-      <Modal centered scrollable show={show} onHide={handleClose} size="md">
-        <Modal.Header closeButton>
+      <Modal
+        centered
+        scrollable
+        show={show}
+        onHide={handleClose}
+        backdrop="static"
+        keyboard={!submitting}
+        size="md"
+      >
+        <Modal.Header closeButton={!submitting}>
           <Modal.Title className="fs-5 text-primary">
-            Delete University
+            Archive University
           </Modal.Title>
         </Modal.Header>
 
         <Modal.Body className="d-flex flex-column gap-2 px-4 px-md-5 py-3 fs-6">
-          Are you sure you want to delete this university?
+          <span>
+            Are you sure you want to archive <strong>{university.name}</strong>?
+            It will be hidden from active lists and can be restored later.
+          </span>
+          {errorMsg && <span className="text-danger fs-7">{errorMsg}</span>}
         </Modal.Body>
 
         <Modal.Footer>
-          <Button variant="outline-primary" onClick={handleClose}>
+          <Button
+            variant="outline-primary"
+            onClick={handleClose}
+            disabled={submitting}
+          >
             Cancel
           </Button>
 
-          <Button variant="danger" onClick={handleDelete}>
-            Confirm
+          <Button
+            variant="danger"
+            onClick={handleArchive}
+            disabled={submitting}
+          >
+            {submitting ? "Archiving..." : "Archive"}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -817,4 +861,200 @@ function DeleteUni({ university, onRefresh }) {
   );
 }
 
-export { ViewUni, EditUni, DeleteUni };
+function RestoreUni({ university, onRefresh, onSuccess }) {
+  const [show, setShow] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleShow = () => {
+    setErrorMsg("");
+    setShow(true);
+  };
+  const handleClose = () => {
+    if (submitting) return;
+    setShow(false);
+  };
+
+  const handleRestore = async () => {
+    setSubmitting(true);
+    setErrorMsg("");
+    try {
+      const response = await adminFetch(
+        `/admin/universities/${university.id}/restore/`,
+        {
+          method: "POST",
+        },
+      );
+      if (response.ok) {
+        if (onSuccess) {
+          onSuccess("University restored.");
+        } else {
+          onRefresh?.();
+        }
+        setShow(false);
+      } else {
+        setErrorMsg("Could not restore this university. Please try again.");
+      }
+    } catch (error) {
+      console.error("Failed to restore university:", error);
+      setErrorMsg("Could not reach the server.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        variant="outline-success"
+        onClick={handleShow}
+        className="table-btn"
+        title="Restore university"
+      >
+        <i className="bi bi-arrow-counterclockwise"></i>
+      </Button>
+
+      <Modal
+        centered
+        scrollable
+        show={show}
+        onHide={handleClose}
+        backdrop="static"
+        keyboard={!submitting}
+        size="md"
+      >
+        <Modal.Header closeButton={!submitting}>
+          <Modal.Title className="fs-5 text-primary">
+            Restore University
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="d-flex flex-column gap-2 px-4 px-md-5 py-3 fs-6">
+          <span>
+            Restore <strong>{university.name}</strong> back to the active
+            universities list?
+          </span>
+          {errorMsg && <span className="text-danger fs-7">{errorMsg}</span>}
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button
+            variant="outline-primary"
+            onClick={handleClose}
+            disabled={submitting}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="success"
+            onClick={handleRestore}
+            disabled={submitting}
+          >
+            {submitting ? "Restoring..." : "Restore"}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+}
+
+function PermanentDeleteUni({ university, onRefresh, onSuccess }) {
+  const [show, setShow] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleShow = () => {
+    setErrorMsg("");
+    setShow(true);
+  };
+
+  const handleClose = () => {
+    if (submitting) return;
+    setShow(false);
+  };
+
+  const handlePermanentDelete = async () => {
+    setSubmitting(true);
+    setErrorMsg("");
+    try {
+      const response = await adminFetch(
+        `/admin/universities/${university.id}/`,
+        {
+          method: "DELETE",
+        },
+      );
+      if (response.ok) {
+        if (onSuccess) {
+          onSuccess("University permanently deleted.");
+        } else {
+          onRefresh?.();
+        }
+        setShow(false);
+      } else {
+        setErrorMsg("Could not delete this university. Please try again.");
+      }
+    } catch (error) {
+      console.error("Failed to permanently delete university:", error);
+      setErrorMsg("Could not reach the server.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        variant="outline-danger"
+        onClick={handleShow}
+        className="table-btn"
+        title="Delete permanently"
+      >
+        <i className="bi bi-trash-fill"></i>
+      </Button>
+
+      <Modal
+        centered
+        scrollable
+        show={show}
+        onHide={handleClose}
+        backdrop="static"
+        keyboard={!submitting}
+        size="md"
+      >
+        <Modal.Header closeButton={!submitting}>
+          <Modal.Title className="fs-5 text-danger">
+            Delete Permanently
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="d-flex flex-column gap-2 px-4 px-md-5 py-3 fs-6">
+          <span>
+            Permanently delete <strong>{university.name}</strong>? This cannot
+            be undone.
+          </span>
+          {errorMsg && <span className="text-danger fs-7">{errorMsg}</span>}
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button
+            variant="outline-primary"
+            onClick={handleClose}
+            disabled={submitting}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="danger"
+            onClick={handlePermanentDelete}
+            disabled={submitting}
+          >
+            {submitting ? "Deleting..." : "Delete Permanently"}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+}
+
+export { ViewUni, EditUni, DeleteUni, RestoreUni, PermanentDeleteUni };

@@ -4,6 +4,7 @@ import { Container, Nav, Navbar } from "react-bootstrap";
 import "../../admin.css";
 import LogoutModal from "./LogoutModal";
 import { adminFetch, clearSession } from "../../utils/api";
+import seekAppLogo from "../../assets/logo.png";
 
 function NavBar() {
   const [showLogout, setShowLogout] = useState(false);
@@ -30,8 +31,20 @@ function NavBar() {
       className="admin-sidebar bg-primary text-start p-3"
     >
       <Container fluid className="h-100">
-        <Navbar.Brand as={NavLink} to="/admin/dashboard" className="fw-bold">
-          SEEK-APP
+        <Navbar.Brand
+          as={NavLink}
+          to="/admin/dashboard"
+          className="fw-bold d-inline-flex align-items-center gap-1 m-0"
+          onClick={() => setExpanded(false)}
+        >
+          <img
+            src={seekAppLogo}
+            alt="Seek-App logo"
+            width="50"
+            height="50"
+            className="d-inline-block object-fit-contain flex-shrink-0"
+          />
+          <span className="fs-6">SEEK-APP</span>
         </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="responsive-navbar-nav" />

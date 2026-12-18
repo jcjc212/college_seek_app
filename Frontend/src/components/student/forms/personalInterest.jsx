@@ -4,7 +4,6 @@ import { Container } from "react-bootstrap";
 import { NextButton, BackButton } from "../../common/seekappButton";
 import OnetCredit from "../../common/onetCredit";
 
-
 function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
   return (
     <Container className="px-4 px-md-0">
@@ -14,8 +13,9 @@ function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
         </div>
         <div>
           <p className="fs-7 md-fs-6">
-            Select the response that best describes how you feel about doing it,
-            ranging from "Strongly Dislike" to "Strongly Like"
+            Select the option that best describes how much you would enjoy each
+            activity, ranging from "Strongly Dislike" to "Strongly Like". Your
+            results will be grouped into sixe categories:
           </p>
         </div>
 

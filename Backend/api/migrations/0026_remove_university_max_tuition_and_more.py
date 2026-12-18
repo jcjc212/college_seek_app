@@ -10,12 +10,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RemoveField(
-            model_name='university',
-            name='max_tuition',
-        ),
-        migrations.RemoveField(
-            model_name='university',
-            name='min_tuition',
-        ),
+
     ]

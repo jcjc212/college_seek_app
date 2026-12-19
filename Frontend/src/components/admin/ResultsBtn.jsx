@@ -50,3 +50,6 @@ function ResultsBtn({ resultId, onRefresh, onActionSuccess }) {
     </div>
   );
 }
+
+export { DeleteResult };
+export default ResultsBtn;

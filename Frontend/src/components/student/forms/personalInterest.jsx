@@ -15,7 +15,7 @@ function PersonalInterest({ onNext, onBack, isFirstStep, isLastStep }) {
           <p className="fs-7 md-fs-6">
             Select the option that best describes how much you would enjoy each
             activity, ranging from "Strongly Dislike" to "Strongly Like". Your
-            results will be grouped into sixe categories:
+            results will be grouped into six categories:
           </p>
         </div>
 

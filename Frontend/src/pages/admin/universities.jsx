@@ -95,8 +95,6 @@ function AdminUniversitiesPage() {
         .catch((err) => {
           if (!silent && !hasLoadedRef.current) {
             setError(err);
-          } else {
-            showToast("Saved, but could not refresh the list.", "warning");
           }
         })
         .finally(() => {

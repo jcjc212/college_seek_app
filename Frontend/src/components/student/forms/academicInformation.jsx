@@ -67,25 +67,40 @@ const shrinkImage = (file, maxSide = 1600) =>
 
 function useStrandSubjects(selectedStrand) {
   const [subjects, setSubjects] = useState([]);
+  const [loading, setLoading] = useState(Boolean(selectedStrand));
 
   useEffect(() => {
     if (!selectedStrand) {
       setSubjects([]);
+      setLoading(false);
       return;
     }
+
+    let cancelled = false;
+    setLoading(true);
+
     fetch(`${BASEURL}/subjects/?strand=${selectedStrand}`)
       .then((response) => {
         if (!response.ok) throw new Error("Failed to load strand subjects.");
         return response.json();
       })
-      .then(setSubjects)
+      .then((data) => {
+        if (!cancelled) setSubjects(data);
+      })
       .catch((err) => {
         console.error("Error fetching strand subjects:", err);
-        setSubjects([]);
+        if (!cancelled) setSubjects([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedStrand]);
 
-  return subjects;
+  return { subjects, loading };
 }
 
 export function AcademicStrand({
@@ -176,7 +191,8 @@ function GradeLevelPage({
   const navigate = useNavigate();
   const isFinal = level === 12;
   const selectedStrand = answers?.strand ?? null;
-  const allStrandSubjects = useStrandSubjects(selectedStrand);
+  const { subjects: allStrandSubjects, loading: subjectsLoading } =
+  useStrandSubjects(selectedStrand);
 
   const [submitting, setSubmitting] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -210,7 +226,6 @@ function GradeLevelPage({
   );
   const completed = levelSubjects.length - missingThisLevel.length;
 
-  /* ---------- OCR verification (this grade only) ---------- */
   const matchedById = new Map(
     (ocrResults || [])
       .filter((item) => item.matched && Number(item.grade_level) === level)
@@ -231,7 +246,6 @@ function GradeLevelPage({
     levelSubjects.length > 0 ? (matchedCount / levelSubjects.length) * 100 : 0;
   const unmatchedSubjects = (ocrResults || []).filter((i) => !i.matched);
 
-  /* ---------- scan ---------- */
   const handleScan = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -273,7 +287,6 @@ function GradeLevelPage({
         );
       }
 
-      // keep only matches for THIS grade level (plus unmatched rows to show)
       const incoming = (data.subjects ?? []).filter(
         (s) => !s.matched || Number(s.grade_level) === level,
       );
@@ -315,6 +328,7 @@ function GradeLevelPage({
     : `Upload Grade ${level} Card`;
 
   const handleNext = () => {
+    if (subjectsLoading) return;
     if (missingThisLevel.length > 0) {
       setPageError("Please enter grades for all Grade 11 subjects.");
       return;
@@ -324,6 +338,7 @@ function GradeLevelPage({
   };
 
   const handleSubmit = async () => {
+    if (subjectsLoading) return;
     setPageError("");
 
     if (!selectedStrand) {
@@ -423,6 +438,11 @@ function GradeLevelPage({
           <p className="text-danger">
             No strand selected. Please go back and choose your strand.
           </p>
+          ) : subjectsLoading ? (
+          <LoadingSpinner
+            message={`Loading Grade ${level} subjects...`}
+            fullScreen={false}
+          />
         ) : levelSubjects.length === 0 ? (
           <p className="text-muted">
             No Grade {level} subjects are listed for your strand.

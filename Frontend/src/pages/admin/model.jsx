@@ -101,6 +101,41 @@ const METRIC_GUIDES = [
   },
 ];
 
+const normalizeKey = (key) =>
+  String(key)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+const isScalarMetric = (val) =>
+  (typeof val === "number" && Number.isFinite(val)) ||
+  (typeof val === "string" &&
+    val.trim() !== "" &&
+    Number.isFinite(parseFloat(val.replace("%", "").trim())));
+
+const pickMetric = (obj, keys, seen = new Set()) => {
+  if (!obj || typeof obj !== "object" || seen.has(obj)) return null;
+  seen.add(obj);
+
+  const normalizedTargets = new Set(keys.map(normalizeKey));
+
+  // 1. Direct or normalized match at current level
+  for (const [k, v] of Object.entries(obj)) {
+    if (normalizedTargets.has(normalizeKey(k)) && isScalarMetric(v)) {
+      return v;
+    }
+  }
+
+  // 2. Search nested objects (e.g., { top5: { accuracy: 0.85 } })
+  for (const v of Object.values(obj)) {
+    if (v && typeof v === "object") {
+      const found = pickMetric(v, keys, seen);
+      if (found !== null) return found;
+    }
+  }
+
+  return null;
+};
+
 const formatMetricPercent = (val) => {
   if (val === null || val === undefined || val === "") return "—";
   const cleaned =
@@ -177,55 +212,76 @@ function AdminModelPage() {
     result?.report ??
     null;
 
-  const top1Metrics = rawMetrics?.top1 ?? rawMetrics ?? {};
-  const top5Metrics = rawMetrics?.top5 ?? {};
-
   const metricCards = rawMetrics
     ? [
         {
           label: "Top-5 Accuracy",
           value:
-            top5Metrics.accuracy ??
-            rawMetrics.top5_hit_rate ??
-            rawMetrics.top5_accuracy ??
-            null,
+            pickMetric(rawMetrics, [
+              "top5_hit_rate",
+              "top5_accuracy",
+              "top_5_accuracy",
+              "top5",
+              "top_5",
+              "hit_rate_5",
+              "hit_at_5",
+              "recall_at_5",
+              "top_k_5",
+              "top5_score",
+              "top5_rate",
+              "top5_hit_rate_pct",
+              "top_5_hit_rate",
+              "in_top_5",
+            ]) ??
+            pickMetric(result, [
+              "top5_hit_rate",
+              "top5_accuracy",
+              "top_5_accuracy",
+              "hit_rate_5",
+              "hit_at_5",
+            ]),
           hint: "Listed program appears in the top 5 suggestions.",
         },
         {
           label: "Top-1 Accuracy",
-          value:
-            top1Metrics.accuracy ??
-            rawMetrics.top1_accuracy ??
-            rawMetrics.accuracy ??
-            null,
+          value: pickMetric(rawMetrics, [
+            "top1_accuracy",
+            "top_1_accuracy",
+            "accuracy",
+            "top1",
+          ]),
           hint: "#1 suggestion matches the student's listed program.",
         },
         {
           label: "Top-1 Precision",
-          value:
-            top1Metrics.precision ??
-            rawMetrics.macro_precision ??
-            rawMetrics.precision ??
-            null,
+          value: pickMetric(rawMetrics, [
+            "macro_precision",
+            "precision_macro",
+            "top1_precision",
+            "precision",
+          ]),
           hint: "How often the #1 picks made match the listed program.",
         },
         {
           label: "Top-1 Recall",
-          value:
-            top1Metrics.recall ??
-            rawMetrics.macro_recall ??
-            rawMetrics.recall ??
-            null,
+          value: pickMetric(rawMetrics, [
+            "macro_recall",
+            "recall_macro",
+            "top1_recall",
+            "recall",
+          ]),
           hint: "How often a program was picked #1 across all its CSV rows.",
         },
         {
           label: "Top-1 F1 Score",
-          value:
-            top1Metrics.f1_score ??
-            top1Metrics.f1 ??
-            rawMetrics.macro_f1 ??
-            rawMetrics.f1_score ??
-            null,
+          value: pickMetric(rawMetrics, [
+            "macro_f1",
+            "f1_macro",
+            "macro_f1_score",
+            "top1_f1",
+            "f1_score",
+            "f1",
+          ]),
           hint: "Combined balance of Precision and Recall.",
         },
       ]
@@ -381,6 +437,15 @@ function AdminModelPage() {
                     </Col>
                   ))}
                 </Row>
+
+                {metricCards.some((m) => m.value === null) && (
+                  <details className="mt-2 fs-8 text-muted">
+                    <summary>inspect raw metrics payload</summary>
+                    <pre className="mt-1 p-2 bg-light border rounded mb-0">
+                      {JSON.stringify(rawMetrics, null, 2)}
+                    </pre>
+                  </details>
+                )}
               </div>
             ) : (
               <Alert variant="warning" className="mb-0 fs-7">
@@ -405,6 +470,7 @@ function AdminModelPage() {
         </Modal.Header>
 
         <Modal.Body className="d-flex flex-column gap-4 text-start fs-7">
+          {/* 1. What Training Does */}
           <section className="d-flex flex-column gap-2">
             <div className="fw-semibold text-primary fs-6">
               1. What Is Training a Model and What Does It Do?
@@ -432,6 +498,7 @@ function AdminModelPage() {
 
           <hr className="my-0" />
 
+          {/* 2. Sample CSV */}
           <section className="d-flex flex-column gap-2">
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <span className="fw-semibold text-primary fs-6">
@@ -479,6 +546,7 @@ function AdminModelPage() {
 
           <hr className="my-0" />
 
+          {/* 3. Metric Meanings & Examples */}
           <section className="d-flex flex-column gap-2">
             <div className="fw-semibold text-primary fs-6">
               3. What Each Metric Result Means

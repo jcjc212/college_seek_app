@@ -43,7 +43,7 @@ function DeleteResult({ resultId, onRefresh }) {
         </Modal.Body>
 
         <Modal.Footer>
-          <Button variant="outline-primary" onClick={handleClose}>
+          <Button variant="outline-secondary" onClick={handleClose}>
             Cancel
           </Button>
 

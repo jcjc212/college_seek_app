@@ -171,6 +171,40 @@ class UniversityViewSet(AdminModelViewSet):
                     qs = qs.filter(type__in=types)
 
         return qs
+
+    @action(detail=True, methods=["post"])
+    def archive(self, request, pk=None):
+        university = self.get_object()
+        university.is_archived = True
+        if hasattr(university, "archived_at"):
+            university.archived_at = timezone.now()
+            university.save(update_fields=["is_archived", "archived_at"])
+        else:
+            university.save(update_fields=["is_archived"])
+        record_audit_log(
+            request.user,
+            "ARCHIVE",
+            f"University: {university}",
+            f"ID {university.pk}",
+        )
+        return Response(self.get_serializer(university).data)
+
+    @action(detail=True, methods=["post"])
+    def restore(self, request, pk=None):
+        university = self.get_object()
+        university.is_archived = False
+        if hasattr(university, "archived_at"):
+            university.archived_at = None
+            university.save(update_fields=["is_archived", "archived_at"])
+        else:
+            university.save(update_fields=["is_archived"])
+        record_audit_log(
+            request.user,
+            "RESTORE",
+            f"University: {university}",
+            f"ID {university.pk}",
+        )
+        return Response(self.get_serializer(university).data)
 class ProgramViewSet(AdminModelViewSet):
     serializer_class = ProgramSerializer
 

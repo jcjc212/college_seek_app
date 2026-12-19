@@ -12,6 +12,7 @@ const formatDate = (isoDate) =>
 function SubTable({
   submissions,
   onRefresh,
+  onActionSuccess,
   selectedIds = [],
   onToggleSelect,
   onToggleSelectAll,
@@ -73,6 +74,7 @@ function SubTable({
                   <ResultsBtn
                     resultId={submission.result_id}
                     onRefresh={onRefresh}
+                    onActionSuccess={onActionSuccess}
                   />
                 </td>
               </tr>
@@ -121,6 +123,7 @@ function SubTable({
                   <ResultsBtn
                     resultId={submission.result_id}
                     onRefresh={onRefresh}
+                    onActionSuccess={onActionSuccess}
                   />
                 </Col>
               </Row>

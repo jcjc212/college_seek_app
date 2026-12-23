@@ -12,6 +12,7 @@ import ShsSubject from "../shsSubject";
 import LoadingSpinner from "../../common/LoadingSpinner";
 import { clearAssessmentDraft } from "../assessmentDraft";
 import { addResultToHistory } from "../assessmentHistory";
+import { authHeaders } from "../authContext";
 
 const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 

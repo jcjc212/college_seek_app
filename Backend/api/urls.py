@@ -1,9 +1,5 @@
-
 from django.urls import path, include
-
 from . import views
-
-
 
 urlpatterns = [
     path("programs/", views.program_list),
@@ -13,11 +9,12 @@ urlpatterns = [
     path("subjects/", views.subject_list),
     path("submissions/", views.submit_assessment),
     path("results/<str:result_id>/", views.result_detail),
+    path("results/<str:result_id>/email/", views.email_result),
     path("scan-report-card/", views.scan_report_card),
-    path(
-    "results/<str:result_id>/email/",
-    views.email_result,
-),
-path("admin/", include("api.admin_urls")),
-
+    path("auth/signup/", views.signup),
+    path("auth/login/", views.login_view),
+    path("auth/me/", views.me),
+    path("auth/logout/", views.logout_view),
+    path("auth/my-results/", views.my_results),
+    path("admin/", include("api.admin_urls")),
 ]

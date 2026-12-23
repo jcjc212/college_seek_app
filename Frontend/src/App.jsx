@@ -28,6 +28,7 @@ import DashboardPage from "./pages/admin/dashboard";
 import SubResults from "./components/admin/SubResults";
 import AdminUsersPage from "./pages/admin/users";
 import NotFoundPage from "./pages/NotFoundPage";
+import AdminAnalyticsPage from "./pages/admin/analytics";
 
 function App() {
   return (
@@ -56,6 +57,7 @@ function App() {
               <Route path="users" element={<AdminUsersPage />} />
               <Route index element={<Navigate to="submissions" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="analytics" element={<AdminAnalyticsPage />} />
               <Route path="submissions" element={<AdminSubmissionsPage />} />
               <Route path="programs" element={<AdminProgramsPage />} />
               <Route path="universities" element={<AdminUniversitiesPage />} />

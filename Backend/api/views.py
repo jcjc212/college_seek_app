@@ -1311,7 +1311,6 @@ def user_payload(user):
         "age": profile.age if profile else None,
     }
 
-
 class SignupSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150)
     email = serializers.EmailField(max_length=150)
@@ -1342,7 +1341,6 @@ class SignupSerializer(serializers.Serializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError(list(exc.messages))
         return value
-
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.CharField()

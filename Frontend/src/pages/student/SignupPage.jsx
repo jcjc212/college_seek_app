@@ -27,11 +27,18 @@ function SignupPage() {
     if (submitting) return;
     setError("");
 
-    const parsedAge = Number(age);
+    const trimmedAge = age.trim();
+    const parsedAge = Number.parseInt(trimmedAge, 10);
 
     if (!fullName.trim()) return setError("Please enter your full name.");
     if (!gender) return setError("Please select your gender.");
-    if (!age || !Number.isInteger(parsedAge) || parsedAge < 13 || parsedAge > 100) {
+    if (
+      !trimmedAge ||
+      !/^\d+$/.test(trimmedAge) ||
+      Number.isNaN(parsedAge) ||
+      parsedAge < 13 ||
+      parsedAge > 100
+    ) {
       return setError("Please enter a valid age (13–100).");
     }
     if (!EMAIL_RE.test(email.trim())) {
@@ -72,7 +79,7 @@ function SignupPage() {
             <Form.Label>Full name</Form.Label>
             <Form.Control
               type="text"
-              autoComplete="given-name"
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
             />

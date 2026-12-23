@@ -5,22 +5,25 @@ import "../../admin.css";
 import TablePage from "../../components/admin/TablePage";
 import AddUni from "../../components/admin/AddUni";
 import UniversityFilter from "../../components/common/UniversityFilter";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { adminFetch } from "../../utils/api";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import FeedbackToast from "../../components/admin/FeedbackToast";
-import { RestoreUni } from "../../components/admin/UniBtn";
 
 function AdminUniversitiesPage() {
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
   const [entriesPerPage, setEntriesPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [universities, setUniversities] = useState([]);
+  const [totalEntries, setTotalEntries] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState(false);
   const [error, setError] = useState(null);
   const [viewMode, setViewMode] = useState("active");
+  const hasLoadedRef = useRef(false);
 
   const [toast, setToast] = useState({
     show: false,
@@ -32,14 +35,46 @@ function AdminUniversitiesPage() {
     setToast({ show: true, message, variant });
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    debouncedSearch,
+    selectedLocation,
+    selectedType,
+    entriesPerPage,
+    viewMode,
+  ]);
+
   const loadUniversities = useCallback(
     (silent = false) => {
-      if (!silent) {
+      if (!silent && !hasLoadedRef.current) {
         setLoading(true);
+      } else {
+        setTableLoading(true);
       }
       setError(null);
-      const query = viewMode === "archived" ? "?archived=true" : "";
-      adminFetch(`/admin/universities/${query}`)
+
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        page_size: String(entriesPerPage),
+        archived: viewMode === "archived" ? "true" : "false",
+      });
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      if (selectedLocation.length > 0) {
+        params.set("city", selectedLocation.join(","));
+      }
+      if (selectedType.length > 0) {
+        params.set("type", selectedType.join(","));
+      }
+
+      adminFetch(`/admin/universities/?${params.toString()}`)
         .then((response) => {
           if (!response.ok) {
             throw new Error(`Request failed (${response.status})`);
@@ -47,22 +82,36 @@ function AdminUniversitiesPage() {
           return response.json();
         })
         .then((data) => {
-          setUniversities(Array.isArray(data) ? data : []);
+          const rows = Array.isArray(data?.results)
+            ? data.results
+            : Array.isArray(data)
+              ? data
+              : [];
+          setUniversities(rows);
+          setTotalEntries(
+            typeof data?.count === "number" ? data.count : rows.length,
+          );
         })
         .catch((err) => {
-          if (!silent) {
+          if (!silent && !hasLoadedRef.current) {
             setError(err);
-          } else {
-            showToast("Saved, but could not refresh the list.", "warning");
           }
         })
         .finally(() => {
-          if (!silent) {
-            setLoading(false);
-          }
+          hasLoadedRef.current = true;
+          setLoading(false);
+          setTableLoading(false);
         });
     },
-    [viewMode, showToast],
+    [
+      currentPage,
+      entriesPerPage,
+      viewMode,
+      debouncedSearch,
+      selectedLocation,
+      selectedType,
+      showToast,
+    ],
   );
 
   const handleActionSuccess = useCallback(
@@ -78,10 +127,6 @@ function AdminUniversitiesPage() {
   useEffect(() => {
     loadUniversities();
   }, [loadUniversities]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, selectedLocation, selectedType, entriesPerPage, viewMode]);
 
   const toastElement = (
     <FeedbackToast
@@ -114,29 +159,6 @@ function AdminUniversitiesPage() {
     );
   }
 
-  const filteredUniversities = universities.filter((university) => {
-    const matchesSearch = university.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesLocation =
-      selectedLocation.length > 0
-        ? selectedLocation.includes(university.city)
-        : true;
-    const matchesType =
-      selectedType.length > 0 ? selectedType.includes(university.type) : true;
-
-    return matchesSearch && matchesLocation && matchesType;
-  });
-
-  const startIndex = (currentPage - 1) * entriesPerPage;
-  const endIndex = startIndex + entriesPerPage;
-  const totalEntries = filteredUniversities.length;
-
-  const displayedUniversities = filteredUniversities.slice(
-    startIndex,
-    endIndex,
-  );
-
   return (
     <>
       <Container className="py-4 px-3 px-md-5 d-flex gap-4 flex-column admin-pages">
@@ -161,7 +183,6 @@ function AdminUniversitiesPage() {
         </div>
 
         <hr className="w-100 my-0 divider" />
-
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div style={{ width: "100%", maxWidth: "200px" }}>
             <SearchBar
@@ -204,12 +225,19 @@ function AdminUniversitiesPage() {
           </div>
         </div>
 
-        <UniTable
-          universities={displayedUniversities}
-          viewMode={viewMode}
-          onRefresh={() => loadUniversities(true)}
-          onActionSuccess={handleActionSuccess}
-        />
+        <div
+          style={{
+            opacity: tableLoading ? 0.6 : 1,
+            transition: "opacity 0.15s",
+          }}
+        >
+          <UniTable
+            universities={universities}
+            viewMode={viewMode}
+            onRefresh={() => loadUniversities(true)}
+            onActionSuccess={handleActionSuccess}
+          />
+        </div>
 
         <TablePage
           entriesPerPage={entriesPerPage}

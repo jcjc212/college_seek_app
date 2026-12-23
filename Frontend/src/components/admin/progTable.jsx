@@ -6,7 +6,7 @@ import "../../admin.css";
 function ProgTable({ programs, onRefresh, onActionSuccess }) {
   return (
     <>
-      <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-md-block">
+      <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-lg-block">
         <Table className="mb-0">
           <thead>
             <tr className="fs-7">
@@ -40,7 +40,7 @@ function ProgTable({ programs, onRefresh, onActionSuccess }) {
         </Table>
       </div>
 
-      <div className="d-md-none d-flex flex-column gap-3">
+      <div className="d-lg-none d-flex flex-column gap-3">
         {programs.map((program) => (
           <Card key={program.id} className="border">
             <Card.Body className="p-3">

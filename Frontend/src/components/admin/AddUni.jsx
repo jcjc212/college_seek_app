@@ -162,10 +162,8 @@ function AddUni({ onRefresh, onSuccess }) {
             )
           : null;
         if (duplicate) {
-          const proceed = window.confirm(
-            `Warning: A university named "${duplicate.name}" already exists. Do you still want to add it?`,
-          );
-          if (!proceed) return;
+          alert(`A university named "${duplicate.name}" already exists.`);
+          return;
         }
       }
     } catch {}

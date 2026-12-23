@@ -43,8 +43,6 @@ function AdminProgramsPage() {
         .catch((err) => {
           if (!silent) {
             setError(err);
-          } else {
-            showToast("Saved, but could not refresh the list.", "warning");
           }
         })
         .finally(() => {

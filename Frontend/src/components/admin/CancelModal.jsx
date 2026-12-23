@@ -35,7 +35,7 @@ function CancelModal({
         >
           {keepEdits}
         </Button>
-        <Button variant="primary" onClick={onConfirmCancel} disabled={busy}>
+        <Button variant="danger" onClick={onConfirmCancel} disabled={busy}>
           {cancelEdits}
         </Button>
       </Modal.Footer>

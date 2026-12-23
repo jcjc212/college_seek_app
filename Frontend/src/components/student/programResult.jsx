@@ -20,11 +20,11 @@ function ProgramResult({ programs = [], onSelectProgram, selectedProgram }) {
             <span className="fs-8 text-secondary fw-bold">
               Possible Careers
             </span>
-            <div className="d-flex flex-wrap gap-1 mt-1">
+            <div className="d-flex flex-wrap gap-1 mt-1 min-w-0">
               {(program.career || []).map((cr) => (
                 <Badge
                   key={cr}
-                  className="rounded fw-normal text-primary rounded-pill"
+                  className="ounded fw-normal text-primary rounded-pill mw-100 text-wrap text-break text-start"
                   bg="primary-subtle"
                 >
                   {cr}

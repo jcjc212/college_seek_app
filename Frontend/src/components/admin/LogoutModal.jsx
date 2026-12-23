@@ -10,10 +10,10 @@ function LogoutModal({ show, handleClose, handleLogout }) {
         <p>Are you sure you want to logout?</p>
       </Modal.Body>
       <Modal.Footer>
-        <Button variant="secondary" onClick={handleClose}>
+        <Button variant="outline-secondary" onClick={handleClose}>
           Cancel
         </Button>
-        <Button variant="primary" onClick={handleLogout}>
+        <Button variant="danger" onClick={handleLogout}>
           Logout
         </Button>
       </Modal.Footer>

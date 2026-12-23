@@ -2,11 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import "../../../Student.css";
 import { Container, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import {
-  ViewResult,
-  BackButton,
-  NextButton,
-} from "../../common/seekappButton";
+import { ViewResult, BackButton, NextButton } from "../../common/seekappButton";
 import StrandForm from "../strandForm";
 import ShsSubject from "../shsSubject";
 import LoadingSpinner from "../../common/LoadingSpinner";
@@ -56,9 +52,7 @@ const shrinkImage = (file, maxSide = 1600) =>
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
-      canvas
-        .getContext("2d")
-        .drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(img.src);
       canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.85);
     };
@@ -451,173 +445,188 @@ function GradeLevelPage({
           </p>
         ) : (
           <>
-            <div className="d-flex justify-content-end align-items-center flex-wrap gap-2">
-              {!scanning ? (
-                <small className="text-muted">
-                  Optional — scan your Grade {level} report card to auto-fill
-                  grades
-                </small>
-              ) : (
-                <>
-                  <small className="text-muted">
-                    Scanning... {elapsed}s (up to 1 min)
-                  </small>
-                  <Button
-                    variant="outline-secondary"
-                    size="sm"
-                    onClick={() => abortRef.current?.abort()}
-                  >
-                    Cancel
-                  </Button>
-                </>
-              )}
-              <input
-                type="file"
-                id={`reportCard-${level}`}
-                accept="image/jpeg,image/png,application/pdf"
-                hidden
-                onChange={handleScan}
-              />
-              <Button
-                onClick={() =>
-                  document.getElementById(`reportCard-${level}`).click()
-                }
-                disabled={scanning}
-              >
-                {scanning ? "Scanning..." : uploadButtonLabel}
-              </Button>
-            </div>
-
-            {ocrError && <p className="text-danger mb-0">{ocrError}</p>}
-
-            {ocrResults && (
+            {!selectedStrand ? (
+              <p className="text-danger">
+                No strand selected. Please go back and choose your strand.
+              </p>
+            ) : levelSubjects.length === 0 ? (
+              <p className="text-muted">
+                No Grade {level} subjects are listed for your strand.
+                {level === 12 && " You can submit now."}
+              </p>
+            ) : (
               <>
-                <div className="border rounded p-3">
-                  <h5 className="mb-3">Grade {level} — OCR Verification</h5>
-
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <strong>Subjects matched</strong>
-                    <span className="badge bg-success-subtle text-success">
-                      {matchedCount} / {levelSubjects.length}
-                    </span>
-                  </div>
-
-                  <div className="progress mb-3" style={{ height: "10px" }}>
-                    <div
-                      className="progress-bar bg-success"
-                      role="progressbar"
-                      style={{ width: `${percentage}%` }}
-                      aria-valuenow={matchedCount}
-                      aria-valuemin="0"
-                      aria-valuemax={levelSubjects.length}
-                    />
-                  </div>
-
-                  {rows.map((subject) => (
-                    <div
-                      key={subject.id}
-                      className="d-flex justify-content-between align-items-center border-bottom py-2 gap-2"
-                    >
-                      <span className={statusColor(subject.status)}>
-                        <i
-                          className={`bi ${
-                            subject.status === "matched"
-                              ? "bi-check-circle"
-                              : "bi-exclamation-circle"
-                          } me-2`}
-                        />
-                        {subject.name}
-                      </span>
-                      <small className={statusColor(subject.status)}>
-                        {subject.status === "matched" && "Matched"}
-                        {subject.status === "not-detected" && "Not detected"}
-                        {subject.status === "grade-missing" &&
-                          "Grade not detected"}
-                      </small>
-                    </div>
-                  ))}
-
-                  {hasIssues ? (
-                    <p className="text-warning-emphasis small mt-3 mb-0">
-                      <i className="bi bi-exclamation-triangle me-2" />
-                      Some subjects were not detected. Check that you selected
-                      the correct strand and uploaded your Grade {level} report
-                      card, or enter those grades manually below.
-                    </p>
+                <div className="d-flex justify-content-end align-items-center flex-wrap gap-2">
+                  {!scanning ? (
+                    <small className="text-muted">
+                      Optional — scan your Grade {level} report card to
+                      auto-fill grades
+                    </small>
                   ) : (
-                    <p className="text-success fw-semibold mt-3 mb-0">
-                      <i className="bi bi-check-circle me-2" />
-                      All Grade {level} subjects were matched successfully!
-                    </p>
+                    <>
+                      <small className="text-muted">
+                        Scanning... {elapsed}s (up to 1 min)
+                      </small>
+                      <Button
+                        variant="outline-secondary"
+                        size="sm"
+                        onClick={() => abortRef.current?.abort()}
+                      >
+                        Cancel
+                      </Button>
+                    </>
                   )}
+                  <input
+                    type="file"
+                    id={`reportCard-${level}`}
+                    accept="image/jpeg,image/png,application/pdf"
+                    hidden
+                    onChange={handleScan}
+                  />
+                  <Button
+                    onClick={() =>
+                      document.getElementById(`reportCard-${level}`).click()
+                    }
+                    disabled={scanning}
+                  >
+                    {scanning ? "Scanning..." : uploadButtonLabel}
+                  </Button>
                 </div>
 
-                {unmatchedSubjects.length > 0 && (
-                  <div>
-                    <small className="fw-semibold">
-                      Unrecognized rows (ignored):
-                    </small>
-                    <ul className="mb-0">
-                      {unmatchedSubjects.map((item, index) => (
-                        <li key={index} className="text-danger">
-                          {item.extracted_name}
-                        </li>
+                {ocrError && <p className="text-danger mb-0">{ocrError}</p>}
+
+                {ocrResults && (
+                  <>
+                    <div className="border rounded p-3">
+                      <h5 className="mb-3">Grade {level} — OCR Verification</h5>
+
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <strong>Subjects matched</strong>
+                        <span className="badge bg-success-subtle text-success">
+                          {matchedCount} / {levelSubjects.length}
+                        </span>
+                      </div>
+
+                      <div className="progress mb-3" style={{ height: "10px" }}>
+                        <div
+                          className="progress-bar bg-success"
+                          role="progressbar"
+                          style={{ width: `${percentage}%` }}
+                          aria-valuenow={matchedCount}
+                          aria-valuemin="0"
+                          aria-valuemax={levelSubjects.length}
+                        />
+                      </div>
+
+                      {rows.map((subject) => (
+                        <div
+                          key={subject.id}
+                          className="d-flex justify-content-between align-items-center border-bottom py-2 gap-2"
+                        >
+                          <span className={statusColor(subject.status)}>
+                            <i
+                              className={`bi ${
+                                subject.status === "matched"
+                                  ? "bi-check-circle"
+                                  : "bi-exclamation-circle"
+                              } me-2`}
+                            />
+                            {subject.name}
+                          </span>
+                          <small className={statusColor(subject.status)}>
+                            {subject.status === "matched" && "Matched"}
+                            {subject.status === "not-detected" &&
+                              "Not detected"}
+                            {subject.status === "grade-missing" &&
+                              "Grade not detected"}
+                          </small>
+                        </div>
                       ))}
-                    </ul>
-                  </div>
+
+                      {hasIssues ? (
+                        <p className="text-warning-emphasis small mt-3 mb-0">
+                          <i className="bi bi-exclamation-triangle me-2" />
+                          Some subjects were not detected. Check that you
+                          selected the correct strand and uploaded your Grade{" "}
+                          {level} report card, or enter those grades manually
+                          below.
+                        </p>
+                      ) : (
+                        <p className="text-success fw-semibold mt-3 mb-0">
+                          <i className="bi bi-check-circle me-2" />
+                          All Grade {level} subjects were matched successfully!
+                        </p>
+                      )}
+                    </div>
+
+                    {unmatchedSubjects.length > 0 && (
+                      <div>
+                        <small className="fw-semibold">
+                          Unrecognized rows (ignored):
+                        </small>
+                        <ul className="mb-0">
+                          {unmatchedSubjects.map((item, index) => (
+                            <li key={index} className="text-danger">
+                              {item.extracted_name}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <p className="text-muted small mb-0">
+                      Please review the populated grades and correct any errors
+                      before continuing.
+                    </p>
+                  </>
                 )}
 
-                <p className="text-muted small mb-0">
-                  Please review the populated grades and correct any errors
-                  before continuing.
-                </p>
+                <div className="border border-primary-subtle p-3 rounded">
+                  <p>What grades did you get in each Grade {level} subject?</p>
+
+                  <p
+                    className={`small mb-3 ${
+                      missingThisLevel.length === 0
+                        ? "text-success"
+                        : "text-muted"
+                    }`}
+                  >
+                    <strong>{level === 11 ? "Required" : "Optional"}:</strong>{" "}
+                    {completed} of {levelSubjects.length}{" "}
+                    {level === 11 ? "completed" : "entered"}.
+                  </p>
+
+                  {level === 12 && (
+                    <div className="alert alert-info py-2 small" role="note">
+                      <strong>Note:</strong> This is only optional. If you don't
+                      have any grades for the following subjects below, you may
+                      proceed to "View Result".
+                    </div>
+                  )}
+
+                  <ShsSubject
+                    subjects={levelSubjects}
+                    grades={answers}
+                    onGrade={onAnswer}
+                  />
+                </div>
               </>
             )}
 
-            <div className="border border-primary-subtle p-3 rounded">
-              <p>What grades did you get in each Grade {level} subject?</p>
-
-              <p
-                className={`small mb-3 ${
-                  missingThisLevel.length === 0
-                    ? "text-success"
-                    : "text-muted"
-                }`}
-              >
-                <strong>{level === 11 ? "Required" : "Optional"}:</strong>{" "}
-                {completed} of {levelSubjects.length}{" "}
-                {level === 11 ? "completed" : "entered"}.
+            {isFinal && (
+              <p className="text-muted small mt-3 mb-0">
+                Note: Recommendations are limited to 10 available college
+                programs. University currently covers institutions in Biñan,
+                Santa Rosa, Cabuyao, and Calamba only.
               </p>
-             
-              {level === 12 && (
-                <div className="alert alert-info py-2 small" role="note">
-                  <strong>Note:</strong> This is only optional. If you don't have any
-                  grades for the following subjects below, you may proceed to "View
-                  Result".
-                </div>
-              )}
+            )}
 
-              <ShsSubject
-                subjects={levelSubjects}
-                grades={answers}
-                onGrade={onAnswer}
-              />
-            </div>
+            {pageError && (
+              <div className="alert alert-danger py-2 mb-0" role="alert">
+                {pageError}
+              </div>
+            )}
           </>
-        )}
-
-        {isFinal && (
-          <p className="text-muted small mt-3 mb-0">
-            Note: Recommendations are limited to 10 available college programs.
-            University currently covers institutions in Biñan, Santa Rosa,
-            Cabuyao, and Calamba only.
-          </p>
-        )}
-
-        {pageError && (
-          <div className="alert alert-danger py-2 mb-0" role="alert">
-            {pageError}
-          </div>
         )}
 
         <div className="d-flex justify-content-end m-2">

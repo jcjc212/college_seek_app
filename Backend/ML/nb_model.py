@@ -26,7 +26,7 @@ class MixedNaiveBayes:
         self.unseen_log_prob_ = []
         for program in self.classes_:
             strands_in_program = X_strand[y == program] # extracts the strand per program
-            # calculates probability
+            # smoothed strand probability
             denominator = len(strands_in_program) + self.alpha * n_strands
             table = {
                 strand: np.log((np.sum(strands_in_program == strand) + self.alpha) / denominator)
@@ -53,7 +53,7 @@ class MixedNaiveBayes:
                 zip(self.strand_log_prob_, self.unseen_log_prob_)
             ):
                 strand_scores[:, j] = [table.get(s, unseen) for s in X_strand]
-            scores = scores + self.strand_weight * strand_scores
+            scores = scores + self.strand_weight * strand_scores #hybrid score fusion
         return scores
 
     def predict_proba(self, X_numeric, X_strand):

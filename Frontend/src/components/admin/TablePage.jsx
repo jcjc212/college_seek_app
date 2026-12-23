@@ -7,11 +7,8 @@ function TablePage({
   currentPage,
   totalEntries,
 }) {
-  const pageNumbers = [];
-
-  for (let i = 1; i <= Math.ceil(totalEntries / entriesPerPage); i++) {
-    pageNumbers.push(i);
-  }
+  const totalPages = Math.max(1, Math.ceil(totalEntries / entriesPerPage));
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
@@ -29,8 +26,10 @@ function TablePage({
           }}
         >
           <option value="10">10</option>
-          <option value="15">15</option>
           <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="40">40</option>
+          <option value="50">50</option>
         </Form.Select>
         <span className="admin-subheading">entries per page</span>
       </div>
@@ -55,11 +54,11 @@ function TablePage({
         ))}
         <Pagination.Next
           onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === pageNumbers[pageNumbers.length - 1]}
+          disabled={currentPage >= totalPages}
         />
         <Pagination.Last
-          onClick={() => handlePageChange(pageNumbers[pageNumbers.length - 1])}
-          disabled={currentPage === pageNumbers[pageNumbers.length - 1]}
+          onClick={() => handlePageChange(totalPages)}
+          disabled={currentPage >= totalPages}
         />
       </Pagination>
     </div>

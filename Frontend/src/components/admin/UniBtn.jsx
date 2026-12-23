@@ -53,7 +53,7 @@ function ViewUni({ university }) {
 
       <Modal centered scrollable show={show} onHide={handleClose} size="lg">
         <Modal.Header closeButton>
-          <Modal.Title className="fs-5 text-primary">
+          <Modal.Title className="fs-6 fw-medium">
             University Details
           </Modal.Title>
         </Modal.Header>
@@ -497,9 +497,7 @@ function EditUni({ university, onRefresh, onSuccess }) {
         size="lg"
       >
         <Modal.Header closeButton={!saving}>
-          <Modal.Title className="fs-5 text-primary">
-            Edit University
-          </Modal.Title>
+          <Modal.Title className="fs-6 fw-medium">Edit University</Modal.Title>
         </Modal.Header>
 
         <Modal.Body className="d-flex flex-column gap-3 px-3 px-md-4 py-3 fs-7">

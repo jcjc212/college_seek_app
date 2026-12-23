@@ -8,10 +8,33 @@ def generate_result_id():
     random_str = ''.join(secrets.choice(alphabet) for _ in range(8))
     return f"RS-{random_str}"
 
+class StudentProfile(models.Model):
+    class Gender(models.TextChoices):
+        MALE = "male", "Male"
+        FEMALE = "female", "Female"
+        PREFER_NOT_TO_SAY = "prefer_not_to_say", "Prefer not to say"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="student_profile",
+    )
+    gender = models.CharField(max_length=20, choices=Gender.choices, blank=True, default="")
+    age = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user.email} profile"
 class Submission(models.Model):
     result_id = models.CharField(
         max_length=100, unique=True, default=generate_result_id, editable=False
     )    
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="submissions",
+    )
     strand = models.ForeignKey("Strand", null=True, on_delete=models.SET_NULL)
     created_at = models.DateTimeField(auto_now_add=True)
 

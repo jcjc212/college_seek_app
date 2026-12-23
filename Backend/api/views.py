@@ -33,6 +33,7 @@ from .models import (
     RiasecScore,
     Recommendation,
     categorize_grade,
+    StudentProfile,
 )
 from .recommend import rank_programs, compute_grade_averages
 from .ocr_service import (
@@ -56,7 +57,21 @@ from reportlab.platypus import (
     KeepTogether,
 )
 import re
-
+from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import serializers, status
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.authtoken.models import Token
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+    throttle_classes,
+)
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 
 @api_view(["GET"])
 def program_list(request):
@@ -206,6 +221,9 @@ def _entered_grade_average(grades_list):
 @api_view(["POST"])
 def submit_assessment(request):
     raw_data = request.data.copy() if hasattr(request.data, "copy") else dict(request.data)
+    owner = request.user if getattr(request.user, "is_authenticated", False) else None
+    with transaction.atomic():
+        submission = Submission.objects.create(strand=data["strand"], user=owner)
     if isinstance(raw_data.get("grades"), list):
         valid_subject_ids = set(Subject.objects.values_list("id", flat=True))
         sanitized_grades = []
@@ -1273,3 +1291,150 @@ def email_result(request, result_id):
             {"error": "An unexpected error occurred while sending your results."},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
+User = get_user_model()
+
+
+class StudentAuthThrottle(AnonRateThrottle):
+    scope = "student_auth"
+    rate = "10/min"
+
+
+def user_payload(user):
+    profile = getattr(user, "student_profile", None)
+    return {
+        "id": user.id,
+        "first_name": user.first_name,
+        "full_name": user.first_name,
+        "email": user.email,
+        "gender": profile.gender if profile else "",
+        "age": profile.age if profile else None,
+    }
+
+
+class SignupSerializer(serializers.Serializer):
+    full_name = serializers.CharField(max_length=150)
+    email = serializers.EmailField(max_length=150)
+    password = serializers.CharField(write_only=True)
+    gender = serializers.ChoiceField(choices=StudentProfile.Gender.choices)
+    age = serializers.IntegerField(min_value=13, max_value=100)
+
+    def validate_full_name(self, value):
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Please enter your full name.")
+        return cleaned
+
+    def validate_email(self, value):
+        cleaned = value.strip().lower()
+        if (
+            User.objects.filter(email__iexact=cleaned).exists()
+            or User.objects.filter(username__iexact=cleaned).exists()
+        ):
+            raise serializers.ValidationError(
+                "An account with this email already exists."
+            )
+        return cleaned
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages))
+        return value
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.CharField()
+    password = serializers.CharField()
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([StudentAuthThrottle])
+def signup(request):
+    serializer = SignupSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+
+    with transaction.atomic():
+        user = User.objects.create_user(
+            username=data["email"],
+            email=data["email"],
+            password=data["password"],
+            first_name=data["full_name"][:150],
+        )
+        StudentProfile.objects.create(
+            user=user,
+            gender=data["gender"],
+            age=data["age"],
+        )
+
+    token, _ = Token.objects.get_or_create(user=user)
+    return Response(
+        {"token": token.key, "user": user_payload(user)},
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([StudentAuthThrottle])
+def login_view(request):
+    serializer = LoginSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    email = serializer.validated_data["email"].strip().lower()
+    password = serializer.validated_data["password"]
+
+    user_obj = User.objects.filter(email__iexact=email).first()
+    username = user_obj.username if user_obj else email
+    user = authenticate(request, username=username, password=password)
+
+    if user is None or user.is_staff or user.is_superuser:
+        return Response(
+            {"error": "Incorrect email or password."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    token, _ = Token.objects.get_or_create(user=user)
+    return Response({"token": token.key, "user": user_payload(user)})
+
+
+@api_view(["GET"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def me(request):
+    return Response(user_payload(request.user))
+
+
+@api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def logout_view(request):
+    if request.auth:
+        request.auth.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(["GET"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def my_results(request):
+    submissions = (
+        Submission.objects.filter(user=request.user)
+        .select_related("strand")
+        .order_by("-created_at", "-id")
+    )
+    return Response(
+        [
+            {
+                "result_id": s.result_id,
+                "strand": s.strand.name if s.strand else None,
+                "created_at": s.created_at.isoformat() if s.created_at else None,
+            }
+            for s in submissions
+        ]
+    )

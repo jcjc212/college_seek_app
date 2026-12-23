@@ -101,6 +101,53 @@ const METRIC_GUIDES = [
   },
 ];
 
+const normalizeKey = (key) =>
+  String(key)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+const isScalarMetric = (val) =>
+  (typeof val === "number" && Number.isFinite(val)) ||
+  (typeof val === "string" &&
+    val.trim() !== "" &&
+    Number.isFinite(parseFloat(val.replace("%", "").trim())));
+
+const pickMetric = (obj, keys, seen = new Set()) => {
+  if (!obj || typeof obj !== "object" || seen.has(obj)) return null;
+  seen.add(obj);
+
+  const normalizedTargets = new Set(keys.map(normalizeKey));
+
+  // 1. Direct or normalized match at current level
+  for (const [k, v] of Object.entries(obj)) {
+    if (normalizedTargets.has(normalizeKey(k)) && isScalarMetric(v)) {
+      return v;
+    }
+  }
+
+  // 2. Search nested objects (e.g., { top5: { accuracy: 0.85 } })
+  for (const v of Object.values(obj)) {
+    if (v && typeof v === "object") {
+      const found = pickMetric(v, keys, seen);
+      if (found !== null) return found;
+    }
+  }
+
+  return null;
+};
+
+const formatMetricPercent = (val) => {
+  if (val === null || val === undefined || val === "") return "—";
+  const cleaned =
+    typeof val === "string"
+      ? parseFloat(val.replace("%", "").trim())
+      : Number(val);
+  if (!Number.isFinite(cleaned)) return "—";
+  // Convert 0..1 ratios to percentages; keep 0..100 values as-is
+  const pct = cleaned >= 0 && cleaned <= 1 ? cleaned * 100 : cleaned;
+  return `${pct.toFixed(2).replace(/\.00$/, "")}%`;
+};
+
 function AdminModelPage() {
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -158,31 +205,83 @@ function AdminModelPage() {
     }
   };
 
-  const metricCards = result?.metrics
+  const rawMetrics =
+    result?.metrics ??
+    result?.data?.metrics ??
+    result?.evaluation ??
+    result?.report ??
+    null;
+
+  const metricCards = rawMetrics
     ? [
         {
           label: "Top-5 Accuracy",
-          value: result.metrics.top5_hit_rate,
+          value:
+            pickMetric(rawMetrics, [
+              "top5_hit_rate",
+              "top5_accuracy",
+              "top_5_accuracy",
+              "top5",
+              "top_5",
+              "hit_rate_5",
+              "hit_at_5",
+              "recall_at_5",
+              "top_k_5",
+              "top5_score",
+              "top5_rate",
+              "top5_hit_rate_pct",
+              "top_5_hit_rate",
+              "in_top_5",
+            ]) ??
+            pickMetric(result, [
+              "top5_hit_rate",
+              "top5_accuracy",
+              "top_5_accuracy",
+              "hit_rate_5",
+              "hit_at_5",
+            ]),
           hint: "Listed program appears in the top 5 suggestions.",
         },
         {
           label: "Top-1 Accuracy",
-          value: result.metrics.top1_accuracy,
+          value: pickMetric(rawMetrics, [
+            "top1_accuracy",
+            "top_1_accuracy",
+            "accuracy",
+            "top1",
+          ]),
           hint: "#1 suggestion matches the student's listed program.",
         },
         {
           label: "Top-1 Precision",
-          value: result.metrics.macro_precision,
+          value: pickMetric(rawMetrics, [
+            "macro_precision",
+            "precision_macro",
+            "top1_precision",
+            "precision",
+          ]),
           hint: "How often the #1 picks made match the listed program.",
         },
         {
           label: "Top-1 Recall",
-          value: result.metrics.macro_recall,
+          value: pickMetric(rawMetrics, [
+            "macro_recall",
+            "recall_macro",
+            "top1_recall",
+            "recall",
+          ]),
           hint: "How often a program was picked #1 across all its CSV rows.",
         },
         {
           label: "Top-1 F1 Score",
-          value: result.metrics.macro_f1,
+          value: pickMetric(rawMetrics, [
+            "macro_f1",
+            "f1_macro",
+            "macro_f1_score",
+            "top1_f1",
+            "f1_score",
+            "f1",
+          ]),
           hint: "Combined balance of Precision and Recall.",
         },
       ]
@@ -310,7 +409,7 @@ function AdminModelPage() {
               </div>
             </Alert>
 
-            {metricCards.length > 0 && (
+            {metricCards.length > 0 ? (
               <div>
                 <div className="d-flex justify-content-between align-items-baseline flex-wrap gap-1 mb-2">
                   <span className="text-muted fs-8">
@@ -329,7 +428,7 @@ function AdminModelPage() {
                               {item.label}
                             </span>
                             <span className="fw-bold text-success fs-5">
-                              {item.value ?? "—"}%
+                              {formatMetricPercent(item.value)}
                             </span>
                           </div>
                           <p className="text-muted fs-8 mb-0">{item.hint}</p>
@@ -338,7 +437,20 @@ function AdminModelPage() {
                     </Col>
                   ))}
                 </Row>
+
+                {metricCards.some((m) => m.value === null) && (
+                  <details className="mt-2 fs-8 text-muted">
+                    <summary>inspect raw metrics payload</summary>
+                    <pre className="mt-1 p-2 bg-light border rounded mb-0">
+                      {JSON.stringify(rawMetrics, null, 2)}
+                    </pre>
+                  </details>
+                )}
               </div>
+            ) : (
+              <Alert variant="warning" className="mb-0 fs-7">
+                Metrics were not returned in the training response.
+              </Alert>
             )}
           </Card.Body>
         </Card>
@@ -460,9 +572,9 @@ function AdminModelPage() {
               </div>
               <p className="mb-0">
                 Because similar programs share the same strands, interest, and
-                grades, a student's actual program often ranks #2 or #3 instead
-                of #1. That is why Top-5 Accuracy gives a more realistic measure
-                of the model's recommendations.
+                grades, a student&apos;s actual program often ranks #2 or #3
+                instead of #1. That is why Top-5 Accuracy gives a more realistic
+                measure of the model&apos;s recommendations.
               </p>
             </Alert>
           </section>

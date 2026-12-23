@@ -64,6 +64,16 @@ function NavBar() {
 
               <Nav.Link
                 as={NavLink}
+                to="/admin/analytics"
+                className="d-flex gap-2 admin-nav rounded fs-7"
+                onClick={() => setExpanded(false)}
+              >
+                <i className="bi bi-graph-up"></i>
+                Analytics
+              </Nav.Link>
+
+              <Nav.Link
+                as={NavLink}
                 to="/admin/submissions"
                 className="d-flex gap-2 admin-nav rounded fs-7"
                 onClick={() => setExpanded(false)}

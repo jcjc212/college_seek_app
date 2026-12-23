@@ -77,7 +77,7 @@ function SubResults() {
     return <LoadingSpinner message="Loading results..." fullScreen={true} />;
 
   return (
-    <Container className="min-vh-100 py-4 px-md-5 px-3">
+    <Container className="min-vh-100 py-4  px-3">
       {/* Admin Header */}
       <Row className={`text-start text-primary mb-4 ${hideOnMobileUniView}`}>
         <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">

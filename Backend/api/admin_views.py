@@ -24,7 +24,8 @@ from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-
+from django.core.paginator import EmptyPage, Paginator
+from rest_framework.pagination import PageNumberPagination
 import logging
 import sys
 from pathlib import Path
@@ -116,8 +117,24 @@ class AdminModelViewSet(viewsets.ModelViewSet):
             label,
             f"ID {pk}",
         )
+
+class AdminTablePagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = "page_size"
+    max_page_size = 100
+
+    def get_paginated_response(self, data):
+        return Response({
+            "count": self.page.paginator.count,
+            "page": self.page.number,
+            "page_size": self.get_page_size(self.request),
+            "total_pages": self.page.paginator.num_pages,
+            "results": data,
+        })
+
 class UniversityViewSet(AdminModelViewSet):
     serializer_class = UniversitySerializer
+    pagination_class = AdminTablePagination
 
     def get_queryset(self):
         active_programs_qs = Program.objects.filter(is_active=True).order_by("name")
@@ -133,46 +150,68 @@ class UniversityViewSet(AdminModelViewSet):
         if self.action == "list":
             archived = self.request.query_params.get("archived", "").lower()
             if archived in ("true", "1"):
-                return qs.filter(is_archived=True)
-            return qs.filter(is_archived=False)
+                qs = qs.filter(is_archived=True)
+            else:
+                qs = qs.filter(is_archived=False)
+
+            search = str(self.request.query_params.get("search", "")).strip()
+            if search:
+                qs = qs.filter(name__icontains=search)
+
+            city_param = str(self.request.query_params.get("city", "")).strip()
+            if city_param:
+                cities = [c.strip() for c in city_param.split(",") if c.strip()]
+                if cities:
+                    qs = qs.filter(city__in=cities)
+
+            type_param = str(self.request.query_params.get("type", "")).strip()
+            if type_param:
+                types = [t.strip() for t in type_param.split(",") if t.strip()]
+                if types:
+                    qs = qs.filter(type__in=types)
 
         return qs
-
 
     @action(detail=True, methods=["post"])
     def archive(self, request, pk=None):
         university = self.get_object()
         university.is_archived = True
-        university.archived_at = timezone.now()
-        university.save(update_fields=["is_archived", "archived_at"])
-        return Response({"status": "archived"}, status=status.HTTP_200_OK)
+        if hasattr(university, "archived_at"):
+            university.archived_at = timezone.now()
+            university.save(update_fields=["is_archived", "archived_at"])
+        else:
+            university.save(update_fields=["is_archived"])
+        record_audit_log(
+            request.user,
+            "ARCHIVE",
+            f"University: {university}",
+            f"ID {university.pk}",
+        )
+        return Response(self.get_serializer(university).data)
 
     @action(detail=True, methods=["post"])
     def restore(self, request, pk=None):
         university = self.get_object()
         university.is_archived = False
-        university.archived_at = None
-        university.save(update_fields=["is_archived", "archived_at"])
-        return Response({"status": "restored"}, status=status.HTTP_200_OK)
-
-    def destroy(self, request, *args, **kwargs):
-        university = self.get_object()
-        if not university.is_archived:
-            return Response(
-                {"detail": "Archive this university before permanently deleting it."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        university.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
+        if hasattr(university, "archived_at"):
+            university.archived_at = None
+            university.save(update_fields=["is_archived", "archived_at"])
+        else:
+            university.save(update_fields=["is_archived"])
+        record_audit_log(
+            request.user,
+            "RESTORE",
+            f"University: {university}",
+            f"ID {university.pk}",
+        )
+        return Response(self.get_serializer(university).data)
 class ProgramViewSet(AdminModelViewSet):
     serializer_class = ProgramSerializer
 
     def get_queryset(self):
         active_programs_qs = Program.objects.filter(is_active=True)
         active_universities_qs = (
-            University.objects.filter(programs__is_active=True)
+            University.objects.filter(is_archived=False, programs__is_active=True)
             .distinct()
             .prefetch_related(Prefetch("programs", queryset=active_programs_qs))
             .order_by(Lower("name"))
@@ -188,7 +227,6 @@ class ProgramViewSet(AdminModelViewSet):
             )
             .order_by(Lower("name"))
         )
-    
 class LoginThrottle(AnonRateThrottle):
     rate = "10/min"
 
@@ -263,17 +301,53 @@ def submission_list(request):
         .prefetch_related(Prefetch("recommendations", queryset=recs))
         .order_by("-created_at")
     )
-    data = []
-    for s in submissions:
+
+    search = str(request.query_params.get("search", "")).strip()
+    if search:
+        submissions = submissions.filter(result_id__icontains=search)
+
+    start_date = str(request.query_params.get("start_date", "")).strip()
+    end_date = str(request.query_params.get("end_date", "")).strip()
+    if start_date:
+        submissions = submissions.filter(created_at__date__gte=start_date)
+    if end_date:
+        submissions = submissions.filter(created_at__date__lte=end_date)
+
+    try:
+        page_size = int(request.query_params.get("page_size", 15))
+    except (TypeError, ValueError):
+        page_size = 15
+    page_size = max(1, min(page_size, 100))
+
+    try:
+        page_number = int(request.query_params.get("page", 1))
+    except (TypeError, ValueError):
+        page_number = 1
+    page_number = max(1, page_number)
+
+    paginator = Paginator(submissions, page_size)
+    try:
+        page_obj = paginator.page(page_number)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages or 1)
+
+    results = []
+    for s in page_obj.object_list:
         first = next(iter(s.recommendations.all()), None)
-        data.append({
+        results.append({
             "result_id": s.result_id,
             "date_submitted": local_date(s.created_at),
             "strand": s.strand.name if s.strand else None,
             "top_recommendation": first.program.name if first else None,
         })
-    return Response(data)
 
+    return Response({
+        "count": paginator.count,
+        "page": page_obj.number,
+        "page_size": page_size,
+        "total_pages": paginator.num_pages,
+        "results": results,
+    })
 @admin_api(["GET", "DELETE"])
 def submission_detail(request, result_id):
     submission = get_object_or_404(
@@ -809,3 +883,231 @@ def admin_user_detail(request, user_id):
 
     return Response(serialize_user_summary(target), status=status.HTTP_200_OK)
 
+RIASEC_COLS = ["R", "I", "A", "S", "E", "C"]
+TRAIT_LABELS = {
+    "R": "Realistic (R)",
+    "I": "Investigative (I)",
+    "A": "Artistic (A)",
+    "S": "Social (S)",
+    "E": "Enterprising (E)",
+    "C": "Conventional (C)",
+}
+
+
+def _find_baseline_csv():
+    repo_root = Path(__file__).resolve().parents[2]
+    candidates = [
+        Path(__file__).resolve().parent.parent / "ML" / "data" / "clean_data.csv",
+        Path(__file__).resolve().parent.parent.parent / "ML" / "data" / "clean_data.csv",
+        repo_root / "Backend" / "ML" / "data" / "clean_data.csv",
+        Path(settings.BASE_DIR) / "ML" / "data" / "clean_data.csv",
+        Path(settings.BASE_DIR) / "Backend" / "ML" / "data" / "clean_data.csv",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0]
+
+
+def _load_baseline_df():
+    csv_path = _find_baseline_csv()
+    if not csv_path.exists():
+        return pd.DataFrame(columns=[*RIASEC_COLS, "strand", "program", "dominant_trait", "source"])
+
+    df = pd.read_csv(csv_path)
+
+    rename_map = {
+        "R_score": "R",
+        "I_score": "I",
+        "A_score": "A",
+        "S_score": "S",
+        "E_score": "E",
+        "C_score": "C",
+    }
+    for col in df.columns:
+        low = col.strip().lower()
+        if low in ("r", "i", "a", "s", "e", "c"):
+            rename_map[col] = low.upper()
+        elif low in ("r_score", "i_score", "a_score", "s_score", "e_score", "c_score"):
+            rename_map[col] = low[0].upper()
+        elif low in ("shs_strand", "strand_name"):
+            rename_map[col] = "strand"
+        elif low in ("target_program", "accepted_program", "course", "program_name"):
+            rename_map[col] = "program"
+    if rename_map:
+        df = df.rename(columns=rename_map)
+
+    if not all(c in df.columns for c in RIASEC_COLS) or "program" not in df.columns:
+        return pd.DataFrame(columns=[*RIASEC_COLS, "strand", "program", "dominant_trait", "source"])
+
+    if "strand" not in df.columns:
+        df["strand"] = "Unspecified"
+
+    df = df.dropna(subset=["program"]).copy()
+    for col in RIASEC_COLS:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    df = df.dropna(subset=RIASEC_COLS).copy()
+
+    if df.empty:
+        df["dominant_trait"] = []
+        df["source"] = []
+        return df
+
+    df["program"] = df["program"].astype(str).str.strip()
+    df["strand"] = df["strand"].fillna("Unspecified").astype(str).str.strip()
+    df["dominant_trait"] = df[RIASEC_COLS].idxmax(axis=1)
+    df["source"] = "historical_baseline"
+    return df
+
+
+@admin_api(["GET"])
+def admin_analytics(request):
+    """
+    GET /api/admin/analytics/
+    Query params:
+      - source:  'historical_baseline' | 'email_followup' | 'all'
+      - strand:  'all' | <strand name>
+      - trait:   'R' | 'I' | 'A' | 'S' | 'E' | 'C'
+      - program: <program name>
+    """
+    source_filter = str(request.query_params.get("source", "historical_baseline")).strip()
+    strand_filter = str(request.query_params.get("strand", "all")).strip()
+    selected_trait = str(request.query_params.get("trait", "I")).strip().upper()
+    if selected_trait not in RIASEC_COLS:
+        selected_trait = "I"
+    selected_program = str(request.query_params.get("program", "")).strip()
+
+    try:
+        df = _load_baseline_df()
+    except Exception:
+        logger.exception("Failed to load baseline CSV for analytics")
+        df = pd.DataFrame(columns=[*RIASEC_COLS, "strand", "program", "dominant_trait", "source"])
+
+    # Placeholder until student login + 1-year-later follow-up outcomes are persisted
+    if source_filter == "email_followup":
+        df = df.iloc[0:0].copy()
+
+    available_strands = (
+        sorted(s for s in df["strand"].unique() if s and s != "Unspecified")
+        if not df.empty
+        else []
+    )
+
+    if strand_filter and strand_filter.lower() != "all" and not df.empty:
+        df = df[df["strand"].str.lower() == strand_filter.lower()].copy()
+
+    total_records = int(len(df))
+    programs = sorted(df["program"].unique().tolist()) if not df.empty else []
+
+    if not selected_program and programs:
+        selected_program = programs[0]
+
+    # 1. KPI Summary
+    top_trait = None
+    top_trait_pct = 0.0
+    top_strand = None
+    top_strand_pct = 0.0
+
+    if total_records > 0:
+        trait_counts = df["dominant_trait"].value_counts()
+        top_trait_code = trait_counts.index[0]
+        top_trait = TRAIT_LABELS.get(top_trait_code, top_trait_code)
+        top_trait_pct = round((trait_counts.iloc[0] / total_records) * 100, 1)
+
+        strand_counts = df["strand"].value_counts()
+        top_strand = strand_counts.index[0]
+        top_strand_pct = round((strand_counts.iloc[0] / total_records) * 100, 1)
+
+    # 2. Dominant RIASEC Trait -> Accepted Programs
+    trait_df = df[df["dominant_trait"] == selected_trait] if total_records > 0 else df.iloc[0:0]
+    trait_n = int(len(trait_df))
+    trait_to_programs = []
+    if trait_n > 0:
+        for prog_name, count in trait_df["program"].value_counts().items():
+            trait_to_programs.append({
+                "program": prog_name,
+                "count": int(count),
+                "percentage": round((count / trait_n) * 100, 1),
+            })
+
+    # 3. Program -> Average RIASEC Profile
+    prog_df = (
+        df[df["program"] == selected_program]
+        if (total_records > 0 and selected_program)
+        else df.iloc[0:0]
+    )
+    prog_n = int(len(prog_df))
+    averages = (
+        {col: round(float(prog_df[col].mean()), 2) for col in RIASEC_COLS}
+        if prog_n > 0
+        else {col: 0.0 for col in RIASEC_COLS}
+    )
+
+    score_max = float(max(20.0, df[RIASEC_COLS].max().max())) if total_records > 0 else 20.0
+
+    p_top_strand = None
+    p_top_strand_pct = 0.0
+    if prog_n > 0:
+        sc = prog_df["strand"].value_counts()
+        p_top_strand = sc.index[0]
+        p_top_strand_pct = round((sc.iloc[0] / prog_n) * 100, 1)
+
+    avg_grade = None
+    if prog_n > 0:
+        if "grade_midpoint" in prog_df.columns:
+            vals = pd.to_numeric(prog_df["grade_midpoint"], errors="coerce").dropna()
+            if not vals.empty:
+                avg_grade = round(float(vals.mean()), 1)
+        elif all(c in prog_df.columns for c in ("core_avg", "applied_avg", "specialized_avg")):
+            subj_means = prog_df[["core_avg", "applied_avg", "specialized_avg"]].apply(
+                pd.to_numeric, errors="coerce"
+            ).mean(axis=1).dropna()
+            if not subj_means.empty:
+                avg_grade = round(float(subj_means.mean()), 1)
+
+# 4. Cross-Summary Table
+    summary_table = []
+    for prog_name in programs:
+        sub = df[df["program"] == prog_name]
+        n = int(len(sub))
+        dom_code = sub["dominant_trait"].value_counts().index[0]
+        sc = sub["strand"].value_counts()
+        summary_table.append({
+            "program": prog_name,
+            "tracked_n": n,
+            "dominant_trait": TRAIT_LABELS.get(dom_code, dom_code),
+            "top_strand": f"{sc.index[0]} ({round((sc.iloc[0] / n) * 100)}%)",
+        })
+
+    return Response({
+        "kpis": {
+            "total_records": total_records,
+            "program_count": len(programs),
+            "top_trait": top_trait,
+            "top_trait_pct": top_trait_pct,
+            "top_strand": top_strand,
+            "top_strand_pct": top_strand_pct,
+        },
+        "filters": {
+            "strands": available_strands,
+            "programs": programs,
+            "selected_trait": selected_trait,
+            "selected_program": selected_program,
+        },
+        "trait_to_programs": {
+            "trait": selected_trait,
+            "trait_label": TRAIT_LABELS[selected_trait],
+            "sample_size": trait_n,
+            "items": trait_to_programs,
+        },
+        "program_profile": {
+            "program": selected_program,
+            "sample_size": prog_n,
+            "averages": averages,
+            "score_max": score_max,
+            "top_strand": p_top_strand,
+            "top_strand_pct": p_top_strand_pct,
+            "avg_grade": avg_grade,
+        },
+        "summary_table": summary_table,
+    })

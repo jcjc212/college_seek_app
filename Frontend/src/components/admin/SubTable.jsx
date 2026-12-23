@@ -12,6 +12,7 @@ const formatDate = (isoDate) =>
 function SubTable({
   submissions,
   onRefresh,
+  onActionSuccess,
   selectedIds = [],
   onToggleSelect,
   onToggleSelectAll,
@@ -22,7 +23,7 @@ function SubTable({
 
   return (
     <>
-      <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-md-block">
+      <div className="rounded overflow-hidden border border-primary-subtle mt-4 d-none d-lg-block">
         <Table className="mb-0 align-middle">
           <thead className="fs-7">
             <tr>
@@ -73,6 +74,7 @@ function SubTable({
                   <ResultsBtn
                     resultId={submission.result_id}
                     onRefresh={onRefresh}
+                    onActionSuccess={onActionSuccess}
                   />
                 </td>
               </tr>
@@ -81,7 +83,7 @@ function SubTable({
         </Table>
       </div>
 
-      <div className="d-md-none d-flex flex-column gap-3 mt-3">
+      <div className="d-lg-none d-flex flex-column gap-3 mt-3">
         {submissions.map((submission) => (
           <Card key={submission.result_id} className="border">
             <Card.Body className="p-3">
@@ -121,6 +123,7 @@ function SubTable({
                   <ResultsBtn
                     resultId={submission.result_id}
                     onRefresh={onRefresh}
+                    onActionSuccess={onActionSuccess}
                   />
                 </Col>
               </Row>

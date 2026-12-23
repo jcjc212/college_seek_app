@@ -13,6 +13,7 @@ urlpatterns = [
     path("forgot-password/", admin_views.forgot_password),
     path("reset-password/", admin_views.reset_password),
     path("dashboard/", admin_views.dashboard),
+    path("analytics/", admin_views.admin_analytics, name="admin-analytics"),
     path("profile/", admin_views.profile),
     path("profile/password/", admin_views.change_password),
     path("users/", admin_views.admin_users),

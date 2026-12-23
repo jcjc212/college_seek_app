@@ -3,23 +3,34 @@ import { Link } from "react-router-dom";
 import { Button, Modal } from "react-bootstrap";
 import { adminFetch } from "../../utils/api";
 
-function DeleteResult({ resultId, onRefresh }) {
+function DeleteResult({ resultId, onRefresh, onActionSuccess }) {
   const [show, setShow] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleShow = () => setShow(true);
-  const handleClose = () => setShow(false);
+  const handleClose = () => {
+    if (!deleting) setShow(false);
+  };
 
   const handleDelete = async () => {
+    if (deleting) return;
+    setDeleting(true);
     try {
       const response = await adminFetch(`/admin/submissions/${resultId}/`, {
         method: "DELETE",
       });
-      if (response.ok) {
+      if (!response.ok) return;
+
+      setShow(false);
+      if (onActionSuccess) {
+        onActionSuccess("Result deleted successfully.");
+      } else {
         onRefresh?.();
-        handleClose();
       }
     } catch (error) {
       console.error("Failed to delete result:", error);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -34,7 +45,7 @@ function DeleteResult({ resultId, onRefresh }) {
       </Button>
 
       <Modal centered scrollable show={show} onHide={handleClose} size="md">
-        <Modal.Header closeButton>
+        <Modal.Header closeButton={!deleting}>
           <Modal.Title className="fs-5 text-primary">Delete Result</Modal.Title>
         </Modal.Header>
 
@@ -43,12 +54,16 @@ function DeleteResult({ resultId, onRefresh }) {
         </Modal.Body>
 
         <Modal.Footer>
-          <Button variant="outline-primary" onClick={handleClose}>
+          <Button
+            variant="outline-secondary"
+            onClick={handleClose}
+            disabled={deleting}
+          >
             Cancel
           </Button>
 
-          <Button variant="danger" onClick={handleDelete}>
-            Confirm
+          <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "Deleting..." : "Confirm"}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -56,7 +71,7 @@ function DeleteResult({ resultId, onRefresh }) {
   );
 }
 
-function ResultsBtn({ resultId, onRefresh }) {
+function ResultsBtn({ resultId, onRefresh, onActionSuccess }) {
   return (
     <div className="d-inline-flex gap-1 align-items-center">
       <Button
@@ -67,7 +82,11 @@ function ResultsBtn({ resultId, onRefresh }) {
       >
         <i className="bi bi-eye-fill"></i>
       </Button>
-      <DeleteResult resultId={resultId} onRefresh={onRefresh} />
+      <DeleteResult
+        resultId={resultId}
+        onRefresh={onRefresh}
+        onActionSuccess={onActionSuccess}
+      />
     </div>
   );
 }

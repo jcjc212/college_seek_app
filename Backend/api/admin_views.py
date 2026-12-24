@@ -748,7 +748,11 @@ def admin_users(request):
 
     User = get_user_model()
     if request.method == "GET":
-        users = User.objects.select_related("admin_access").order_by("id")
+        users = (
+            User.objects.filter(Q(is_staff=True) | Q(is_superuser=True))
+            .select_related("admin_access")
+            .order_by("id")
+        )
         return Response([serialize_user_summary(u) for u in users])
 
     email = str(request.data.get("email", "")).strip()
@@ -988,11 +992,11 @@ def admin_analytics(request):
     """
     GET /api/admin/analytics/
     Query params:
-      - source:      'historical_baseline' | 'school_year' | 'email_followup' | 'all'
-      - school_year: e.g. '2026-2027' (used when source='school_year')
-      - strand:      'all' | <strand name>
-      - trait:       'R' | 'I' | 'A' | 'S' | 'E' | 'C'
-      - program:     <program name>
+- source:      'historical_baseline' | 'school_year' | 'email_followup' | 'all'
+- school_year: e.g. '2026-2027' (used when source='school_year')
+- strand:      'all' | <strand name>
+- trait:       'R' | 'I' | 'A' | 'S' | 'E' | 'C'
+- program:     <program name>
     """
     source_filter = str(request.query_params.get("source", "historical_baseline")).strip()
     school_year_filter = str(request.query_params.get("school_year", "")).strip()

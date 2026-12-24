@@ -32,6 +32,7 @@ import SignupPage from "./pages/student/SignupPage";
 import RequireAuth from "./components/student/RequireAuth";
 import StudentProfilePage from "./pages/student/ProfilePage";
 import AdminAnalyticsPage from "./pages/admin/analytics";
+import AdminStudentsPage from "./pages/admin/students";
 
 function App() {
   return (
@@ -92,6 +93,7 @@ function App() {
                 <Route index element={<Navigate to="submissions" replace />} />
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="analytics" element={<AdminAnalyticsPage />} />
+                <Route path="students" element={<AdminStudentsPage />} />
                 <Route path="submissions" element={<AdminSubmissionsPage />} />
                 <Route path="programs" element={<AdminProgramsPage />} />
                 <Route

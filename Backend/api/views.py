@@ -1447,3 +1447,42 @@ def my_results(request):
         })
 
     return Response(payload)
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def active_programs_list(request):
+    programs = Program.objects.filter(is_active=True).order_by("name").values("id", "name")
+    return Response(list(programs))
+
+
+@api_view(["GET", "PATCH"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def my_enrolled_program(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+
+    if request.method == "GET":
+        return Response({
+            "status": profile.status,
+            "lifecycle_school_year": profile.lifecycle_school_year,
+            "enrolled_program_id": profile.enrolled_program_id,
+            "enrolled_program_name": profile.enrolled_program.name if profile.enrolled_program else None,
+        })
+
+    if profile.status != StudentProfile.Status.ALUMNI:
+        return Response(
+            {"detail": "Only graduated alumni accounts can record an enrolled college program."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    program_id = request.data.get("enrolled_program_id")
+    program = get_object_or_404(Program, pk=program_id, is_active=True)
+    profile.enrolled_program = program
+    profile.enrolled_at = timezone.now()
+    profile.save(update_fields=["enrolled_program", "enrolled_at"])
+
+    return Response({
+        "status": profile.status,
+        "enrolled_program_id": program.id,
+        "enrolled_program_name": program.name,
+    })

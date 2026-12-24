@@ -1,6 +1,6 @@
 import requests
 from django.contrib.auth import get_user_model
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.db.models.functions import Lower
 from rest_framework import status, viewsets
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
@@ -11,7 +11,15 @@ from rest_framework.decorators import (
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
-from .models import AdminAccess, AuditLog, Program, Recommendation, Submission, University
+from .models import (
+    AdminAccess,
+    AuditLog,
+    Program,
+    Recommendation,
+    StudentProfile,
+    Submission,
+    University,
+)
 from .serializers import ProgramSerializer, UniversitySerializer
 from django.utils import timezone
 
@@ -1110,4 +1118,305 @@ def admin_analytics(request):
             "avg_grade": avg_grade,
         },
         "summary_table": summary_table,
+    })
+
+
+def get_school_year(dt=None):
+    dt = dt or timezone.now()
+    if timezone.is_aware(dt):
+        dt = timezone.localtime(dt)
+    if dt.month >= 6:
+        return f"{dt.year}-{dt.year + 1}"
+    return f"{dt.year - 1}-{dt.year}"
+
+
+def _send_graduation_followup_email(user, school_year):
+    if not user.email:
+        return False, "Student has no email address."
+    api_key = getattr(settings, "BREVO_API_KEY", None)
+    sender_email = getattr(settings, "BREVO_SENDER_EMAIL", None)
+    if not api_key or not sender_email:
+        return False, "Brevo email settings are not configured."
+
+    frontend_base = getattr(settings, "FRONTEND_URL", "http://localhost:5173").rstrip("/")
+    profile_url = f"{frontend_base}/profile"
+    name = user.first_name or user.email
+
+    payload = {
+        "sender": {"name": "College Seek-App", "email": sender_email},
+        "to": [{"email": user.email, "name": f"{user.first_name} {user.last_name}".strip() or name}],
+        "subject": f"Congratulations on Graduating! Share Your Enrolled Program ({school_year})",
+        "textContent": (
+            f"Hi {name},\n\n"
+            f"Your College Seek-App account has been marked as graduated for S.Y. {school_year}.\n"
+            f"Whenever you are enrolled in college, please log in to your profile to record your program:\n"
+            f"{profile_url}\n\n"
+            "Thank you,\nCollege Seek-App Team"
+        ),
+    }
+
+    try:
+        resp = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            json=payload,
+            headers={
+                "api-key": api_key,
+                "accept": "application/json",
+                "content-type": "application/json",
+            },
+            timeout=30,
+        )
+        resp.raise_for_status()
+        return True, None
+    except Exception as exc:
+        logger.exception("Graduation follow-up email failed for user %s", user.pk)
+        return False, str(exc)
+
+
+@admin_api(["POST"])
+def admin_student_graduate(request, user_id):
+    User = get_user_model()
+    student_user = get_object_or_404(User, pk=user_id, is_staff=False, is_superuser=False)
+    profile, _ = StudentProfile.objects.get_or_create(user=student_user)
+
+    now = timezone.now()
+    requested_sy = str(request.data.get("school_year", "")).strip()
+    school_year = requested_sy or get_school_year(now)
+
+    already_graduated = profile.status == StudentProfile.Status.ALUMNI
+    profile.status = StudentProfile.Status.ALUMNI
+    profile.lifecycle_school_year = school_year
+    profile.graduated_at = profile.graduated_at or now
+    profile.archived_at = None
+
+    email_sent = False
+    email_error = None
+    if not already_graduated and profile.followup_email_sent_at is None:
+        email_sent, email_error = _send_graduation_followup_email(student_user, school_year)
+        if email_sent:
+            profile.followup_email_sent_at = now
+
+    profile.save(update_fields=[
+        "status",
+        "lifecycle_school_year",
+        "graduated_at",
+        "archived_at",
+        "followup_email_sent_at",
+    ])
+
+    record_audit_log(
+        request.user,
+        "GRADUATE_STUDENT",
+        f"Student: {student_user.email}",
+        f"S.Y. {school_year}, Email sent: {email_sent}",
+    )
+
+    return Response({
+        "id": student_user.id,
+        "status": profile.status,
+        "school_year": profile.lifecycle_school_year,
+        "email_sent": email_sent,
+        "email_error": email_error,
+    })
+
+
+@admin_api(["POST"])
+def admin_student_archive(request, user_id):
+    User = get_user_model()
+    student_user = get_object_or_404(User, pk=user_id, is_staff=False, is_superuser=False)
+    profile, _ = StudentProfile.objects.get_or_create(user=student_user)
+
+    now = timezone.now()
+    requested_sy = str(request.data.get("school_year", "")).strip()
+    school_year = requested_sy or get_school_year(now)
+
+    profile.status = StudentProfile.Status.ARCHIVED
+    profile.lifecycle_school_year = school_year
+    profile.archived_at = now
+    profile.save(update_fields=["status", "lifecycle_school_year", "archived_at"])
+
+    record_audit_log(
+        request.user,
+        "ARCHIVE_STUDENT",
+        f"Student: {student_user.email}",
+        f"S.Y. {school_year}",
+    )
+
+    return Response({
+        "id": student_user.id,
+        "status": profile.status,
+        "school_year": profile.lifecycle_school_year,
+    })
+
+@admin_api(["POST"])
+def admin_student_restore(request, user_id):
+    User = get_user_model()
+    student_user = get_object_or_404(User, pk=user_id, is_staff=False, is_superuser=False)
+    profile, _ = StudentProfile.objects.get_or_create(user=student_user)
+
+    profile.status = StudentProfile.Status.STUDENT
+    profile.lifecycle_school_year = ""
+    profile.graduated_at = None
+    profile.archived_at = None
+    profile.save(update_fields=[
+        "status",
+        "lifecycle_school_year",
+        "graduated_at",
+        "archived_at",
+    ])
+
+    record_audit_log(
+        request.user,
+        "RESTORE_STUDENT",
+        f"Student: {student_user.email}",
+        "Restored to active students",
+    )
+
+    return Response({
+        "id": student_user.id,
+        "status": profile.status,
+    })
+
+def _school_year_from_dt(dt):
+    if not dt:
+        return None
+    local = timezone.localtime(dt) if timezone.is_aware(dt) else dt
+    if local.month >= 6:
+        return f"{local.year}-{local.year + 1}"
+    return f"{local.year - 1}-{local.year}"
+
+
+@admin_api(["GET"])
+def admin_students(request):
+    search = str(request.query_params.get("search", "")).strip()
+    status_param = str(request.query_params.get("status", "student")).strip().lower()
+    strand_param = str(request.query_params.get("strand", "")).strip()
+    school_year = str(request.query_params.get("school_year", "")).strip()
+    start_date = str(request.query_params.get("start_date", "")).strip()
+    end_date = str(request.query_params.get("end_date", "")).strip()
+
+    try:
+        page = max(1, int(request.query_params.get("page", 1)))
+    except (TypeError, ValueError):
+        page = 1
+
+    try:
+        page_size = min(100, max(1, int(request.query_params.get("page_size", 10))))
+    except (TypeError, ValueError):
+        page_size = 10
+
+    User = get_user_model()
+    qs = (
+        User.objects.filter(is_staff=False, is_superuser=False)
+        .select_related("student_profile")
+        .prefetch_related(
+            "submissions__strand",
+            "submissions__riasec_scores",
+            Prefetch(
+                "submissions__recommendations",
+                queryset=Recommendation.objects.select_related("program").order_by("rank"),
+            ),
+        )
+        .order_by("-date_joined", "-id")
+    )
+
+    if hasattr(StudentProfile, "status"):
+        if status_param == "alumni":
+            qs = qs.filter(student_profile__status=StudentProfile.Status.ALUMNI)
+        elif status_param == "archived":
+            qs = qs.filter(student_profile__status=StudentProfile.Status.ARCHIVED)
+        else:
+            qs = qs.filter(
+                Q(student_profile__isnull=True)
+                | Q(student_profile__status=StudentProfile.Status.STUDENT)
+            )
+
+    if status_param in {"alumni", "archived"} and school_year:
+        qs = qs.filter(student_profile__lifecycle_school_year=school_year)
+
+    if strand_param:
+        strands = [s.strip() for s in strand_param.split(",") if s.strip()]
+        if strands:
+            strand_q = Q()
+            for code in strands:
+                strand_q |= Q(submissions__strand__name__icontains=code)
+            qs = qs.filter(strand_q).distinct()
+
+    if search:
+        qs = qs.filter(
+            Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+            | Q(email__icontains=search)
+            | Q(submissions__strand__name__icontains=search)
+            | Q(submissions__result_id__icontains=search)
+        ).distinct()
+
+    if start_date:
+        qs = qs.filter(submissions__created_at__date__gte=start_date).distinct()
+
+    if end_date:
+        qs = qs.filter(submissions__created_at__date__lte=end_date).distinct()
+
+    paginator = Paginator(qs, page_size)
+    try:
+        page_obj = paginator.page(page)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages or 1)
+
+    min_dt = timezone.make_aware(timezone.datetime.min)
+    results = []
+    for u in page_obj.object_list:
+        subs = sorted(
+            u.submissions.all(),
+            key=lambda s: (s.created_at or min_dt, s.id),
+            reverse=True,
+        )
+
+        serialized_subs = []
+        for s in subs:
+            scores = list(s.riasec_scores.all())
+            top_score = max(scores, key=lambda sc: sc.percentage, default=None)
+            recs = [
+                r.program.name
+                for r in s.recommendations.all()
+                if r.program and r.program.is_active
+            ][:3]
+            serialized_subs.append({
+                "result_id": s.result_id,
+                "strand": s.strand.name if s.strand else None,
+                "top_trait": top_score.category if top_score else None,
+                "top_programs": recs,
+                "created_at": s.created_at.isoformat() if s.created_at else None,
+                "school_year": _school_year_from_dt(s.created_at),
+            })
+
+        latest_sub = serialized_subs[0] if serialized_subs else None
+        full_name = f"{u.first_name} {u.last_name}".strip() or u.first_name or u.email
+        profile = getattr(u, "student_profile", None)
+        followup_sent_at = getattr(profile, "followup_email_sent_at", None)
+
+        results.append({
+            "id": u.id,
+            "first_name": u.first_name or "",
+            "last_name": u.last_name or "",
+            "full_name": full_name,
+            "email": u.email,
+            "status": getattr(profile, "status", None) or StudentProfile.Status.STUDENT,
+            "lifecycle_school_year": getattr(profile, "lifecycle_school_year", "") or "",
+            "followup_email_sent_at": followup_sent_at.isoformat() if followup_sent_at else None,
+            "strand": latest_sub["strand"] if latest_sub else None,
+            "top_recommendation": (
+                latest_sub["top_programs"][0]
+                if latest_sub and latest_sub["top_programs"]
+                else None
+            ),
+            "submissions": serialized_subs,
+        })
+
+    return Response({
+        "count": paginator.count,
+        "page": page_obj.number,
+        "page_size": page_size,
+        "total_pages": paginator.num_pages,
+        "results": results,
     })

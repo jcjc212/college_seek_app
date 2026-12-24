@@ -14,6 +14,11 @@ class StudentProfile(models.Model):
         FEMALE = "female", "Female"
         PREFER_NOT_TO_SAY = "prefer_not_to_say", "Prefer not to say"
 
+    class Status(models.TextChoices):
+        STUDENT = "student", "Student"
+        ALUMNI = "alumni", "Alumni"
+        ARCHIVED = "archived", "Archived"
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -22,8 +27,28 @@ class StudentProfile(models.Model):
     gender = models.CharField(max_length=20, choices=Gender.choices, blank=True, default="")
     age = models.PositiveSmallIntegerField(null=True, blank=True)
 
+    status = models.CharField(
+        max_length=15,
+        choices=Status.choices,
+        default=Status.STUDENT,
+        db_index=True,
+    )
+    lifecycle_school_year = models.CharField(max_length=20, blank=True, default="", db_index=True)
+    graduated_at = models.DateTimeField(null=True, blank=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    followup_email_sent_at = models.DateTimeField(null=True, blank=True)
+
+    enrolled_program = models.ForeignKey(
+        "Program",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="alumni_profiles",
+    )
+    enrolled_at = models.DateTimeField(null=True, blank=True)
+
     def __str__(self):
-        return f"{self.user.email} profile"
+        return f"{self.user.email} profile ({self.status})"
 class Submission(models.Model):
     result_id = models.CharField(
         max_length=100, unique=True, default=generate_result_id, editable=False

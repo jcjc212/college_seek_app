@@ -27,5 +27,6 @@ urlpatterns = [
     path("auth/me/", views.me),
     path("auth/logout/", views.logout_view),
     path("auth/my-results/", views.my_results),
+    path("auth/enrolled-program/", views.my_enrolled_program),
     path("admin/", include("api.admin_urls")),
 ]

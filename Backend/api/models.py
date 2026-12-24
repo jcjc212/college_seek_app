@@ -45,6 +45,11 @@ class StudentProfile(models.Model):
         on_delete=models.SET_NULL,
         related_name="alumni_profiles",
     )
+    enrolled_program_other = models.CharField(
+        max_length=150,
+        blank=True,
+        default="",
+    )
     enrolled_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):

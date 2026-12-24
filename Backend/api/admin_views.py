@@ -67,6 +67,7 @@ def admin_api(methods):
         return api_view(methods)(fn)
     return wrap
 
+
 def record_audit_log(user, action, target, details=""):
     actor = user if getattr(user, "is_authenticated", False) else None
     AuditLog.objects.create(
@@ -82,6 +83,7 @@ def _actor_label(user):
         return "System"
     full_name = f"{user.first_name} {user.last_name}".strip()
     return full_name or user.email or user.username
+
 
 class AdminModelViewSet(viewsets.ModelViewSet):
     authentication_classes = [TokenAuthentication, SessionAuthentication]
@@ -126,6 +128,7 @@ class AdminModelViewSet(viewsets.ModelViewSet):
             f"ID {pk}",
         )
 
+
 class AdminTablePagination(PageNumberPagination):
     page_size = 10
     page_size_query_param = "page_size"
@@ -139,6 +142,7 @@ class AdminTablePagination(PageNumberPagination):
             "total_pages": self.page.paginator.num_pages,
             "results": data,
         })
+
 
 class UniversityViewSet(AdminModelViewSet):
     serializer_class = UniversitySerializer
@@ -213,6 +217,8 @@ class UniversityViewSet(AdminModelViewSet):
             f"ID {university.pk}",
         )
         return Response(self.get_serializer(university).data)
+
+
 class ProgramViewSet(AdminModelViewSet):
     serializer_class = ProgramSerializer
 
@@ -235,6 +241,8 @@ class ProgramViewSet(AdminModelViewSet):
             )
             .order_by(Lower("name"))
         )
+
+
 class LoginThrottle(AnonRateThrottle):
     rate = "10/min"
 
@@ -292,6 +300,7 @@ def dashboard(request):
             for p in programs
         ],
     })
+
 
 def local_date(dt):
     """Date in the project's time zone, as YYYY-MM-DD."""
@@ -356,6 +365,8 @@ def submission_list(request):
         "total_pages": paginator.num_pages,
         "results": results,
     })
+
+
 @admin_api(["GET", "DELETE"])
 def submission_detail(request, result_id):
     submission = get_object_or_404(
@@ -585,6 +596,7 @@ def reset_password(request):
         status=status.HTTP_200_OK,
     )
 
+
 @admin_api(["POST"])
 def submission_bulk_delete(request):
     raw_ids = request.data.get("result_ids", [])
@@ -668,6 +680,7 @@ def retrain_model(request):
         status=status.HTTP_200_OK,
     )
 
+
 @admin_api(["GET"])
 def audit_logs(request):
     logs = AuditLog.objects.select_related("actor").order_by("-created_at")[:50]
@@ -724,7 +737,7 @@ def serialize_user_summary(user):
     }
 
 
-@admin_api(["GET"])
+@admin_api(["GET", "POST"])
 def admin_users(request):
     perms = get_user_permissions(request.user)
     if not perms["can_manage_users"]:
@@ -734,8 +747,9 @@ def admin_users(request):
         )
 
     User = get_user_model()
-    users = User.objects.select_related("admin_access").order_by("id")
-    return Response([serialize_user_summary(u) for u in users])
+    if request.method == "GET":
+        users = User.objects.select_related("admin_access").order_by("id")
+        return Response([serialize_user_summary(u) for u in users])
 
     email = str(request.data.get("email", "")).strip()
     password = str(request.data.get("password", ""))
@@ -891,6 +905,7 @@ def admin_user_detail(request, user_id):
 
     return Response(serialize_user_summary(target), status=status.HTTP_200_OK)
 
+
 RIASEC_COLS = ["R", "I", "A", "S", "E", "C"]
 TRAIT_LABELS = {
     "R": "Realistic (R)",
@@ -973,27 +988,89 @@ def admin_analytics(request):
     """
     GET /api/admin/analytics/
     Query params:
-      - source:  'historical_baseline' | 'email_followup' | 'all'
-      - strand:  'all' | <strand name>
-      - trait:   'R' | 'I' | 'A' | 'S' | 'E' | 'C'
-      - program: <program name>
+      - source:      'historical_baseline' | 'school_year' | 'email_followup' | 'all'
+      - school_year: e.g. '2026-2027' (used when source='school_year')
+      - strand:      'all' | <strand name>
+      - trait:       'R' | 'I' | 'A' | 'S' | 'E' | 'C'
+      - program:     <program name>
     """
     source_filter = str(request.query_params.get("source", "historical_baseline")).strip()
+    school_year_filter = str(request.query_params.get("school_year", "")).strip()
     strand_filter = str(request.query_params.get("strand", "all")).strip()
     selected_trait = str(request.query_params.get("trait", "I")).strip().upper()
     if selected_trait not in RIASEC_COLS:
         selected_trait = "I"
     selected_program = str(request.query_params.get("program", "")).strip()
 
+    available_school_years = list(
+        StudentProfile.objects.filter(status=StudentProfile.Status.ALUMNI)
+        .exclude(lifecycle_school_year="")
+        .values_list("lifecycle_school_year", flat=True)
+        .distinct()
+        .order_by("-lifecycle_school_year")
+    )
+
     try:
-        df = _load_baseline_df()
+        baseline_df = _load_baseline_df()
     except Exception:
         logger.exception("Failed to load baseline CSV for analytics")
-        df = pd.DataFrame(columns=[*RIASEC_COLS, "strand", "program", "dominant_trait", "source"])
+        baseline_df = pd.DataFrame(
+            columns=[*RIASEC_COLS, "strand", "program", "dominant_trait", "source"]
+        )
 
-    # Placeholder until student login + 1-year-later follow-up outcomes are persisted
-    if source_filter == "email_followup":
-        df = df.iloc[0:0].copy()
+    def _load_alumni_sy_df(sy=""):
+        qs = StudentProfile.objects.select_related(
+            "user", "enrolled_program"
+        ).filter(
+            status=StudentProfile.Status.ALUMNI,
+            enrolled_program__isnull=False,
+        )
+        if sy:
+            qs = qs.filter(lifecycle_school_year=sy)
+
+        rows = []
+        for prof in qs:
+            latest_sub = (
+                Submission.objects.filter(user=prof.user)
+                .prefetch_related("riasec_scores", "grades__subject")
+                .select_related("strand")
+                .order_by("-created_at")
+                .first()
+            )
+            scores = {col: 0.0 for col in RIASEC_COLS}
+            if latest_sub:
+                for sc in latest_sub.riasec_scores.all():
+                    cat = str(sc.category or "").strip().upper()
+                    if cat in scores:
+                        scores[cat] = float(sc.percentage or 0)
+
+            strand_name = (
+                latest_sub.strand.name
+                if latest_sub and latest_sub.strand
+                else "Unspecified"
+            )
+            dominant = max(RIASEC_COLS, key=lambda c: scores[c])
+            rows.append({
+                **scores,
+                "strand": strand_name,
+                "program": prof.enrolled_program.name,
+                "dominant_trait": dominant,
+                "source": "school_year",
+                "school_year": prof.lifecycle_school_year or "",
+            })
+
+        cols = [*RIASEC_COLS, "strand", "program", "dominant_trait", "source", "school_year"]
+        return pd.DataFrame(rows, columns=cols) if rows else pd.DataFrame(columns=cols)
+
+    if source_filter == "school_year":
+        df = _load_alumni_sy_df(school_year_filter)
+    elif source_filter == "email_followup":
+        df = baseline_df.iloc[0:0].copy()
+    elif source_filter == "all":
+        alumni_df = _load_alumni_sy_df("")
+        df = pd.concat([baseline_df, alumni_df], ignore_index=True)
+    else:
+        df = baseline_df
 
     available_strands = (
         sorted(s for s in df["strand"].unique() if s and s != "Unspecified")
@@ -1073,18 +1150,26 @@ def admin_analytics(request):
             if not subj_means.empty:
                 avg_grade = round(float(subj_means.mean()), 1)
 
-# 4. Cross-Summary Table
+    # 4. Cross-Summary Table
     summary_table = []
     for prog_name in programs:
         sub = df[df["program"] == prog_name]
         n = int(len(sub))
-        dom_code = sub["dominant_trait"].value_counts().index[0]
+        if n == 0:
+            continue
+        trait_vc = sub["dominant_trait"].value_counts()
+        dom_code = trait_vc.index[0] if not trait_vc.empty else "I"
         sc = sub["strand"].value_counts()
+        top_strand_label = (
+            f"{sc.index[0]} ({round((sc.iloc[0] / n) * 100)}%)"
+            if not sc.empty
+            else "—"
+        )
         summary_table.append({
             "program": prog_name,
             "tracked_n": n,
             "dominant_trait": TRAIT_LABELS.get(dom_code, dom_code),
-            "top_strand": f"{sc.index[0]} ({round((sc.iloc[0] / n) * 100)}%)",
+            "top_strand": top_strand_label,
         })
 
     return Response({
@@ -1097,6 +1182,10 @@ def admin_analytics(request):
             "top_strand_pct": top_strand_pct,
         },
         "filters": {
+            "source": source_filter,
+            "school_year": school_year_filter,
+            "school_years": available_school_years,
+            "strand": strand_filter,
             "strands": available_strands,
             "programs": programs,
             "selected_trait": selected_trait,
@@ -1248,6 +1337,7 @@ def admin_student_archive(request, user_id):
         "school_year": profile.lifecycle_school_year,
     })
 
+
 @admin_api(["POST"])
 def admin_student_restore(request, user_id):
     User = get_user_model()
@@ -1276,6 +1366,7 @@ def admin_student_restore(request, user_id):
         "id": student_user.id,
         "status": profile.status,
     })
+
 
 def _school_year_from_dt(dt):
     if not dt:
@@ -1394,6 +1485,7 @@ def admin_students(request):
         full_name = f"{u.first_name} {u.last_name}".strip() or u.first_name or u.email
         profile = getattr(u, "student_profile", None)
         followup_sent_at = getattr(profile, "followup_email_sent_at", None)
+        enrolled_program = getattr(profile, "enrolled_program", None)
 
         results.append({
             "id": u.id,
@@ -1404,6 +1496,8 @@ def admin_students(request):
             "status": getattr(profile, "status", None) or StudentProfile.Status.STUDENT,
             "lifecycle_school_year": getattr(profile, "lifecycle_school_year", "") or "",
             "followup_email_sent_at": followup_sent_at.isoformat() if followup_sent_at else None,
+            "enrolled_program_name": enrolled_program.name if enrolled_program else "",
+            "enrolled_program_other": getattr(profile, "enrolled_program_other", "") or "",
             "strand": latest_sub["strand"] if latest_sub else None,
             "top_recommendation": (
                 latest_sub["top_programs"][0]

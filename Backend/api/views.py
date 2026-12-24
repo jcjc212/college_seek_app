@@ -72,6 +72,7 @@ from rest_framework.decorators import (
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
+from django.utils import timezone
 
 @api_view(["GET"])
 def program_list(request):
@@ -1310,8 +1311,19 @@ def user_payload(user):
         "email": user.email,
         "gender": profile.gender if profile else "",
         "age": profile.age if profile else None,
+        "status": (
+            getattr(profile, "status", None) or StudentProfile.Status.STUDENT
+        ),
+        "lifecycle_school_year": getattr(profile, "lifecycle_school_year", "") or "",
+        "enrolled_program_id": profile.enrolled_program_id if profile else None,
+       "enrolled_program_id": profile.enrolled_program_id if profile else None,
+        "enrolled_program_name": (
+            profile.enrolled_program.name
+            if profile and profile.enrolled_program
+            else ""
+        ),
+        "enrolled_program_other": getattr(profile, "enrolled_program_other", "") or "",
     }
-
 class SignupSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150)
     email = serializers.EmailField(max_length=150)
@@ -1455,7 +1467,7 @@ def active_programs_list(request):
     return Response(list(programs))
 
 
-@api_view(["GET", "PATCH"])
+@api_view(["GET", "POST"])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def my_enrolled_program(request):
@@ -1466,7 +1478,12 @@ def my_enrolled_program(request):
             "status": profile.status,
             "lifecycle_school_year": profile.lifecycle_school_year,
             "enrolled_program_id": profile.enrolled_program_id,
-            "enrolled_program_name": profile.enrolled_program.name if profile.enrolled_program else None,
+            "enrolled_program_name": (
+                profile.enrolled_program.name
+                if profile.enrolled_program
+                else None
+            ),
+            "enrolled_program_other": profile.enrolled_program_other or "",
         })
 
     if profile.status != StudentProfile.Status.ALUMNI:
@@ -1475,14 +1492,36 @@ def my_enrolled_program(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
+    other_name = str(request.data.get("enrolled_program_other", "")).strip()
     program_id = request.data.get("enrolled_program_id")
+
+    if other_name:
+        profile.enrolled_program = None
+        profile.enrolled_program_other = other_name[:150]
+        profile.enrolled_at = timezone.now()
+        profile.save(update_fields=["enrolled_program", "enrolled_program_other", "enrolled_at"])
+        return Response({
+            "status": profile.status,
+            "enrolled_program_id": None,
+            "enrolled_program_name": None,
+            "enrolled_program_other": profile.enrolled_program_other,
+        })
+
+    if not program_id:
+        return Response(
+            {"detail": "Select a program or specify another program."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     program = get_object_or_404(Program, pk=program_id, is_active=True)
     profile.enrolled_program = program
+    profile.enrolled_program_other = ""
     profile.enrolled_at = timezone.now()
-    profile.save(update_fields=["enrolled_program", "enrolled_at"])
+    profile.save(update_fields=["enrolled_program", "enrolled_program_other", "enrolled_at"])
 
     return Response({
         "status": profile.status,
         "enrolled_program_id": program.id,
         "enrolled_program_name": program.name,
+        "enrolled_program_other": "",
     })

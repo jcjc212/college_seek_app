@@ -344,3 +344,7 @@ td {
     height: auto;
   }
 }
+
+html {
+  scrollbar-gutter: stable;
+}

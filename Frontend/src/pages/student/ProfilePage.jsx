@@ -46,7 +46,7 @@ function ProfilePage() {
       setLoadingResults(true);
       setError("");
       try {
-        const res = await fetch(`${BASEURL}/my-results/`, {
+        const res = await fetch(`${BASEURL}/auth/my-results/`, {
           headers: authHeaders(),
         });
         if (!res.ok) throw new Error("Could not load your assessment history.");
@@ -108,11 +108,7 @@ function ProfilePage() {
                 <i className="bi bi-compass me-1" />
                 New Assessment
               </Button>
-              <Button
-                variant="outline-danger"
-                size="sm"
-                onClick={handleLogout}
-              >
+              <Button variant="outline-danger" size="sm" onClick={handleLogout}>
                 <i className="bi bi-box-arrow-right me-1" />
                 Log out
               </Button>
@@ -154,7 +150,10 @@ function ProfilePage() {
               <span className="text-muted small">Loading your results...</span>
             </div>
           ) : error ? (
-            <div className="alert alert-danger m-4 mb-4 py-2 small" role="alert">
+            <div
+              className="alert alert-danger m-4 mb-4 py-2 small"
+              role="alert"
+            >
               {error}
             </div>
           ) : results.length === 0 ? (
@@ -185,8 +184,17 @@ function ProfilePage() {
                     </div>
                     <div className="small text-muted">
                       {item.strand ? `${item.strand} • ` : ""}
+                      {item.top_trait
+                        ? `Top Interest: ${item.top_trait} • `
+                        : ""}
                       {formatDate(item.created_at)}
                     </div>
+                    {Array.isArray(item.top_programs) &&
+                      item.top_programs.length > 0 && (
+                        <div className="small text-muted mt-1">
+                          Top Matches: {item.top_programs.join(", ")}
+                        </div>
+                      )}
                   </div>
 
                   <Button

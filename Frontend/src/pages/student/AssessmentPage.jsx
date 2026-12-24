@@ -2,7 +2,11 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PrivacyConsent from "../../components/student/forms/privacyConsent";
 import PersonalInterest from "../../components/student/forms/personalInterest";
-import {AcademicStrand, Grade11Standing, Grade12Standing} from "../../components/student/forms/academicInformation";
+import {
+  AcademicStrand,
+  Grade11Standing,
+  Grade12Standing,
+} from "../../components/student/forms/academicInformation";
 import AcademicInstruction from "../../components/student/forms/academicInstruction";
 import RiasecForm from "../../components/student/forms/riasecForm";
 import AssessmentProgress from "../../components/student/assessmentProgress";
@@ -11,6 +15,7 @@ import {
   Legacy_Storage_Key,
   clearAssessmentDraft,
 } from "../../components/student/assessmentDraft";
+import { authHeaders } from "../../components/student/authContext";
 
 const QUESTIONS_PER_PAGE = 5;
 
@@ -123,7 +128,12 @@ function AssessmentPage() {
     },
     {
       label: "Academics",
-      pages: [{ Page: AcademicInstruction }, { Page: AcademicStrand }, { Page: Grade11Standing}, {Page: Grade12Standing}],
+      pages: [
+        { Page: AcademicInstruction },
+        { Page: AcademicStrand },
+        { Page: Grade11Standing },
+        { Page: Grade12Standing },
+      ],
     },
   ];
 
@@ -171,6 +181,41 @@ function AssessmentPage() {
     setAnswers((prev) => ({ ...prev, [id]: safeValue }));
   };
 
+  const handleSubmitAssessment = async (payload) => {
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch(`${BASEURL}/submissions/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          data?.error ||
+            data?.grades?.[0] ||
+            "Failed to submit assessment. Please try again.",
+        );
+      }
+
+      clearAssessmentDraft();
+      if (data.result_id) {
+        navigate(`/results/${data.result_id}`);
+      }
+      return data;
+    } catch (err) {
+      setError(err);
+      throw err;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const { Page: CurrentContent, props, stageIndex } = AssessmentFlow[safeStep];
 
   const pageIndex = props?.pageIndex;
@@ -195,7 +240,9 @@ function AssessmentPage() {
         loading={loading}
         error={error}
         answers={answers}
+        isSubmitting={isSubmitting}
         onAnswer={handleAnswer}
+        onSubmitAssessment={handleSubmitAssessment}
         onNext={handleNext}
         onBack={handleBack}
         isFirstStep={safeStep === 0}

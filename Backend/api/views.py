@@ -219,11 +219,11 @@ def _entered_grade_average(grades_list):
 
 
 @api_view(["POST"])
+@authentication_classes([TokenAuthentication])
 def submit_assessment(request):
     raw_data = request.data.copy() if hasattr(request.data, "copy") else dict(request.data)
     owner = request.user if getattr(request.user, "is_authenticated", False) else None
-    with transaction.atomic():
-        submission = Submission.objects.create(strand=data["strand"], user=owner)
+
     if isinstance(raw_data.get("grades"), list):
         valid_subject_ids = set(Subject.objects.values_list("id", flat=True))
         sanitized_grades = []
@@ -269,7 +269,7 @@ def submit_assessment(request):
 
     try:
         with transaction.atomic():
-            submission = Submission.objects.create(strand=data["strand"])
+            submission = Submission.objects.create(strand=strand, user=owner)
 
             RiasecAnswer.objects.bulk_create([
                 RiasecAnswer(submission=submission, question=a["question"], value=a["value"])
@@ -320,6 +320,7 @@ def submit_assessment(request):
             {"error": str(exc)},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
 LETTER_ORDER = ["R", "I", "A", "S", "E", "C"]
 
 CATEGORY_NAMES = {
@@ -1424,15 +1425,25 @@ def my_results(request):
     submissions = (
         Submission.objects.filter(user=request.user)
         .select_related("strand")
+        .prefetch_related("recommendations__program", "riasec_scores")
         .order_by("-created_at", "-id")
     )
-    return Response(
-        [
-            {
-                "result_id": s.result_id,
-                "strand": s.strand.name if s.strand else None,
-                "created_at": s.created_at.isoformat() if s.created_at else None,
-            }
-            for s in submissions
+
+    payload = []
+    for s in submissions:
+        scores = list(s.riasec_scores.all())
+        top_score = max(scores, key=lambda sc: sc.percentage, default=None)
+        recs = [
+            r.program.name
+            for r in sorted(s.recommendations.all(), key=lambda r: r.rank)[:3]
+            if r.program and r.program.is_active
         ]
-    )
+        payload.append({
+            "result_id": s.result_id,
+            "strand": s.strand.name if s.strand else None,
+            "created_at": s.created_at.isoformat() if s.created_at else None,
+            "top_trait": top_score.category if top_score else None,
+            "top_programs": recs,
+        })
+
+    return Response(payload)

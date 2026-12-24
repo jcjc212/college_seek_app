@@ -187,7 +187,7 @@ function GradeLevelPage({
   const isFinal = level === 12;
   const selectedStrand = answers?.strand ?? null;
   const { subjects: allStrandSubjects, loading: subjectsLoading } =
-  useStrandSubjects(selectedStrand);
+    useStrandSubjects(selectedStrand);
 
   const [submitting, setSubmitting] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -380,7 +380,10 @@ function GradeLevelPage({
     try {
       const res = await fetch(`${BASEURL}/submissions/`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(),
+        },
         body: JSON.stringify({
           strand: selectedStrand,
           riasec_answers,
@@ -433,7 +436,7 @@ function GradeLevelPage({
           <p className="text-danger">
             No strand selected. Please go back and choose your strand.
           </p>
-          ) : subjectsLoading ? (
+        ) : subjectsLoading ? (
           <LoadingSpinner
             message={`Loading Grade ${level} subjects...`}
             fullScreen={false}

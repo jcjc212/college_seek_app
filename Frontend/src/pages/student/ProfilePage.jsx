@@ -230,11 +230,19 @@ function ProfilePage() {
     setProgramMsg({ type: "", text: "" });
     try {
       const payload = isOtherSelected
-        ? { enrolled_program_other: otherProgram.trim() }
-        : { enrolled_program_id: Number(selectedProgramId) };
+        ? {
+            enrolled_program: null,
+            enrolled_program_id: null,
+            enrolled_program_other: otherProgram.trim(),
+          }
+        : {
+            enrolled_program: Number(selectedProgramId),
+            enrolled_program_id: Number(selectedProgramId),
+            enrolled_program_other: "",
+          };
 
       const res = await fetch(`${BASEURL}/auth/enrolled-program/`, {
-        method: "POST",
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           ...authHeaders(),

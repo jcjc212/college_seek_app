@@ -23,13 +23,13 @@ function getPasswordChecks(password) {
 
 function getPasswordStrength(password) {
   if (!password) return { score: 0, label: "", variant: "secondary" };
-  const checks = getPasswordChecks(password);
-  const passed = Object.values(checks).filter(Boolean).length;
+  const c = getPasswordChecks(password);
+  const types = [c.hasUpper, c.hasLower, c.hasNumber, c.hasSymbol].filter(Boolean).length;
 
-  if (!checks.minLength || passed <= 2) {
+  if (!c.minLength || types <= 2) {
     return { score: 33, label: "Weak", variant: "danger" };
   }
-  if (passed <= 3) {
+  if (types === 3) {
     return { score: 66, label: "Fair", variant: "warning" };
   }
   return { score: 100, label: "Strong", variant: "success" };
@@ -168,40 +168,49 @@ function ResetPasswordPage() {
 
               {password && (
                 <div className="mt-2">
-                  <ProgressBar
+                    <ProgressBar
                     now={strength.score}
                     variant={strength.variant}
                     style={{ height: 6 }}
                     className="mb-2"
-                  />
-                  <div className="small d-flex flex-wrap gap-2">
+                    />
+                    <div className="small d-flex flex-wrap gap-2">
                     <span className={checks.minLength ? "text-success" : "text-muted"}>
-                      <i
+                        <i
                         className={`bi ${checks.minLength ? "bi-check-circle-fill" : "bi-circle"} me-1`}
-                      />
-                      8+ chars
+                        />
+                        8+ chars
                     </span>
                     <span className={checks.hasUpper ? "text-success" : "text-muted"}>
-                      <i
+                        <i
                         className={`bi ${checks.hasUpper ? "bi-check-circle-fill" : "bi-circle"} me-1`}
-                      />
-                      Uppercase
+                        />
+                        Uppercase
+                    </span>
+                    <span className={checks.hasLower ? "text-success" : "text-muted"}>
+                        <i
+                        className={`bi ${checks.hasLower ? "bi-check-circle-fill" : "bi-circle"} me-1`}
+                        />
+                        Lowercase
                     </span>
                     <span className={checks.hasNumber ? "text-success" : "text-muted"}>
-                      <i
+                        <i
                         className={`bi ${checks.hasNumber ? "bi-check-circle-fill" : "bi-circle"} me-1`}
-                      />
-                      Number
+                        />
+                        Number
                     </span>
                     <span className={checks.hasSymbol ? "text-success" : "text-muted"}>
-                      <i
+                        <i
                         className={`bi ${checks.hasSymbol ? "bi-check-circle-fill" : "bi-circle"} me-1`}
-                      />
-                      Symbol
+                        />
+                        Symbol
                     </span>
-                  </div>
+                    </div>
+                    <div className="small text-muted mt-1">
+                    Use 8+ characters and at least 3 of: uppercase, lowercase, number, symbol.
+                    </div>
                 </div>
-              )}
+                )}
             </Form.Group>
 
             <Form.Group className="mb-2" controlId="confirmPassword">

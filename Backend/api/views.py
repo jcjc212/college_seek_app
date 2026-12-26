@@ -1640,6 +1640,17 @@ def password_reset_confirm(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+
+    has_upper = any(c.isupper() for c in new_password)
+    has_lower = any(c.islower() for c in new_password)
+    has_digit = any(c.isdigit() for c in new_password)
+    has_symbol = any(not c.isalnum() for c in new_password)
+    if sum([has_upper, has_lower, has_digit, has_symbol]) < 3:
+        return Response(
+            {"error": "Password is too weak. Include uppercase, lowercase, numbers, or symbols."},
+            status=400,
+        )
+    
     user.set_password(new_password)
     user.save()
 

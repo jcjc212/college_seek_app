@@ -1,12 +1,46 @@
 import { useState } from "react";
-import { Form, Button, Container, Spinner, InputGroup } from "react-bootstrap";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import {
+  Form,
+  Button,
+  Container,
+  Spinner,
+  InputGroup,
+  ProgressBar,
+} from "react-bootstrap";
+import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
 
 const BASEURL = (import.meta.env.VITE_DJANGO_BASE_URL || "").replace(/\/+$/, "");
 
+function getPasswordChecks(password) {
+  return {
+    minLength: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSymbol: /[^A-Za-z0-9]/.test(password),
+  };
+}
+
+function getPasswordStrength(password) {
+  if (!password) return { score: 0, label: "", variant: "secondary" };
+  const checks = getPasswordChecks(password);
+  const passed = Object.values(checks).filter(Boolean).length;
+
+  if (!checks.minLength || passed <= 2) {
+    return { score: 33, label: "Weak", variant: "danger" };
+  }
+  if (passed <= 3) {
+    return { score: 66, label: "Fair", variant: "warning" };
+  }
+  return { score: 100, label: "Strong", variant: "success" };
+}
+
 function ResetPasswordPage() {
   const { uid, token } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  const email = (searchParams.get("email") || "").trim();
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -15,18 +49,26 @@ function ResetPasswordPage() {
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const checks = getPasswordChecks(password);
+  const strength = getPasswordStrength(password);
+  const passwordGood = checks.minLength && strength.score >= 66;
+  const passwordsMatch = confirm.length > 0 && password === confirm;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
     setError("");
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
+    if (!checks.minLength) {
+      return setError("Password must be at least 8 characters.");
+    }
+    if (!passwordGood) {
+      return setError(
+        "Please choose a stronger password (include uppercase, lowercase, numbers, or symbols).",
+      );
     }
     if (password !== confirm) {
-      setError("Passwords do not match.");
-      return;
+      return setError("Passwords do not match.");
     }
 
     setSubmitting(true);
@@ -43,7 +85,14 @@ function ResetPasswordPage() {
       }
 
       setSuccess(data?.message || "Password updated successfully.");
-      setTimeout(() => navigate("/auth/login", { replace: true }), 2500);
+      setTimeout(
+        () =>
+          navigate(
+            email ? `/auth/login?email=${encodeURIComponent(email)}` : "/auth/login",
+            { replace: true },
+          ),
+        2500,
+      );
     } catch (err) {
       setError(
         err instanceof TypeError
@@ -55,6 +104,10 @@ function ResetPasswordPage() {
     }
   };
 
+  const loginHref = email
+    ? `/auth/login?email=${encodeURIComponent(email)}`
+    : "/auth/login";
+
   return (
     <Container className="px-4 px-md-0">
       <div
@@ -62,7 +115,14 @@ function ResetPasswordPage() {
         style={{ maxWidth: 460 }}
       >
         <h3 className="text-primary-emphasis mb-1">Reset Password</h3>
-        <p className="text-muted small mb-4">Enter your new password below.</p>
+        <p className="text-muted small mb-3">Enter your new password below.</p>
+
+        {email && (
+          <div className="bg-light border rounded px-3 py-2 mb-4 small">
+            <span className="text-muted me-1">Account:</span>
+            <span className="fw-semibold text-dark text-break">{email}</span>
+          </div>
+        )}
 
         {success ? (
           <>
@@ -70,7 +130,7 @@ function ResetPasswordPage() {
               {success} Redirecting to login...
             </div>
             <Link
-              to="/auth/login"
+              to={loginHref}
               className="btn btn-brand w-100 fw-bold text-white"
             >
               Go to login
@@ -79,12 +139,21 @@ function ResetPasswordPage() {
         ) : (
           <Form onSubmit={handleSubmit} noValidate>
             <Form.Group className="mb-3" controlId="newPassword">
-              <Form.Label>New password</Form.Label>
+              <div className="d-flex justify-content-between align-items-center mb-1">
+                <Form.Label className="mb-0">New password</Form.Label>
+                {password && (
+                  <span className={`small fw-semibold text-${strength.variant}`}>
+                    {strength.label}
+                  </span>
+                )}
+              </div>
               <InputGroup>
                 <Form.Control
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   value={password}
+                  isValid={passwordGood}
+                  isInvalid={password.length > 0 && !passwordGood}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <Button
@@ -96,6 +165,43 @@ function ResetPasswordPage() {
                   <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
                 </Button>
               </InputGroup>
+
+              {password && (
+                <div className="mt-2">
+                  <ProgressBar
+                    now={strength.score}
+                    variant={strength.variant}
+                    style={{ height: 6 }}
+                    className="mb-2"
+                  />
+                  <div className="small d-flex flex-wrap gap-2">
+                    <span className={checks.minLength ? "text-success" : "text-muted"}>
+                      <i
+                        className={`bi ${checks.minLength ? "bi-check-circle-fill" : "bi-circle"} me-1`}
+                      />
+                      8+ chars
+                    </span>
+                    <span className={checks.hasUpper ? "text-success" : "text-muted"}>
+                      <i
+                        className={`bi ${checks.hasUpper ? "bi-check-circle-fill" : "bi-circle"} me-1`}
+                      />
+                      Uppercase
+                    </span>
+                    <span className={checks.hasNumber ? "text-success" : "text-muted"}>
+                      <i
+                        className={`bi ${checks.hasNumber ? "bi-check-circle-fill" : "bi-circle"} me-1`}
+                      />
+                      Number
+                    </span>
+                    <span className={checks.hasSymbol ? "text-success" : "text-muted"}>
+                      <i
+                        className={`bi ${checks.hasSymbol ? "bi-check-circle-fill" : "bi-circle"} me-1`}
+                      />
+                      Symbol
+                    </span>
+                  </div>
+                </div>
+              )}
             </Form.Group>
 
             <Form.Group className="mb-2" controlId="confirmPassword">
@@ -104,12 +210,17 @@ function ResetPasswordPage() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 value={confirm}
-                isInvalid={Boolean(confirm) && confirm !== password}
+                isValid={passwordsMatch}
+                isInvalid={confirm.length > 0 && !passwordsMatch}
                 onChange={(e) => setConfirm(e.target.value)}
               />
-              <Form.Control.Feedback type="invalid">
-                Passwords do not match.
-              </Form.Control.Feedback>
+              {confirm.length > 0 && (
+                <Form.Control.Feedback type={passwordsMatch ? "valid" : "invalid"}>
+                  {passwordsMatch
+                    ? "Passwords match."
+                    : "Passwords do not match."}
+                </Form.Control.Feedback>
+              )}
             </Form.Group>
 
             {error && (

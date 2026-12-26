@@ -11,7 +11,6 @@ function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -59,11 +58,11 @@ function ResetPasswordPage() {
   return (
     <Container className="px-3 px-md-0">
       <div
-        className="reset-password-card mx-auto my-4 my-md-5 p-4 p-md-5 text-start rounded-4"
+        className="reset-password-card mx-auto my-5 p-4 p-sm-5 text-start rounded-3"
         style={{ maxWidth: 460 }}
       >
-        <h3 className="fw-bold text-primary-emphasis mb-1">Reset Password</h3>
-        <p className="text-muted small mb-4">Enter your new password below.</p>
+        <h2 className="fw-semibold text-primary-emphasis mb-1">Reset Password</h2>
+        <p className="text-muted mb-4">Enter your new password below.</p>
 
         {success ? (
           <>
@@ -80,7 +79,7 @@ function ResetPasswordPage() {
         ) : (
           <Form onSubmit={handleSubmit} noValidate>
             <Form.Group className="mb-3" controlId="newPassword">
-              <Form.Label className="fw-medium">New password</Form.Label>
+              <Form.Label className="mb-2">New password</Form.Label>
               <InputGroup>
                 <Form.Control
                   type={showPassword ? "text" : "password"}
@@ -94,43 +93,30 @@ function ResetPasswordPage() {
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="px-3"
+                  className="px-3 bg-white text-secondary border-secondary-subtle"
                 >
                   <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
                 </Button>
               </InputGroup>
             </Form.Group>
 
-            <Form.Group className="mb-2" controlId="confirmPassword">
-              <Form.Label className="fw-medium">Confirm new password</Form.Label>
-              <InputGroup>
-                <Form.Control
-                  type={showConfirm ? "text" : "password"}
-                  autoComplete="new-password"
-                  value={confirm}
-                  isInvalid={Boolean(confirm) && confirm !== password}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  className="py-2"
-                />
-                <Button
-                  variant="outline-secondary"
-                  type="button"
-                  onClick={() => setShowConfirm((s) => !s)}
-                  aria-label={
-                    showConfirm ? "Hide confirm password" : "Show confirm password"
-                  }
-                  className="px-3"
-                >
-                  <i className={`bi ${showConfirm ? "bi-eye-slash" : "bi-eye"}`} />
-                </Button>
-                <Form.Control.Feedback type="invalid">
-                  Passwords do not match.
-                </Form.Control.Feedback>
-              </InputGroup>
+            <Form.Group className="mb-4" controlId="confirmPassword">
+              <Form.Label className="mb-2">Confirm new password</Form.Label>
+              <Form.Control
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={confirm}
+                isInvalid={Boolean(confirm) && confirm !== password}
+                onChange={(e) => setConfirm(e.target.value)}
+                className="py-2"
+              />
+              <Form.Control.Feedback type="invalid">
+                Passwords do not match.
+              </Form.Control.Feedback>
             </Form.Group>
 
             {error && (
-              <div className="alert alert-danger py-2 small mt-3" role="alert">
+              <div className="alert alert-danger py-2 small mb-3" role="alert">
                 {error}
                 {error.includes("Invalid or expired") && (
                   <div className="mt-1">
@@ -143,7 +129,7 @@ function ResetPasswordPage() {
             <Button
               type="submit"
               variant="brand"
-              className="w-100 fw-bold text-white py-2 mt-3"
+              className="w-100 fw-semibold text-white py-2 mt-2"
               disabled={submitting}
             >
               {submitting ? (

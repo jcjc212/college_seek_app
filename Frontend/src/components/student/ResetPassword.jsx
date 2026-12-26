@@ -69,7 +69,10 @@ function ResetPasswordPage() {
             <div className="alert alert-success py-2 small" role="alert">
               {success} Redirecting to login...
             </div>
-            <Link to="/auth/login" className="btn btn-brand w-100 fw-bold text-white">
+            <Link
+              to="/auth/login"
+              className="btn btn-brand w-100 fw-bold text-white"
+            >
               Go to login
             </Link>
           </>
@@ -128,7 +131,13 @@ function ResetPasswordPage() {
             >
               {submitting ? (
                 <>
-                  <Spinner as="span" animation="border" size="sm" className="me-2" aria-hidden="true" />
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    className="me-2"
+                    aria-hidden="true"
+                  />
                   Updating...
                 </>
               ) : (

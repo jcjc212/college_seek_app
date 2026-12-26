@@ -32,24 +32,6 @@ function FooterMain() {
               </a>
             </div>
           </div>
-
-          <div className="col-md-6 d-flex flex-wrap justify-content-center justify-content-md-end align-items-center gap-3 small">
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="btn btn-link p-0 text-white text-decoration-none"
-            >
-              Back to top &#8593;
-            </button>
-            {!user && (
-              <Link
-                to="/auth/login"
-                className="text-white text-decoration-none"
-              >
-                Student Log in
-              </Link>
-            )}
-          </div>
         </div>
 
         <div className="d-flex flex-column flex-sm-row align-items-center justify-content-center gap-2">

@@ -40,6 +40,16 @@ const formatStrand = (raw) => {
   return prefix.trim() || value;
 };
 
+const formatEnrolledProgram = (student) => {
+  const catalogProgram = String(student?.enrolled_program_name || "").trim();
+  if (catalogProgram) return catalogProgram;
+
+  const otherProgram = String(student?.enrolled_program_other || "").trim();
+  if (otherProgram) return otherProgram;
+
+  return "Not yet recorded";
+};
+
 // Philippine academic calendar (June–May)
 const getCurrentSchoolYear = (date = new Date()) => {
   const month = date.getMonth() + 1;
@@ -59,7 +69,7 @@ const BULK_META = {
     endpoint: (id) => `/admin/students/${id}/graduate/`,
     method: "POST",
     description:
-      "They will be moved to graduated/alumni, hidden from active students, and sent follow-up emails.",
+      "They will be moved to graduated/alumni, hidden from active students, and queued for a follow-up email if not already sent.",
   },
   archive: {
     title: "Archive Selected Students",
@@ -108,6 +118,7 @@ function StudentTable({
 }) {
   const isAlumniView = viewMode === "alumni";
   const isArchivedView = viewMode === "archived";
+  const colSpanCount = isAlumniView ? 7 : 6;
 
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkAction, setBulkAction] = useState(null); // "graduate" | "archive" | "restore" | "delete" | null
@@ -165,17 +176,25 @@ function StudentTable({
     setErrorMsg("");
 
     let succeeded = 0;
+    let emailsQueued = 0;
     const failedNames = [];
 
     for (const student of selectedStudents) {
       try {
         const options = { method: meta.method };
         if (meta.needsSchoolYear) {
+          options.headers = { "Content-Type": "application/json" };
           options.body = JSON.stringify({ school_year: schoolYear.trim() });
         }
         const res = await adminFetch(meta.endpoint(student.id), options);
         if (res.ok) {
           succeeded += 1;
+          if (bulkAction === "graduate") {
+            const data = await res.json().catch(() => null);
+            if (data?.graduation_email_queued) {
+              emailsQueued += 1;
+            }
+          }
         } else {
           failedNames.push(
             student.full_name || student.first_name || `#${student.id}`,
@@ -207,9 +226,13 @@ function StudentTable({
 
     setBulkAction(null);
     setSelectedIds([]);
-    onActionSuccess?.(
-      `${meta.buttonLabel} completed for ${succeeded} ${succeeded === 1 ? "student" : "students"}.`,
-    );
+
+    const summaryMessage =
+      bulkAction === "graduate"
+        ? `${meta.buttonLabel} completed for ${succeeded} ${succeeded === 1 ? "student" : "students"} (${emailsQueued} follow-up ${emailsQueued === 1 ? "email" : "emails"} queued).`
+        : `${meta.buttonLabel} completed for ${succeeded} ${succeeded === 1 ? "student" : "students"}.`;
+
+    onActionSuccess?.(summaryMessage);
   };
 
   const renderActions = (student, spacing = " ") => (
@@ -366,6 +389,11 @@ function StudentTable({
               <th className="bg-primary-subtle admin-heading text-start ps-4">
                 Top Recommendation
               </th>
+              {isAlumniView && (
+                <th className="bg-primary-subtle admin-heading text-start ps-3">
+                  Program Enrolled
+                </th>
+              )}
               <th className="bg-primary-subtle admin-heading text-center">
                 Actions
               </th>
@@ -374,13 +402,21 @@ function StudentTable({
           <tbody>
             {students.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center text-muted py-4 fs-7">
+                <td
+                  colSpan={colSpanCount}
+                  className="text-center text-muted py-4 fs-7"
+                >
                   No results
                 </td>
               </tr>
             ) : (
               students.map((student) => {
                 const checked = selectedIds.includes(student.id);
+                const enrolledLabel = formatEnrolledProgram(student);
+                const hasEnrolledProgram = Boolean(
+                  String(student?.enrolled_program_name || "").trim() ||
+                    String(student?.enrolled_program_other || "").trim(),
+                );
                 return (
                   <tr
                     key={student.id}
@@ -396,7 +432,7 @@ function StudentTable({
                     </td>
                     <td
                       className="text-start ps-3 fs-7 fw-semibold"
-                      style={{ width: "22%" }}
+                      style={{ width: isAlumniView ? "18%" : "22%" }}
                     >
                       {student.full_name || student.first_name || "Student"}
                     </td>
@@ -409,6 +445,15 @@ function StudentTable({
                     <td className="text-start fs-7 ps-4">
                       {student.top_recommendation ?? "No recommendation"}
                     </td>
+                    {isAlumniView && (
+                      <td
+                        className={`text-start fs-7 ps-3 ${
+                          hasEnrolledProgram ? "fw-semibold text-success" : "text-muted"
+                        }`}
+                      >
+                        {enrolledLabel}
+                      </td>
+                    )}
                     <td className="text-center">
                       {renderActions(student, " ")}
                     </td>
@@ -431,6 +476,11 @@ function StudentTable({
         ) : (
           students.map((student) => {
             const checked = selectedIds.includes(student.id);
+            const enrolledLabel = formatEnrolledProgram(student);
+            const hasEnrolledProgram = Boolean(
+              String(student?.enrolled_program_name || "").trim() ||
+                String(student?.enrolled_program_other || "").trim(),
+            );
             return (
               <Card
                 key={student.id}
@@ -470,6 +520,21 @@ function StudentTable({
                       {student.top_recommendation ?? "No recommendation"}
                     </Col>
                   </Row>
+                  {isAlumniView && (
+                    <Row className="mt-2">
+                      <Col xs={5} className="fw-semibold fs-7 text-start">
+                        Program Enrolled
+                      </Col>
+                      <Col
+                        xs={7}
+                        className={`text-end fs-7 ${
+                          hasEnrolledProgram ? "fw-semibold text-success" : "text-muted"
+                        }`}
+                      >
+                        {enrolledLabel}
+                      </Col>
+                    </Row>
+                  )}
                   <hr className="my-3 divider-light" />
                   <div className="d-flex justify-content-end gap-1">
                     {renderActions(student, null)}
@@ -481,7 +546,7 @@ function StudentTable({
         )}
       </div>
 
-      {/* Bulk Confirmation Modal (Matches Archive University layout) */}
+      {/* Bulk Confirmation Modal */}
       <Modal
         centered
         scrollable

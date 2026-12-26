@@ -273,6 +273,17 @@
   overflow: hidden;
 }
 
+.reset-password-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--color-brand-dark, #556b2f);
+  box-shadow: 0 12px 28px rgba(63, 91, 11, 0.08);
+}
+
+.reset-password-card .form-control:focus {
+  border-color: var(--color-brand-dark, #556b2f);
+  box-shadow: 0 0 0 0.2rem rgba(85, 107, 47, 0.18);
+}
+
 .btn-hero {
   --bs-btn-bg: rgba(255, 255, 255, 0.78);
   --bs-btn-border-color: var(--color-brand-dark);

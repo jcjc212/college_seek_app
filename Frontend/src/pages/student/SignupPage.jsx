@@ -1,14 +1,47 @@
 import { useState } from "react";
-import { Form, Button, Container, Spinner, InputGroup, Row, Col } from "react-bootstrap";
+import {
+  Form,
+  Button,
+  Container,
+  Spinner,
+  InputGroup,
+  Row,
+  Col,
+  ProgressBar,
+} from "react-bootstrap";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../components/student/authContext";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function getPasswordChecks(password) {
+  return {
+    minLength: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSymbol: /[^A-Za-z0-9]/.test(password),
+  };
+}
+
+function getPasswordStrength(password) {
+  if (!password) return { score: 0, label: "", variant: "secondary" };
+  const checks = getPasswordChecks(password);
+  const passed = Object.values(checks).filter(Boolean).length;
+
+  if (!checks.minLength || passed <= 2) {
+    return { score: 33, label: "Weak", variant: "danger" };
+  }
+  if (passed <= 3) {
+    return { score: 66, label: "Fair", variant: "warning" };
+  }
+  return { score: 100, label: "Strong", variant: "success" };
+}
+
 function SignupPage() {
   const { user, signup } = useAuth();
   const location = useLocation();
-  const redirectTo = location.state?.from || "/";
+  const redirectTo = location.state?.from || "/home";
 
   const [fullName, setFullName] = useState("");
   const [gender, setGender] = useState("");
@@ -21,6 +54,11 @@ function SignupPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (user) return <Navigate to={redirectTo} replace />;
+
+  const checks = getPasswordChecks(password);
+  const strength = getPasswordStrength(password);
+  const passwordGood = checks.minLength && strength.score >= 66;
+  const passwordsMatch = confirm.length > 0 && password === confirm;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,7 +82,7 @@ function SignupPage() {
     if (!EMAIL_RE.test(email.trim())) {
       return setError("Please enter a valid email address.");
     }
-    if (password.length < 8) {
+    if (!checks.minLength) {
       return setError("Password must be at least 8 characters.");
     }
     if (password !== confirm) return setError("Passwords do not match.");
@@ -127,12 +165,20 @@ function SignupPage() {
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="signupPassword">
-            <Form.Label>Password</Form.Label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <Form.Label className="mb-0">Password</Form.Label>
+              {password && (
+                <span className={`small fw-semibold text-${strength.variant}`}>
+                  {strength.label}
+                </span>
+              )}
+            </div>
             <InputGroup>
               <Form.Control
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 value={password}
+                isValid={passwordGood}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <Button
@@ -144,7 +190,35 @@ function SignupPage() {
                 <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
               </Button>
             </InputGroup>
-            <Form.Text muted>At least 8 characters.</Form.Text>
+
+            {password && (
+              <div className="mt-2">
+                <ProgressBar
+                  now={strength.score}
+                  variant={strength.variant}
+                  style={{ height: 6 }}
+                  className="mb-2"
+                />
+                <div className="small d-flex flex-wrap gap-2">
+                  <span className={checks.minLength ? "text-success" : "text-muted"}>
+                    <i className={`bi ${checks.minLength ? "bi-check-circle-fill" : "bi-circle"} me-1`} />
+                    8+ chars
+                  </span>
+                  <span className={checks.hasUpper ? "text-success" : "text-muted"}>
+                    <i className={`bi ${checks.hasUpper ? "bi-check-circle-fill" : "bi-circle"} me-1`} />
+                    Uppercase
+                  </span>
+                  <span className={checks.hasNumber ? "text-success" : "text-muted"}>
+                    <i className={`bi ${checks.hasNumber ? "bi-check-circle-fill" : "bi-circle"} me-1`} />
+                    Number
+                  </span>
+                  <span className={checks.hasSymbol ? "text-success" : "text-muted"}>
+                    <i className={`bi ${checks.hasSymbol ? "bi-check-circle-fill" : "bi-circle"} me-1`} />
+                    Symbol
+                  </span>
+                </div>
+              </div>
+            )}
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="signupConfirm">
@@ -153,8 +227,17 @@ function SignupPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               value={confirm}
+              isValid={passwordsMatch}
+              isInvalid={confirm.length > 0 && !passwordsMatch}
               onChange={(e) => setConfirm(e.target.value)}
             />
+            {confirm.length > 0 && (
+              <Form.Control.Feedback type={passwordsMatch ? "valid" : "invalid"}>
+                {passwordsMatch
+                  ? "Passwords match."
+                  : "Passwords do not match."}
+              </Form.Control.Feedback>
+            )}
           </Form.Group>
 
           {error && (

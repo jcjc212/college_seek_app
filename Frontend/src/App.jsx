@@ -12,7 +12,6 @@ import { AuthProvider } from "./components/student/authContext";
 import StudentLayout from "./layouts/StudentLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import LogIn from "./pages/admin/login";
-import ResetPassword from "./pages/admin/resetPassword";
 import AdminSubmissionsPage from "./pages/admin/submissions";
 import AdminProgramsPage from "./pages/admin/programs";
 import AdminUniversitiesPage from "./pages/admin/universities";
@@ -33,6 +32,7 @@ import RequireAuth from "./components/student/RequireAuth";
 import StudentProfilePage from "./pages/student/ProfilePage";
 import AdminAnalyticsPage from "./pages/admin/analytics";
 import AdminStudentsPage from "./pages/admin/students";
+import ResetPasswordPage from "./components/student/ResetPassword";
 
 function App() {
   return (
@@ -46,14 +46,7 @@ function App() {
                 <Route index element={<Navigate to="home" replace />} />
                 <Route path="auth/login" element={<LoginPage />} />
                 <Route path="auth/signup" element={<SignupPage />} />
-                <Route
-                  path="home"
-                  element={
-                    <RequireAuth>
-                      <LandingPage />
-                    </RequireAuth>
-                  }
-                />
+                <Route path="home" element={<LandingPage />} />
                 <Route path="programs" element={<StudProgram />} />
                 <Route path="universities" element={<StudUniv />} />
                 <Route
@@ -80,14 +73,12 @@ function App() {
                     </RequireAuth>
                   }
                 />
+                <Route path="*" element={<Navigate to="home" replace />} />
               </Route>
 
               {/* Admin section */}
               <Route path="/admin/login" element={<LogIn />} />
-              <Route
-                path="/admin/reset-password/:uid/:token"
-                element={<ResetPassword />}
-              />
+              <Route path="auth/reset-password/:uid/:token" element={<ResetPasswordPage />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route index element={<Navigate to="submissions" replace />} />

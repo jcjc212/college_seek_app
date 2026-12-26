@@ -20,4 +20,6 @@ urlpatterns = [
     path("admin/", include("api.admin_urls")),
     path("programs/active/", views.active_programs_list),
     path("auth/enrolled-program/", views.my_enrolled_program),
+    path("auth/password-reset/", views.password_reset_request, name="student-password-reset"),
+    path("auth/password-reset-confirm/", views.password_reset_confirm, name="student-password-reset-confirm"),
 ]

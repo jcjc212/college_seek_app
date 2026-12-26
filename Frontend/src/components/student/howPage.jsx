@@ -51,7 +51,7 @@ function HowPage({ targetRef, onSeekClick }) {
               className="px-3 py-2 px-md-4 py-md-3 border text-white mt-5 rounded-pill"
               onClick={onSeekClick}
             >
-              SEEK MY COLLEGE
+              Seek My College
             </Button>
           </div>
         </Col>

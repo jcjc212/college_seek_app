@@ -1658,3 +1658,54 @@ def password_reset_confirm(request):
     Token.objects.filter(user=user).delete()
 
     return Response({"message": "Password updated successfully. You can now log in."})
+
+
+@api_view(["GET", "PATCH"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def my_enrolled_program(request):
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+
+    if request.method == "GET":
+        return Response({
+            "status": profile.status,
+            "school_year": profile.lifecycle_school_year,
+            "graduated_at": profile.graduated_at,
+            "enrolled_program": profile.enrolled_program_id,
+            "enrolled_program_name": (
+                profile.enrolled_program.name if profile.enrolled_program else ""
+            ),
+            "enrolled_program_other": profile.enrolled_program_other,
+            "enrolled_at": profile.enrolled_at,
+        })
+
+    program_id = request.data.get("enrolled_program")
+    other_program = (request.data.get("enrolled_program_other") or "").strip()
+
+    if program_id in (None, "", "other"):
+        profile.enrolled_program = None
+    else:
+        try:
+            profile.enrolled_program = Program.objects.get(pk=int(program_id))
+        except (Program.DoesNotExist, TypeError, ValueError):
+            return Response(
+                {"error": "Selected program was not found."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    profile.enrolled_program_other = other_program
+    if profile.enrolled_program or profile.enrolled_program_other:
+        profile.enrolled_at = timezone.now()
+
+    profile.save(update_fields=[
+        "enrolled_program",
+        "enrolled_program_other",
+        "enrolled_at",
+    ])
+
+    return Response({
+        "message": "Profile updated successfully.",
+        "enrolled_program": profile.enrolled_program_id,
+        "enrolled_program_other": profile.enrolled_program_other,
+        "enrolled_at": profile.enrolled_at,
+    })

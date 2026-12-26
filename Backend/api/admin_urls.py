@@ -28,4 +28,5 @@ urlpatterns = [
     path("submissions/bulk-delete/", admin_views.submission_bulk_delete),
     path("submissions/<str:result_id>/", admin_views.submission_detail),
     path("model/retrain/", admin_views.retrain_model),
+    path("students/<int:user_id>/graduate/", admin_views.admin_student_graduate),
 ]

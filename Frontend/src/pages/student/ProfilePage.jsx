@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Container,
   Card,
@@ -96,10 +96,14 @@ function ProfilePage() {
   const [savingProgram, setSavingProgram] = useState(false);
   const [programMsg, setProgramMsg] = useState({ type: "", text: "" });
 
+  const programCardRef = useRef(null);
+
   const statusKey = (user?.status || "student").toLowerCase();
   const isAlumni = statusKey === "alumni";
   const statusInfo = STATUS_META[statusKey] || STATUS_META.student;
   const isOtherSelected = selectedProgramId === OTHER_VALUE;
+  const needsProgramUpdate =
+    isAlumni && !user?.enrolled_program_name && !user?.enrolled_program_other;
 
   useEffect(() => {
     setSelectedProgramId(
@@ -338,9 +342,36 @@ function ProfilePage() {
         </Card.Body>
       </Card>
 
+      {/* Graduation reminder */}
+      {needsProgramUpdate && (
+        <Alert
+          variant="warning"
+          className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4"
+        >
+          <div>
+            <i className="bi bi-mortarboard-fill me-2" />
+            <strong>Congratulations on graduating!</strong> Please update the
+            college program you enrolled in.
+          </div>
+          <Button
+            size="sm"
+            variant="warning"
+            className="text-nowrap fw-semibold"
+            onClick={() =>
+              programCardRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              })
+            }
+          >
+            Update now
+          </Button>
+        </Alert>
+      )}
+
       {/* Alumni Enrolled Program Card */}
       {isAlumni && (
-        <Card className="border-success-subtle mb-4">
+        <Card ref={programCardRef} className="border-success-subtle mb-4">
           <Card.Header className="bg-white border-bottom border-success-subtle py-3 px-4 d-flex justify-content-between align-items-center">
             <h5 className="mb-0 text-primary-emphasis">
               Enrolled College Program

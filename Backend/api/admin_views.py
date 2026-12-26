@@ -42,6 +42,8 @@ from rest_framework.decorators import parser_classes
 from rest_framework.parsers import MultiPartParser, FormParser
 
 from .recommend import reload_ml_model
+from django.db import transaction
+
 
 logger = logging.getLogger(__name__)
 MAX_CSV_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -1237,14 +1239,23 @@ def _send_graduation_followup_email(user, school_year):
 
     payload = {
         "sender": {"name": "College Seek-App", "email": sender_email},
-        "to": [{"email": user.email, "name": f"{user.first_name} {user.last_name}".strip() or name}],
-        "subject": f"Congratulations on Graduating! Share Your Enrolled Program ({school_year})",
+        "to": [{
+            "email": user.email,
+            "name": f"{user.first_name} {user.last_name}".strip() or name,
+        }],
+        "subject": "Congratulations, Graduate! Please update your SEEK-APP profile",
         "textContent": (
             f"Hi {name},\n\n"
-            f"Your College Seek-App account has been marked as graduated for S.Y. {school_year}.\n"
-            f"Whenever you are enrolled in college, please log in to your profile to record your program:\n"
-            f"{profile_url}\n\n"
-            "Thank you,\nCollege Seek-App Team"
+            f"Congratulations on your graduation! Your College Seek-App account "
+            f"has been marked as Graduated (Alumni) for S.Y. {school_year}.\n\n"
+            "Please take a minute to log in and:\n"
+            "  1. Check that your profile details and status are correct\n"
+            "  2. Record the college program you are enrolled in\n\n"
+            "Your answers help us improve program recommendations for "
+            "future students.\n\n"
+            f"Update your profile here:\n{profile_url}\n\n"
+            "Thank you,\n"
+            "College Seek-App Team"
         ),
     }
 
@@ -1259,60 +1270,75 @@ def _send_graduation_followup_email(user, school_year):
             },
             timeout=30,
         )
+        if not resp.ok:
+            logger.error(
+                "Brevo graduation email rejected (%s): %s",
+                resp.status_code,
+                resp.text,
+            )
         resp.raise_for_status()
         return True, None
     except Exception as exc:
         logger.exception("Graduation follow-up email failed for user %s", user.pk)
         return False, str(exc)
 
-
 @admin_api(["POST"])
 def admin_student_graduate(request, user_id):
     User = get_user_model()
-    student_user = get_object_or_404(User, pk=user_id, is_staff=False, is_superuser=False)
+    student_user = get_object_or_404(
+        User, pk=user_id, is_staff=False, is_superuser=False
+    )
     profile, _ = StudentProfile.objects.get_or_create(user=student_user)
 
     now = timezone.now()
     requested_sy = str(request.data.get("school_year", "")).strip()
     school_year = requested_sy or get_school_year(now)
 
-    already_graduated = profile.status == StudentProfile.Status.ALUMNI
+    was_already_alumni = profile.status == StudentProfile.Status.ALUMNI
     profile.status = StudentProfile.Status.ALUMNI
     profile.lifecycle_school_year = school_year
-    profile.graduated_at = profile.graduated_at or now
-    profile.archived_at = None
+    if not profile.graduated_at:
+        profile.graduated_at = now
+    profile.save(update_fields=["status", "lifecycle_school_year", "graduated_at"])
 
-    email_sent = False
-    email_error = None
-    if not already_graduated and profile.followup_email_sent_at is None:
-        email_sent, email_error = _send_graduation_followup_email(student_user, school_year)
-        if email_sent:
-            profile.followup_email_sent_at = now
+    email_queued = False
+    if not was_already_alumni and profile.followup_email_sent_at is None:
+        def _send_after_commit():
+            ok, err = _send_graduation_followup_email(student_user, school_year)
+            if ok:
+                StudentProfile.objects.filter(pk=profile.pk).update(
+                    followup_email_sent_at=timezone.now()
+                )
+            else:
+                logger.warning(
+                    "Graduation email not sent for user %s: %s",
+                    student_user.pk,
+                    err,
+                )
 
-    profile.save(update_fields=[
-        "status",
-        "lifecycle_school_year",
-        "graduated_at",
-        "archived_at",
-        "followup_email_sent_at",
-    ])
+        transaction.on_commit(_send_after_commit)
+        email_queued = True
 
     record_audit_log(
         request.user,
         "GRADUATE_STUDENT",
         f"Student: {student_user.email}",
-        f"S.Y. {school_year}, Email sent: {email_sent}",
+        f"S.Y. {school_year}",
     )
 
     return Response({
         "id": student_user.id,
         "status": profile.status,
         "school_year": profile.lifecycle_school_year,
-        "email_sent": email_sent,
-        "email_error": email_error,
+        "graduated_at": profile.graduated_at.isoformat() if profile.graduated_at else None,
+        "followup_email_sent_at": (
+            profile.followup_email_sent_at.isoformat()
+            if profile.followup_email_sent_at
+            else None
+        ),
+        "graduation_email_queued": email_queued,
     })
-
-
+    
 @admin_api(["POST"])
 def admin_student_archive(request, user_id):
     User = get_user_model()
@@ -1403,7 +1429,7 @@ def admin_students(request):
     User = get_user_model()
     qs = (
         User.objects.filter(is_staff=False, is_superuser=False)
-        .select_related("student_profile")
+        .select_related("student_profile__enrolled_program")
         .prefetch_related(
             "submissions__strand",
             "submissions__riasec_scores",

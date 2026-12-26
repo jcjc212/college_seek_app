@@ -79,7 +79,6 @@ function App() {
 
               {/* Admin section */}
               <Route path="/admin/login" element={<LogIn />} />
-              <Route path="auth/reset-password/:uid/:token" element={<ResetPasswordPage />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route index element={<Navigate to="submissions" replace />} />

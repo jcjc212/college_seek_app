@@ -1,339 +1,147 @@
-import { Row, Col, Button, Container, Form } from "react-bootstrap";
-import { useRef, useState } from "react";
+import { Container, Button } from "react-bootstrap";
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import WhatPage from "../../components/student/whatPage";
 import HowPage from "../../components/student/howPage";
-import Sprite0a from "../../assets/Sprite 0 a.svg";
-import Sprite0b from "../../assets/Sprite 0 b.svg";
-import Sprite1 from "../../assets/Sprite 1.png";
+import Sprite1 from "../../assets/Sprite 1_Ver2.png";
 import ScrollReveal from "../../components/common/ScrollReveal";
-import Spinner from 'react-bootstrap/Spinner';
+import { useAuth } from "../../components/student/authContext";
 
 function LandingPage() {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
+
   const seekRef = useRef(null);
   const whatRef = useRef(null);
   const howRef = useRef(null);
 
-  const handleClick = () => {
+  const handleAssessmentClick = () => {
     navigate("/seek-my-college");
   };
 
-  const [resultIdInput, setResultIdInput] = useState("");
-  const [resultLookupError, setResultLookupError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
-
-  const handleViewResults = async (e) => {
-    e.preventDefault();
-    const trimmed = resultIdInput.trim();
-    if (!trimmed) {
-      setResultLookupError("Please enter your Result ID.");
-      return;
-    }
-
-    setResultLookupError("");
-    setIsLoading(true);
-
-    try {
-      const res = await fetch(
-        `${BASEURL}/results/${encodeURIComponent(trimmed)}/`,
-      );
-
-      if (res.status === 404 || res.status === 400) {
-        setResultLookupError(
-          "Result ID not found. Please check your ID and try again.",
-        );
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error("Unable to verify Result ID.");
-      }
-
-      navigate(`/results/${encodeURIComponent(trimmed)}`);
-    } catch {
-      setResultLookupError(
-        "Could not check your Result ID right now. Please try again.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
+  const handleProfileClick = () => {
+    navigate("/profile");
   };
 
-  const ScrollSeek = () => {
-    seekRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollSeek = () => {
+    seekRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const ScrollWhat = () => {
-    whatRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollWhat = () => {
+    whatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const ScrollHow = () => {
-    howRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollHow = () => {
+    howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <main className="landing-page">
+      {/* Hero Section */}
       <section className="landing-hero" ref={seekRef}>
-        <Container className="landing-hero-content">
-          <ScrollReveal className="hero-heading">
-            <h1 className="fw-bold text-primary-emphasis display-3">
-              Seek Your College
-            </h1>
+        <Container className="landing-hero-content landing-hero-inner">
+          <div className="row align-items-center g-4">
+            {/* Mobile-only mascot above the title */}
+            {!loading && !user && (
+              <div className="col-12 d-flex d-lg-none justify-content-center mb-1">
+                <img
+                  src={Sprite1}
+                  alt="SEEK-APP mascot"
+                  className="img-fluid hero-sprite-xs"
+                  onContextMenu={(e) => e.preventDefault()}
+                  onDragStart={(e) => e.preventDefault()}
+                />
+              </div>
+            )}
 
-            <p className="fst-italic text-primary-emphasis mt-3 fs-6">
-              Find the right program and university for you in Laguna.
-            </p>
-          </ScrollReveal>
+            <div className="col-lg-7 text-center text-lg-start">
+              <ScrollReveal className="hero-heading text-center text-lg-start m-0">
+                <h1 className="fw-bold text-primary-emphasis hero-display-title mb-2 mb-lg-3">
+                  Seek Your
+                  <br />
+                  College
+                </h1>
+              </ScrollReveal>
 
-          <div>
-            <Row className="d-flex justify-content-center align-items-stretch m-1 p-md-5">
-              <Col className="bg-white bg-opacity-50 p-5 border border-primary-subtle m-3 rounded landing-card">
-                <div>
-                  <Row className="g-2 text-start">
-                    {" "}
-                    <Col sm={12} md={6} lg={5}>
-                      <div>
-                        <svg
-                          xmlns="../../assets/Sprite 0 a.svg"
-                          width="120"
-                          height="120"
-                          viewBox="0 0 140 140"
-                        >
-                          <rect
-                            x="4"
-                            y="4"
-                            width="110"
-                            height="132"
-                            rx="15"
-                            fill="var(--color-brand-dark)"
-                          />
-                          <rect
-                            x="20"
-                            y="28"
-                            width="80"
-                            height="10"
-                            rx="6"
-                            fill="var(--color-white)"
-                          />
-                          <circle
-                            cx="30"
-                            cy="57"
-                            r="6"
-                            fill="var(--color-white)"
-                          />
-                          <rect
-                            x="42"
-                            y="52"
-                            width="58"
-                            height="10"
-                            rx="6"
-                            fill="var(--color-white)"
-                          />
-                          <circle
-                            cx="30"
-                            cy="81"
-                            r="6"
-                            fill="var(--color-white)"
-                          />
-                          <rect
-                            x="42"
-                            y="76"
-                            width="58"
-                            height="10"
-                            rx="6"
-                            fill="var(--color-white)"
-                          />
-                          <circle
-                            cx="30"
-                            cy="105"
-                            r="6"
-                            fill="var(--color-white)"
-                          />
-                          <rect
-                            x="42"
-                            y="100"
-                            width="58"
-                            height="10"
-                            rx="6"
-                            fill="var(--color-white)"
-                          />
-                        </svg>
-                      </div>
-                    </Col>
-                    <Col>
-                      <Row>
-                        <p className="text-primary-emphasis fs-md-4 fs-5 text-start fw-bold pb-1">
-                          Seek my College
-                        </p>
-                      </Row>
-                      <Row>
-                        <p className="text-primary-emphasis fs-6 text-start">
-                          Answer an assessment to get personalized college
-                          recommendations
-                        </p>
-                      </Row>
-                    </Col>
-                  </Row>
+              <p className="fst-italic fs-6 fs-lg-5 mb-4 hero-quote mx-auto mx-lg-0">
+                Find the right program and university for you in Laguna.
+              </p>
 
-                  <br></br>
+              {/* Logged out: side-by-side buttons */}
+              {!loading && !user && (
+                <div className="d-flex flex-row flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2 gap-sm-3">
+                 <Button
+                    type="button"
+                    variant="hero"
+                    size="lg"
+                    onClick={scrollWhat}
+                    className="fs-6 fw-bold px-3 px-sm-4 py-2 py-sm-3"
+                  >
+                    What is SEEK-APP?
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="brand"
+                    size="lg"
+                    onClick={handleAssessmentClick}
+                    className="fs-6 fw-bold px-4 px-sm-5 py-2 py-sm-3 text-white shadow-sm"
+                  >
+                    Take Assessment &#8594;
+                  </Button>
+                </div>
+              )}
+            </div>
 
-                  <Row className="align-items-end mt-2">
+            {/* Desktop-only Sprite1 visual anchor on the right */}
+            {!loading && !user && (
+              <div className="col-lg-5 d-none d-lg-flex justify-content-center align-items-end">
+                <img
+                  src={Sprite1}
+                  alt="SEEK-APP mascot"
+                  className="img-fluid hero-sprite-mobile"
+                  onContextMenu={(e) => e.preventDefault()}
+                  onDragStart={(e) => e.preventDefault()}
+                />
+              </div>
+            )}
+
+            {/* Logged in: frosted panel in your green-yellow palette */}
+            {!loading && user && (
+              <div className="col-lg-5">
+                <div className="landing-account-panel p-4 p-md-5 rounded-4 text-center text-lg-start">
+                  <div className="small text-uppercase fw-semibold mb-1">
+                    Signed in
+                  </div>
+                  <h2 className="h4 fw-bold text-primary-emphasis mb-2">
+                    {user.full_name || user.first_name || user.email}
+                  </h2>
+                  <p className="small mb-4">
+                    Open your profile to view saved recommendations and past
+                    assessment results.
+                  </p>
+
+                  <div className="d-grid gap-2">
                     <Button
                       type="button"
                       variant="brand"
-                      onClick={handleClick}
-                      className="fs-6 fw-bold p-2 text-white"
+                      size="lg"
+                      onClick={handleProfileClick}
+                      className="fw-bold text-white"
                     >
-                      {" "}
+                      View Results &amp; Profile
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="transparent"
+                      onClick={handleAssessmentClick}
+                      className="fw-semibold"
+                    >
                       Take Assessment &#8594;
                     </Button>
-                  </Row>
+                  </div>
                 </div>
-              </Col>
-
-              <Col className="bg-white bg-opacity-50 border border-primary-subtle rounded m-3 p-5 landing-card">
-                <div>
-                  <Row>
-                    <Col sm={12} md={6} lg={5} className="text-start">
-                      <div>
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="140"
-                          height="140"
-                          viewBox="15 0 140 140"
-                        >
-                          <path
-                            d="M28 8H80L112 40V116C112 122.6 106.6 128 100 128H28C21.4 128 16 122.6 16 116V20C16 13.4 21.4 8 28 8Z"
-                            fill="var(--color-brand-dark)"
-                          />
-                          <path
-                            d="M80 8L112 40H84C81.8 40 80 38.2 80 36V8Z"
-                            fill="var(--color-white)"
-                            fill-opacity="0.35"
-                          />
-                          <rect
-                            x="30"
-                            y="50"
-                            width="65"
-                            height="9"
-                            rx="4.5"
-                            fill="var(--color-white)"
-                          />
-                          <rect
-                            x="30"
-                            y="70"
-                            width="65"
-                            height="9"
-                            rx="4.5"
-                            fill="var(--color-white)"
-                          />
-                          <rect
-                            x="30"
-                            y="90"
-                            width="65"
-                            height="9"
-                            rx="4.5"
-                            fill="var(--color-white)"
-                          />
-                          <circle
-                            cx="95"
-                            cy="90"
-                            r="29"
-                            fill="none"
-                            stroke="var(--color-white)"
-                            stroke-width="9"
-                          />
-                          <circle
-                            cx="95"
-                            cy="90"
-                            r="24"
-                            fill="var(--color-white)"
-                            stroke="var(--color-brand-dark)"
-                            stroke-width="9"
-                          />
-                          <line
-                            x1="112"
-                            y1="110"
-                            x2="120"
-                            y2="122"
-                            stroke="var(--color-brand-dark)"
-                            stroke-width="10"
-                            stroke-linecap="round"
-                          />
-                        </svg>
-                      </div>
-                    </Col>
-
-                    <Col>
-                      <Row>
-                        <div>
-                          <p className="text-primary-emphasis fs-md-4 fs-5 text-start fw-bold pb-1">
-                            View my Results
-                          </p>
-                        </div>
-                      </Row>
-                      <Row>
-                        <p className="text-primary-emphasis fs-6 text-start">
-                          Already took the asssessment? <br></br>Enter your
-                          Result ID to view result{" "}
-                        </p>
-                      </Row>
-                    </Col>
-                  </Row>
-
-                  <br></br>
-
-                  <form onSubmit={handleViewResults}>
-                    <Row className="g-2 flex-nowrap align-items-end">
-                      <Col xs={9} md={9}>
-                        <Form.Control
-                          type="text"
-                          size="14"
-                          value={resultIdInput}
-                          isInvalid={Boolean(resultLookupError)}
-                          onChange={(e) => {
-                            setResultIdInput(e.target.value);
-                            if (resultLookupError) setResultLookupError("");
-                          }}
-                          placeholder="Enter Result ID"
-                          className="p-2 rounded border border-primary-subtle bg-white text-primary custom-placeholder"
-                        />
-                      </Col>
-                      <Col xs={3} md={3}>
-                        <Button
-                          type="submit"
-                          variant="brand"
-                          disabled = {isLoading}
-                          className="fs-6 fw-bold p-2 w-100 text-white"
-                        >
-                          {isLoading ? (
-                            <>
-                              <Spinner
-                                as="span"
-                                animation="border"
-                                size="sm"
-                                role="status"
-                                aria-hidden="true"
-                                className="me-2"
-                              />
-                            </>
-                          ) : (
-                            <i className="bi bi-search"></i>
-                          )}
-                        </Button>
-                      </Col>
-                    </Row>
-                    {resultLookupError && (
-                      <p className="text-danger small mt-2 mb-0 text-start">
-                        {resultLookupError}
-                      </p>
-                    )}
-                  </form>
-                </div>
-              </Col>
-            </Row>
+              </div>
+            )}
           </div>
         </Container>
 
@@ -361,31 +169,139 @@ function LandingPage() {
         </div>
       </section>
 
+      {/* Main Intro & Alternating Bands */}
       <div className="landing-intro">
-        <div className="d-none d-md-flex flex-column justify-content-center align-items-center px-3 py-5">
-          <div className="text-center mt-5">
-            <img
-              src={Sprite1}
-              alt="Sprite 1"
-              className="img-fluid mb-3 bg-transparent landing-sprite-1"
-              oncontextmenu="return false;"
-              ondragstart="return false;"
-            />
-          </div>
+        {/* Band 1: Light Cream */}
+        <section className="landing-band band-cream py-5">
+          <Container>
+            <div className="row align-items-center g-4 py-3">
+              <div className="col-md-6 text-center text-md-start">
+                <span className="badge rounded-pill text-bg-light border mb-2">
+                  Programs &amp; Tracks
+                </span>
+                <h2 className="fw-bold text-primary-emphasis mb-2">
+                  Compare courses by fit
+                </h2>
+                <p className="text-muted mb-3">
+                  Browse Laguna degree programs and see how your strand grades
+                  and RIASEC interests line up before you apply.
+                </p>
+                <Button
+                  variant="outline-primary"
+                  size="sm"
+                  onClick={() => navigate("/programs")}
+                >
+                  Explore Programs &#8594;
+                </Button>
+              </div>
+              <div className="col-md-6">
+                <div className="p-4 rounded-4 border bg-white shadow-sm text-start">
+                  <div className="d-flex justify-content-between small text-muted mb-2">
+                    <span>Compatibility Preview</span>
+                    <span className="fw-semibold text-success">
+                      Gaussian + Categorical NB
+                    </span>
+                  </div>
+                  <div className="d-flex flex-wrap gap-2">
+                    <span className="badge bg-light text-dark border">
+                      BS Computer Science
+                    </span>
+                    <span className="badge bg-light text-dark border">
+                      BS Information Systems
+                    </span>
+                    <span className="badge bg-light text-dark border">
+                      BS Psychology
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </section>
 
-          <div className="text-center">
-            <Button
-              variant="brand"
-              className="rounded-pill px-3 py-2 px-md-4 py-md-3 border text-white"
-              onClick={ScrollWhat}
-            >
-              WHAT IS SEEK-APP?
-            </Button>
-          </div>
-        </div>
+        {/* Band 2: Darker Olive Tint */}
+        <section className="landing-band band-tint py-5">
+          <Container>
+            <div className="row align-items-center g-4 py-3 flex-md-row-reverse">
+              <div className="col-md-6 text-center text-md-start">
+                <span className="badge rounded-pill bg-white text-dark border mb-2">
+                  Laguna Universities
+                </span>
+                <h2 className="fw-bold text-primary-emphasis mb-2">
+                  Map campuses near you
+                </h2>
+                <p className="text-muted mb-3">
+                  Check locations, offerings, and commute options across
+                  universities in Laguna using the interactive map.
+                </p>
+                <Button
+                  variant="outline-primary"
+                  size="sm"
+                  onClick={() => navigate("/universities")}
+                >
+                  View Universities &#8594;
+                </Button>
+              </div>
+              <div className="col-md-6">
+                <div className="p-4 rounded-4 border bg-white shadow-sm text-start">
+                  <div className="small fw-semibold text-primary-emphasis mb-1">
+                    Interactive Leaflet Directory
+                  </div>
+                  <p className="small text-muted mb-0">
+                    Filter campuses, inspect program lists, and save favorites
+                    to your student profile.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </section>
 
-        <WhatPage targetRef={whatRef} onHowClick={ScrollHow} />
-        <HowPage targetRef={howRef} onSeekClick={ScrollSeek} />
+        {/* Band 3: Light Cream (WhatPage) */}
+        <section className="landing-band band-cream">
+          <WhatPage targetRef={whatRef} onHowClick={scrollHow} />
+        </section>
+
+        {/* Band 4: Darker Olive Tint (HowPage) */}
+        <section className="landing-band band-tint">
+          <HowPage targetRef={howRef} onSeekClick={scrollSeek} />
+        </section>
+
+        {/* Band 5: Light Cream (CTA) */}
+        <section className="landing-band band-cream py-5 border-top">
+          <Container className="text-center">
+            <div className="d-flex justify-content-center flex-wrap gap-2 mb-3">
+              <span className="badge rounded-pill bg-white text-dark border px-3 py-2">
+                OCR Report Card Ready
+              </span>
+              <span className="badge rounded-pill bg-white text-dark border px-3 py-2">
+                RIASEC + Grades
+              </span>
+              <span className="badge rounded-pill bg-white text-dark border px-3 py-2">
+                Saved History
+              </span>
+            </div>
+            <h2 className="fw-bold text-primary-emphasis mb-2">
+              Ready to narrow down your list?
+            </h2>
+            <p className="text-muted mx-auto mb-4" style={{ maxWidth: 520 }}>
+              Start a fresh assessment or jump back into your existing sections.
+            </p>
+            <div className="d-flex justify-content-center flex-wrap gap-2">
+              <Button
+                variant="brand"
+                size="lg"
+                className="text-white fw-bold px-4 rounded-pill"
+                onClick={handleAssessmentClick}
+              >
+                Take Assessment &#8594;
+              </Button>
+              <Button variant="link" onClick={scrollHow}>
+                How it works
+              </Button>
+            </div>
+          </Container>
+        </section>
       </div>
     </main>
   );

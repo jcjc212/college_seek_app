@@ -32,7 +32,7 @@ function WhatPage({ targetRef, onHowClick }) {
               className="px-3 py-2 px-md-4 py-md-3 border text-white mt-5 rounded-pill"
               onClick={onHowClick}
             >
-              HOW DOES IT WORK?
+              How does it work?
             </Button>
           </div>
         </Col>

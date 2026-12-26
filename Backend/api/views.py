@@ -73,6 +73,17 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from django.utils import timezone
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
 
 @api_view(["GET"])
 def program_list(request):
@@ -1525,3 +1536,114 @@ def my_enrolled_program(request):
         "enrolled_program_name": program.name,
         "enrolled_program_other": "",
     })
+
+def send_brevo_text_email(to_email, subject, text):
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        json={
+            "sender": {
+                "name": "College Seek-App",
+                "email": settings.BREVO_SENDER_EMAIL,
+            },
+            "to": [{"email": to_email}],
+            "subject": subject,
+            "textContent": text,
+        },
+        headers={
+            "api-key": settings.BREVO_API_KEY,
+            "accept": "application/json",
+            "content-type": "application/json",
+        },
+        timeout=30,
+    )
+    print("BREVO RESET STATUS:", response.status_code, flush=True)
+    response.raise_for_status()
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([StudentAuthThrottle])
+def password_reset_request(request):
+    email = (request.data.get("email") or "").strip().lower()
+    if not email:
+        return Response(
+            {"error": "Please enter a valid email address."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user = User.objects.filter(
+        email__iexact=email, is_staff=False, is_superuser=False
+    ).first()
+
+    if not user:
+        return Response(
+            {"error": "No account exists with this email address."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    frontend_url = getattr(
+        settings, "FRONTEND_URL", "http://localhost:5173"
+    ).rstrip("/")
+    reset_link = f"{frontend_url}/auth/reset-password/{uid}/{token}"
+
+    try:
+        send_brevo_text_email(
+            user.email,
+            "Reset your SEEK-APP password",
+            f"Hi {user.first_name or 'Student'},\n\n"
+            f"Click the link below to reset your password:\n{reset_link}\n\n"
+            "If you didn't request this, you can safely ignore this email.",
+        )
+    except Exception:
+        print("RESET EMAIL ERROR:", traceback.format_exc(), flush=True)
+        return Response(
+            {"error": "We couldn't send the email right now. Please try again."},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+
+    return Response({
+        "message": "Password reset instructions have been sent to your email."
+    })
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([StudentAuthThrottle])
+def password_reset_confirm(request):
+    uidb64 = request.data.get("uid") or ""
+    token = request.data.get("token") or ""
+    new_password = request.data.get("new_password") or ""
+
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid, is_staff=False, is_superuser=False)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        return Response(
+            {"error": "Invalid or expired reset link."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not default_token_generator.check_token(user, token):
+        return Response(
+            {"error": "Invalid or expired reset link."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        validate_password(new_password, user)
+    except DjangoValidationError as exc:
+        return Response(
+            {"error": " ".join(exc.messages)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user.set_password(new_password)
+    user.save()
+
+    # Log out every device that was using the old password.
+    Token.objects.filter(user=user).delete()
+
+    return Response({"message": "Password updated successfully. You can now log in."})

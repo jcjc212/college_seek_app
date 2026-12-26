@@ -14,7 +14,7 @@ function NavBarMain() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/auth/login', { replace: true });
+    navigate('/home', { replace: true });
   };
 
   return (
@@ -31,7 +31,7 @@ function NavBarMain() {
             className="navbar-logo"
           />
 
-          <Navbar.Brand as={Link} to="/">
+          <Navbar.Brand as={Link} to="/home">
             SEEK-APP
           </Navbar.Brand>
         </div>

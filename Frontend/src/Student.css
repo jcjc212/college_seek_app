@@ -51,6 +51,7 @@
   background-repeat: no-repeat;
 }
 
+
 .student-layout .puzzle-background {
   position: fixed;
   inset: 0;
@@ -75,11 +76,38 @@
 
 .landing-hero {
   position: relative;
-  min-height: 100svh;
+  min-height: calc(100svh - 60px);
   display: flex;
   align-items: center;
-  padding: 65px 0 150px;
+  padding: 56px 0 130px;
   isolation: isolate;
+}
+
+.landing-hero-inner {
+  min-height: auto;
+}
+
+.hero-display-title {
+  font-size: clamp(2.8rem, 6.2vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 16px rgba(253, 246, 227, 0.75);
+}
+
+.hero-quote {
+  max-width: 28rem;
+  color: var(--color-brand-darker);
+  text-shadow: 0 1px 10px rgba(253, 246, 227, 0.95);
+  font-weight: 500;
+}
+
+.landing-account-panel {
+  background: rgba(253, 246, 227, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-brand-dark);
+  color: var(--color-brand-darker);
+  box-shadow: 0 18px 40px rgba(63, 91, 11, 0.18);
 }
 
 .landing-hero::before {
@@ -129,6 +157,32 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
+}
+
+.landing-account-panel {
+  background: rgba(253, 246, 227, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-brand-dark);
+  color: var(--color-brand-darker);
+  box-shadow: 0 18px 40px rgba(63, 91, 11, 0.18);
+}
+
+.landing-band {
+  position: relative;
+}
+
+.band-cream {
+  background-color: var(--color-brand-lighter);
+}
+
+.band-tint {
+  background-color: #e6e3be;
+}
+
+.band-cream > div,
+.band-tint > div {
+  background-color: transparent;
 }
 
 .wave-divider {
@@ -190,6 +244,34 @@
     bottom: 65px;
     font-size: 0.65rem;
   }
+}
+
+.hero-sprite-xs {
+  max-height: 135px;
+  filter: drop-shadow(0 10px 18px rgba(63, 91, 11, 0.22));
+}
+
+@media (max-width: 991.98px) {
+  .landing-hero {
+    min-height: auto;
+    padding: 28px 0 105px;
+  }
+
+  .hero-display-title {
+    font-size: clamp(2.35rem, 10vw, 3rem);
+  }
+}
+
+.btn-hero {
+  --bs-btn-bg: rgba(255, 255, 255, 0.78);
+  --bs-btn-border-color: var(--color-brand-dark);
+  --bs-btn-color: var(--color-brand-darker);
+  --bs-btn-hover-bg: #e2e4dc;
+  --bs-btn-hover-border-color: var(--color-brand-darker);
+  --bs-btn-hover-color: var(--color-brand-darker);
+  --bs-btn-active-bg: #d3d6cc;
+  --bs-btn-active-border-color: var(--color-brand-darker);
+  --bs-btn-active-color: var(--color-brand-darker);
 }
 
 .btn-brand {
@@ -391,6 +473,7 @@ li:last-child {
 .riasec-label {
   min-width: 0;
 }
+
 
 @media (max-width: 576px) {
   .riasec-row {

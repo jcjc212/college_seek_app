@@ -67,18 +67,19 @@ function LandingPage() {
                 Find the right program and university for you in Laguna.
               </p>
 
-              {/* Logged out: side-by-side buttons */}
-              {!loading && !user && (
-                <div className="d-flex flex-row flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2 gap-sm-3">
-                 <Button
-                    type="button"
-                    variant="hero"
-                    size="lg"
-                    onClick={scrollWhat}
-                    className="fs-6 fw-bold px-3 px-sm-4 py-2 py-sm-3"
-                  >
-                    What is SEEK-APP?
-                  </Button>
+              {/* Always available: What is SEEK-APP? + Take Assessment (when logged out) */}
+              <div className="d-flex flex-row flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2 gap-sm-3">
+                <Button
+                  type="button"
+                  variant="hero"
+                  size="lg"
+                  onClick={scrollWhat}
+                  className="fs-6 fw-bold px-3 px-sm-4 py-2 py-sm-3"
+                >
+                  What is SEEK-APP?
+                </Button>
+
+                {!loading && !user && (
                   <Button
                     type="button"
                     variant="brand"
@@ -88,11 +89,11 @@ function LandingPage() {
                   >
                     Take Assessment &#8594;
                   </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
-            {/* Desktop-only Sprite1 visual anchor on the right */}
+            {/* Logged out: Sprite1 visual anchor on the right */}
             {!loading && !user && (
               <div className="col-lg-5 d-none d-lg-flex justify-content-center align-items-end">
                 <img
@@ -105,16 +106,31 @@ function LandingPage() {
               </div>
             )}
 
-            {/* Logged in: frosted panel in your green-yellow palette */}
+            {/* Logged in: frosted panel with compact buttons */}
             {!loading && user && (
               <div className="col-lg-5">
                 <div className="landing-account-panel p-4 p-md-5 rounded-4 text-center text-lg-start">
-                  <div className="small text-uppercase fw-semibold mb-1">
-                    Signed in
+                  <div className="d-flex align-items-start justify-content-between gap-3 mb-2">
+                    <div>
+                      <div className="small text-uppercase fw-semibold mb-1">
+                        Signed in
+                      </div>
+                      <h2 className="h4 fw-bold text-primary-emphasis mb-0">
+                        {user.full_name || user.first_name || user.email}
+                      </h2>
+                    </div>
+
+                    <div className="landing-profile-avatar flex-shrink-0">
+                      <img
+                        src={Sprite1}
+                        alt="Student profile icon"
+                        className="w-100 h-100 object-fit-contain"
+                        onContextMenu={(e) => e.preventDefault()}
+                        onDragStart={(e) => e.preventDefault()}
+                      />
+                    </div>
                   </div>
-                  <h2 className="h4 fw-bold text-primary-emphasis mb-2">
-                    {user.full_name || user.first_name || user.email}
-                  </h2>
+
                   <p className="small mb-4">
                     Open your profile to view saved recommendations and past
                     assessment results.
@@ -124,17 +140,16 @@ function LandingPage() {
                     <Button
                       type="button"
                       variant="brand"
-                      size="lg"
                       onClick={handleProfileClick}
-                      className="fw-bold text-white"
+                      className="fw-semibold text-white py-2 w-100"
                     >
                       View Results &amp; Profile
                     </Button>
                     <Button
                       type="button"
-                      variant="transparent"
+                      variant="hero"
                       onClick={handleAssessmentClick}
-                      className="fw-semibold"
+                      className="fw-semibold py-2 w-100"
                     >
                       Take Assessment &#8594;
                     </Button>

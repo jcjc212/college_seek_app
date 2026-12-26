@@ -262,6 +262,17 @@
   }
 }
 
+.landing-profile-avatar {
+  width: 56px;
+  height: 56px;
+  padding: 6px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid var(--color-brand-dark);
+  box-shadow: 0 6px 16px rgba(63, 91, 11, 0.14);
+  overflow: hidden;
+}
+
 .btn-hero {
   --bs-btn-bg: rgba(255, 255, 255, 0.78);
   --bs-btn-border-color: var(--color-brand-dark);

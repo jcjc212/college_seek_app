@@ -56,13 +56,13 @@ function ResetPasswordPage() {
   };
 
   return (
-    <Container className="px-3 px-md-0">
+    <Container className="px-4 px-md-0">
       <div
-        className="reset-password-card mx-auto my-5 p-4 p-sm-5 text-start rounded-3"
+        className="bg-white border border-primary-subtle mx-auto my-5 p-4 p-md-5 text-start rounded"
         style={{ maxWidth: 460 }}
       >
-        <h2 className="fw-semibold text-primary-emphasis mb-1">Reset Password</h2>
-        <p className="text-muted mb-4">Enter your new password below.</p>
+        <h3 className="text-primary-emphasis mb-1">Reset Password</h3>
+        <p className="text-muted small mb-4">Enter your new password below.</p>
 
         {success ? (
           <>
@@ -71,7 +71,7 @@ function ResetPasswordPage() {
             </div>
             <Link
               to="/auth/login"
-              className="btn btn-brand w-100 fw-bold text-white py-2"
+              className="btn btn-brand w-100 fw-bold text-white"
             >
               Go to login
             </Link>
@@ -79,36 +79,33 @@ function ResetPasswordPage() {
         ) : (
           <Form onSubmit={handleSubmit} noValidate>
             <Form.Group className="mb-3" controlId="newPassword">
-              <Form.Label className="mb-2">New password</Form.Label>
+              <Form.Label>New password</Form.Label>
               <InputGroup>
                 <Form.Control
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="py-2"
                 />
                 <Button
                   variant="outline-secondary"
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="px-3 bg-white text-secondary border-secondary-subtle"
                 >
                   <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
                 </Button>
               </InputGroup>
             </Form.Group>
 
-            <Form.Group className="mb-4" controlId="confirmPassword">
-              <Form.Label className="mb-2">Confirm new password</Form.Label>
+            <Form.Group className="mb-2" controlId="confirmPassword">
+              <Form.Label>Confirm new password</Form.Label>
               <Form.Control
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 value={confirm}
                 isInvalid={Boolean(confirm) && confirm !== password}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="py-2"
               />
               <Form.Control.Feedback type="invalid">
                 Passwords do not match.
@@ -116,7 +113,7 @@ function ResetPasswordPage() {
             </Form.Group>
 
             {error && (
-              <div className="alert alert-danger py-2 small mb-3" role="alert">
+              <div className="alert alert-danger py-2 small mt-3" role="alert">
                 {error}
                 {error.includes("Invalid or expired") && (
                   <div className="mt-1">
@@ -129,7 +126,7 @@ function ResetPasswordPage() {
             <Button
               type="submit"
               variant="brand"
-              className="w-100 fw-semibold text-white py-2 mt-2"
+              className="w-100 fw-bold text-white mt-3"
               disabled={submitting}
             >
               {submitting ? (

@@ -46,6 +46,7 @@ function App() {
                 <Route index element={<Navigate to="home" replace />} />
                 <Route path="auth/login" element={<LoginPage />} />
                 <Route path="auth/signup" element={<SignupPage />} />
+                <Route path="auth/reset-password/:uid/:token" element={<ResetPasswordPage />} />
                 <Route path="home" element={<LandingPage />} />
                 <Route path="programs" element={<StudProgram />} />
                 <Route path="universities" element={<StudUniv />} />

@@ -7,6 +7,37 @@ import Sprite1 from "../../assets/Sprite 1_Ver2.png";
 import ScrollReveal from "../../components/common/ScrollReveal";
 import { useAuth } from "../../components/student/authContext";
 
+const WAVE_PATH = `
+  M0,80
+  C120,100 180,105 300,65
+  C430,20 490,25 600,65
+  C740,115 850,140 990,95
+  C1110,55 1190,0 1320,0
+  C1370,0 1410,5 1440,5
+  L1440,150
+  L0,150
+  Z
+`;
+
+// Wave that sits at the bottom of a band. `fill` = color of the NEXT band.
+function WaveDivider({ fill }) {
+  return (
+    <div className="wave-divider" aria-hidden="true">
+      <svg
+        viewBox="0 0 1440 150"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d={WAVE_PATH} fill={fill} />
+      </svg>
+    </div>
+  );
+}
+
+const CREAM = "#fdf6e3";
+const TINT = "#e6e3be";
+const bodyText = { color: "var(--color-brand-darker)" };
+
 function LandingPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
@@ -14,6 +45,8 @@ function LandingPage() {
   const seekRef = useRef(null);
   const whatRef = useRef(null);
   const howRef = useRef(null);
+
+  const assessmentLabel = user ? "Take Assessment" : "Log in to Start";
 
   const handleAssessmentClick = () => {
     navigate("/seek-my-college");
@@ -87,10 +120,16 @@ function LandingPage() {
                     onClick={handleAssessmentClick}
                     className="fs-6 fw-bold px-4 px-sm-5 py-2 py-sm-3 text-white shadow-sm"
                   >
-                    Take Assessment &#8594;
+                    {assessmentLabel} &#8594;
                   </Button>
                 )}
               </div>
+
+              {!loading && !user && (
+                <p className="small mt-3 mb-0 hero-quote mx-auto mx-lg-0">
+                  A free student account lets you save your results.
+                </p>
+              )}
             </div>
 
             {/* Logged out: Sprite1 visual anchor on the right */}
@@ -160,34 +199,16 @@ function LandingPage() {
           </div>
         </Container>
 
-        <div className="wave-divider">
-          <svg
-            viewBox="0 0 1440 150"
-            preserveAspectRatio="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="
-                M0,80
-                C120,100 180,105 300,65
-                C430,20 490,25 600,65
-                C740,115 850,140 990,95
-                C1110,55 1190,0 1320,0
-                C1370,0 1410,5 1440,5
-                L1440,150
-                L0,150
-                Z
-              "
-              fill="#fdf6e3"
-            />
-          </svg>
-        </div>
+        <WaveDivider fill={CREAM} />
       </section>
 
       {/* Main Intro & Alternating Bands */}
       <div className="landing-intro">
         {/* Band 1: Light Cream */}
-        <section className="landing-band band-cream py-5">
+        <section
+          className="landing-band band-cream pt-5"
+          style={{ paddingBottom: "150px" }}
+        >
           <Container>
             <div className="row align-items-center g-4 py-3">
               <div className="col-md-6 text-center text-md-start">
@@ -197,7 +218,7 @@ function LandingPage() {
                 <h2 className="fw-bold text-primary-emphasis mb-2">
                   Compare courses by fit
                 </h2>
-                <p className="text-muted mb-3">
+                <p className="mb-3" style={bodyText}>
                   Browse Laguna degree programs and see how your strand grades
                   and RIASEC interests line up before you apply.
                 </p>
@@ -211,10 +232,10 @@ function LandingPage() {
               </div>
               <div className="col-md-6">
                 <div className="p-4 rounded-4 border bg-white shadow-sm text-start">
-                  <div className="d-flex justify-content-between small text-muted mb-2">
+                  <div className="d-flex justify-content-between small mb-2" style={bodyText}>
                     <span>Compatibility Preview</span>
                     <span className="fw-semibold text-success">
-                      Gaussian + Categorical NB
+                      Matched to your interests &amp; grades
                     </span>
                   </div>
                   <div className="d-flex flex-wrap gap-2">
@@ -232,10 +253,15 @@ function LandingPage() {
               </div>
             </div>
           </Container>
+
+          <WaveDivider fill={TINT} />
         </section>
 
         {/* Band 2: Darker Olive Tint */}
-        <section className="landing-band band-tint py-5">
+        <section
+          className="landing-band band-tint pt-5"
+          style={{ paddingBottom: "150px" }}
+        >
           <Container>
             <div className="row align-items-center g-4 py-3 flex-md-row-reverse">
               <div className="col-md-6 text-center text-md-start">
@@ -245,9 +271,9 @@ function LandingPage() {
                 <h2 className="fw-bold text-primary-emphasis mb-2">
                   Map campuses near you
                 </h2>
-                <p className="text-muted mb-3">
-                  Check locations, offerings, and commute options across
-                  universities in Laguna using the interactive map.
+                <p className="mb-3" style={bodyText}>
+                  Check locations and program offerings across universities
+                  in Laguna using the interactive map.
                 </p>
                 <Button
                   variant="outline-primary"
@@ -260,46 +286,49 @@ function LandingPage() {
               <div className="col-md-6">
                 <div className="p-4 rounded-4 border bg-white shadow-sm text-start">
                   <div className="small fw-semibold text-primary-emphasis mb-1">
-                    Interactive Leaflet Directory
+                    Campus Map of Laguna
                   </div>
-                  <p className="small text-muted mb-0">
-                    Filter campuses, inspect program lists, and save favorites
-                    to your student profile.
+                  <p className="small mb-0" style={bodyText}>
+                    Filter campuses by location and type, and see which
+                    programs each school offers.
                   </p>
                 </div>
               </div>
             </div>
           </Container>
+          <WaveDivider fill={CREAM} />
         </section>
 
         {/* Band 3: Light Cream (WhatPage) */}
-        <section className="landing-band band-cream">
+        <section className="landing-band band-cream" style={{ paddingBottom: "100px" }}>
           <WhatPage targetRef={whatRef} onHowClick={scrollHow} />
+          <WaveDivider fill={TINT} />
         </section>
 
         {/* Band 4: Darker Olive Tint (HowPage) */}
-        <section className="landing-band band-tint">
+        <section className="landing-band band-tint" style={{ paddingBottom: "100px" }}>
           <HowPage targetRef={howRef} onSeekClick={scrollSeek} />
+          <WaveDivider fill={CREAM} />
         </section>
 
         {/* Band 5: Light Cream (CTA) */}
-        <section className="landing-band band-cream py-5 border-top">
+        <section className="landing-band band-cream py-5">
           <Container className="text-center">
             <div className="d-flex justify-content-center flex-wrap gap-2 mb-3">
               <span className="badge rounded-pill bg-white text-dark border px-3 py-2">
-                OCR Report Card Ready
+                Scan Your Report Card
               </span>
               <span className="badge rounded-pill bg-white text-dark border px-3 py-2">
                 RIASEC + Grades
               </span>
               <span className="badge rounded-pill bg-white text-dark border px-3 py-2">
-                Saved History
+                Saved Results
               </span>
             </div>
             <h2 className="fw-bold text-primary-emphasis mb-2">
               Ready to narrow down your list?
             </h2>
-            <p className="text-muted mx-auto mb-4" style={{ maxWidth: 520 }}>
+            <p className="mx-auto mb-4" style={{ ...bodyText, maxWidth: 520 }}>
               Start a fresh assessment or jump back into your existing sections.
             </p>
             <div className="d-flex justify-content-center flex-wrap gap-2">
@@ -309,7 +338,7 @@ function LandingPage() {
                 className="text-white fw-bold px-4 rounded-pill"
                 onClick={handleAssessmentClick}
               >
-                Take Assessment &#8594;
+                {assessmentLabel} &#8594;
               </Button>
               <Button variant="link" onClick={scrollHow}>
                 How it works

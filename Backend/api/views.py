@@ -1709,3 +1709,15 @@ def my_enrolled_program(request):
         "enrolled_program_other": profile.enrolled_program_other,
         "enrolled_at": profile.enrolled_at,
     })
+
+from django.http import HttpResponse
+
+
+@api_view(["GET"])
+def result_pdf(request, result_id):
+    normalized_id = _normalize_result_id(result_id)
+    submission = get_object_or_404(Submission, result_id__iexact=normalized_id)
+    pdf_bytes = generate_result_pdf(submission)
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = 'attachment; filename="College_Seek_Results.pdf"'
+    return response

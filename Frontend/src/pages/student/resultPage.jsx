@@ -1,13 +1,7 @@
-import { Row, Col, Container, Form, Button } from "react-bootstrap";
+import { Row, Col, Container, Button, Alert } from "react-bootstrap";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import EmailAddress from "../../components/common/EmailAddress";
-import {
-  SendButton,
-  RetakeButton,
-  MapButton,
-  ListButton,
-} from "../../components/common/seekappButton";
+import { RetakeButton } from "../../components/common/seekappButton";
 import ProgramResult from "../../components/student/programResult";
 import UniversityResult from "../../components/student/universityResult";
 import UniversityFilter from "../../components/common/UniversityFilter";
@@ -19,36 +13,30 @@ const BASEURL = import.meta.env.VITE_DJANGO_BASE_URL;
 
 function ResultPage() {
   const navigate = useNavigate();
+  const { resultId } = useParams();
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [selectedLocation, setSelectedLocation] = useState([]);
   const [selectedType, setSelectedType] = useState([]);
   const [showUniversities, setShowUniversities] = useState(false);
-  const { resultId } = useParams();
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-  const [email, setEmail] = useState("");
-  const [sendingEmail, setSendingEmail] = useState(false);
-  const [emailMessage, setEmailMessage] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [mapMode, setMapMode] = useState(false);
+  const [fromCache, setFromCache] = useState(false);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [downloading, setDownloading] = useState(false);
 
-  const handleCopyId = async () => {
-    if (!result?.result_id) return;
-    try {
-      await navigator.clipboard.writeText(String(result.result_id));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = String(result.result_id);
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
+  const cacheKey = `seekapp_result_${resultId}`;
+
+  useEffect(() => {
+    const goOnline = () => setIsOffline(false);
+    const goOffline = () => setIsOffline(true);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
 
   const handleSelectProgram = (program) => {
     setSelectedProgram(program);
@@ -71,107 +59,84 @@ function ResultPage() {
     setSelectedProgram(null);
     setShowUniversities(false);
     setMapMode(false);
+    setFromCache(false);
+
+    const readCache = () => {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const saveCache = (data) => {
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+      } catch {
+        // storage full or blocked - ignore
+      }
+    };
 
     const fetchResult = async () => {
       try {
         const response = await fetch(`${BASEURL}/results/${resultId}/`);
-        const contentType = response.headers.get("content-type");
 
         if (!response.ok) {
-          console.error("Email API response:", {
-            status: response.status,
-            data,
-          });
-
           throw new Error(
-            data.details
-              ? `${data.error}: ${data.details}`
-              : data.error ||
-                  `Unable to send your results (error ${response.status}).`,
+            `Unable to load your results (error ${response.status}).`,
           );
         }
 
+        const contentType = response.headers.get("content-type");
         if (!contentType?.includes("application/json")) {
-          const responseText = await response.text();
-          console.error("Expected JSON but received:", responseText);
           throw new Error("The server returned an invalid response.");
         }
 
         const data = await response.json();
         setResult(data);
-      } catch (error) {
-        console.error("Failed to fetch result:", error);
-        setError(error);
+        saveCache(data);
+      } catch (err) {
+        console.error("Failed to fetch result:", err);
+        const cached = readCache();
+        if (cached) {
+          setResult(cached);
+          setFromCache(true);
+        } else {
+          setError(
+            !navigator.onLine || err.message === "Failed to fetch"
+              ? new Error(
+                  "You're offline, and this result isn't saved on this device yet. Open it once while online to use it offline.",
+                )
+              : err,
+          );
+        }
       }
     };
 
     fetchResult();
-  }, [resultId]);
+  }, [resultId, cacheKey]);
 
-  const handleSendEmail = async (e) => {
-    e.preventDefault();
-
-    const trimmed = email.trim();
-    if (!trimmed) {
-      setEmailMessage({
-        type: "danger",
-        text: "Please enter your email address.",
-      });
-      return;
-    }
-
-    setSendingEmail(true);
-    setEmailMessage({
-      type: "muted",
-      text: "Sending... this can take up to a minute the first time.",
-    });
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
-
+  const handleDownloadPdf = async () => {
+    setDownloading(true);
     try {
-      const response = await fetch(`${BASEURL}/results/${resultId}/email/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed }),
-        signal: controller.signal,
-      });
-
-      const text = await response.text();
-      let data = {};
-      try {
-        data = JSON.parse(text);
-      } catch {
-        console.error("Failed to parse JSON:", text);
-        throw new Error("Invalid response from server.");
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.error ||
-            `Unable to send your results (error ${response.status}).`,
-        );
-      }
-
-      setEmailMessage({
-        type: "success",
-        text: "Your results have been sent to your email!",
-      });
-      setEmail("");
-    } catch (error) {
-      console.error("Email sending error:", error);
-      setEmailMessage({
-        type: "danger",
-        text:
-          error.name === "AbortError"
-            ? "Sending is taking too long. Please try again."
-            : error.message === "Failed to fetch"
-              ? "Couldn't reach the server. Please try again in a moment."
-              : error.message,
-      });
+      const res = await fetch(`${BASEURL}/results/${resultId}/pdf/`);
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "College_Seek_Results.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert(
+        "Couldn't download the PDF. Please check your connection and try again.",
+      );
     } finally {
-      clearTimeout(timer);
-      setSendingEmail(false);
+      setDownloading(false);
     }
   };
 
@@ -180,78 +145,53 @@ function ResultPage() {
     navigate("/seek-my-college");
   };
 
-  if (error) return <p className="text-center text-danger">{error.message}</p>;
+  if (error) return <p className="text-center text-danger p-4">{error.message}</p>;
 
   if (!result)
     return <LoadingSpinner message="Loading results..." fullScreen={false} />;
 
   return (
     <Container className="min-vh-100 pb-5">
-      <Row
-        className={`gap-4 d-flex justify-content-center align-items-stretch py-3 px-md-5 px-4 ${hideOnMobileUniView}`}
-      >
-        <Col
-          className="bg-primary-subtle border border-primary-subtle rounded text-start"
-          xs={12}
-          md={5}
-        >
-          <div className="p-3 h-100">
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-              <p className="fw-bold text-primary mb-0">
-                Result ID : {result.result_id}
+      {(fromCache || isOffline) && (
+        <Row className="justify-content-center pt-3 px-md-5 px-4">
+          <Col xs={12}>
+            <Alert variant="warning" className="mb-0 small text-start">
+              <i className="bi bi-wifi-off me-2" />
+              You're viewing a saved copy of your results. Program lists and
+              the map may be limited until you're back online.
+            </Alert>
+          </Col>
+        </Row>
+      )}
+
+      <Row className={`px-md-5 px-4 pt-3 ${hideOnMobileUniView}`}>
+        <Col xs={12}>
+          <div className="bg-primary-subtle border border-primary-subtle rounded p-3 d-flex flex-wrap align-items-center justify-content-between gap-3 text-start">
+            <div>
+              <p className="fw-bold text-primary mb-1">
+                <i className="bi bi-download me-2" />
+                Save your results on your device
               </p>
-              <Button
-                variant={copied ? "primary" : "outline-primary"}
-                size="sm"
-                className="d-inline-flex align-items-center gap-1 fs-8 rounded-pill"
-                onClick={handleCopyId}
-              >
-                <i className={`bi ${copied ? "bi-check2" : "bi-clipboard"}`} />
-                <span>{copied ? "Copied!" : "Copy ID"}</span>
-              </Button>
+              <p className="small text-primary mb-0">
+                Tap <b>Download PDF</b> to keep a copy of your results. You can
+                open it anytime, even without internet. Look for the file in
+                your phone's <b>Downloads</b> folder or your browser's download
+                list.
+              </p>
             </div>
-
-            <p className="small text-primary">
-              Please take note of this Result ID. You will need it to access
-              your results in the future.
-            </p>
-
-            <p className="small mb-0 text-primary">
-              You may also share this ID with your guidance advocate if you
-              would like additional guidance.
-            </p>
-          </div>
-        </Col>
-
-        <Col
-          className="bg-primary-subtle border border-primary-subtle rounded"
-          xs={12}
-          md={6}
-        >
-          <div className="p-3 text-center h-100 d-flex align-items-center justify-content-center flex-column">
-            <p className="fw-bold fs-5 mb-1">Receive a copy of your results</p>
-            <p className="text-muted small">
-              Enter your email address to receive a copy of your results
-            </p>
-            <br />
-            <Form onSubmit={handleSendEmail} className = "w-75">
-              <div className="d-flex justify-content-center gap-2">
-                <EmailAddress email={email} setEmail={setEmail} />
-                <SendButton disabled={sendingEmail} />
-              </div>
-              <div className="d-flex justify-content-center mt-2">
-                {emailMessage && (
-                  <p className={`small mt-2 mb-0 text-${emailMessage.type}`}>
-                    {emailMessage.text}
-                  </p>
-                )}
-              </div>
-            </Form>
+            <Button
+              variant="brand"
+              className="fw-semibold px-4"
+              onClick={handleDownloadPdf}
+              disabled={downloading || isOffline}
+            >
+              {downloading ? "Preparing..." : "Download PDF"}
+            </Button>
           </div>
         </Col>
       </Row>
 
-      <Row className={`px-md-5 px-2 ${hideOnMobileUniView}`}>
+      <Row className={`px-md-5 px-2 pt-3 ${hideOnMobileUniView}`}>
         <Col xs={12}>
           <RiasecGraph results={result.riasec} />
         </Col>
